@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, MapPin, MapPinned, Navigation2 } from 'lucide-react';
+import { MapPin, MapPinned } from 'lucide-react';
 import { school } from '../config/school';
 
 /**
@@ -36,8 +36,8 @@ export function SchoolMap() {
       </div>
     )}
     <div className="map-preview-actions">
-      {loaded ? <a className="map-open-action" href={school.mapsUrl} target="_blank" rel="noopener noreferrer">Abrir no Google Maps <ArrowUpRight size={17}/></a>
-        : <button type="button" className="map-open-action" onClick={() => setLoaded(true)}><MapPinned size={19}/> Explorar mapa interativo <Navigation2 size={15}/></button>}
+      {loaded ? <a className="map-open-action" href={school.mapsUrl} target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
+        : <button type="button" className="map-open-action" onClick={() => setLoaded(true)}><MapPinned size={19}/> Explorar mapa interativo</button>}
     </div>
     <span className="map-corner" aria-hidden="true"><MapPin size={15}/> Gravatá · PE</span>
   </div>;

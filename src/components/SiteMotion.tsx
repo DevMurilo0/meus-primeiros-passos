@@ -124,12 +124,25 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
 
       const magnets = [...container.querySelectorAll<HTMLElement>('[data-magnetic]')];
       const fine = matchMedia('(hover: hover) and (pointer: fine)');
+      let pointerFrame = 0;
+      let pointer: { el: HTMLElement; x: number; y: number } | undefined;
       const move = (event: PointerEvent) => {
         if (!fine.matches) return;
-        const el = event.currentTarget as HTMLElement, rect = el.getBoundingClientRect();
-        el.style.translate = `${(event.clientX - rect.left - rect.width / 2) * .12}px ${(event.clientY - rect.top - rect.height / 2) * .18}px`;
+        pointer = { el: event.currentTarget as HTMLElement, x: event.clientX, y: event.clientY };
+        if (!pointerFrame) pointerFrame = requestAnimationFrame(() => {
+          pointerFrame = 0;
+          if (!pointer) return;
+          const {el,x,y} = pointer;
+          // Mede a posição original, sem realimentar a translação magnética.
+          const rect = el.getBoundingClientRect();
+          const [tx,ty] = el.style.translate.split(' ').map(value => parseFloat(value) || 0);
+          el.style.translate = `${(x - rect.left + (tx || 0) - rect.width / 2) * .12}px ${(y - rect.top + (ty || 0) - rect.height / 2) * .18}px`;
+        });
       };
-      const leave = (event: PointerEvent) => { (event.currentTarget as HTMLElement).style.translate = ''; };
+      const leave = (event: PointerEvent) => {
+        cancelAnimationFrame(pointerFrame); pointerFrame = 0; pointer = undefined;
+        (event.currentTarget as HTMLElement).style.translate = '';
+      };
       if (fine.matches) magnets.forEach(el => { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); });
       cleanup = () => {
         observer.disconnect();
@@ -138,6 +151,7 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
         changes.disconnect();
         animations.forEach(animation => animation.cancel());
         cancelAnimationFrame(frame);
+        cancelAnimationFrame(pointerFrame);
         window.removeEventListener('scroll', scroll);
         layers.forEach(el => { el.style.translate = ''; });
         magnets.forEach(el => {

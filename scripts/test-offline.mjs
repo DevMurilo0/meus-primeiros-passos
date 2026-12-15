@@ -42,6 +42,18 @@ try{
  await page.getByRole("heading",{name:"Cada aluno, uma história."}).waitFor();
  await page.getByRole("link",{name:"Administração",exact:true}).click();
  await page.getByRole("heading",{name:"Administração demonstrativa"}).waitFor();
+ // Testa o mesmo HTML da raiz em celular, sem depender de Vite.
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+"/index.html");
+ await page.getByRole("button",{name:"Abrir menu"}).click();
+ const mobile=page.getByRole("dialog",{name:"Por onde vamos?"});
+ await mobile.getByRole("link",{name:"Vamos conversar"}).click();
+ await mobile.waitFor({state:"hidden"});
+ if(new URL(page.url()).pathname!=="/index.html")throw Error("Menu alterou a entrada HTML.");
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+ await page.getByRole("button",{name:"Abrir menu"}).click();
+ await mobile.getByRole("link",{name:/Portal do Professor/}).click();
+ await page.getByRole("heading",{name:"Portal do Professor"}).waitFor();
  // A entrada interna também deve funcionar servida por HTTP.
  await page.goto(origin+"/offline/index.html");
  await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();

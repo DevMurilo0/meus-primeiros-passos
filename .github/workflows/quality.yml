@@ -46,6 +46,9 @@ jobs:
         run: |
           mkdir -p docs/apresentacao/atualizadas
           npm audit --json > docs/apresentacao/atualizadas/npm-audit.json || true
+      - name: Medir prévia anterior (baseline)
+        continue-on-error: true
+        run: node scripts/measure-live.mjs before
       - name: Build estático para Live Server
         run: npm run build:live
       - name: Testar index.html da raiz em servidor estático
@@ -65,6 +68,18 @@ jobs:
             git commit -m "build: prévia Live Server validada [skip ci]"
             git push origin HEAD:main
           fi
+      - name: Medir prévia atual
+        continue-on-error: true
+        run: node scripts/measure-live.mjs after
+      - name: Lighthouse (mobile, servidor estático)
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          python -m http.server 4178 --bind 127.0.0.1 > /tmp/mpp-lighthouse-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          export CHROME_PATH="$(node --input-type=module -e 'import {chromium} from "@playwright/test"; console.log(chromium.executablePath())')"
+          npx --yes --package=lighthouse@12 lighthouse http://127.0.0.1:4178/index.html --only-categories=performance,accessibility --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=docs/apresentacao/atualizadas/lighthouse-mobile.json --quiet
       - name: Testes browser e capturas
         run: npm run test:browser
       - name: Versionar capturas validadas

@@ -15,9 +15,8 @@ export function Brand({ portal = false }: { portal?: boolean }) {
     >
       <img
         className="brand-logo"
-        src={publicAsset("/assets/brand/logo-mpp.png")}
-        srcSet={publicAsset("/assets/brand/logo-mpp-enhanced.png") + " 3x"}
-        onError={event => { if(event.currentTarget.hasAttribute("srcset")) event.currentTarget.removeAttribute("srcset"); }}
+        src={publicAsset("/assets/brand/logo-mpp-enhanced.png")}
+        onError={event => { const fallback = publicAsset("/assets/brand/logo-mpp.png"); if (!event.currentTarget.src.endsWith("/logo-mpp.png")) event.currentTarget.src = fallback; }}
         alt=""
         width={130}
         height={107}
