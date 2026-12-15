@@ -69,7 +69,7 @@ export function SiteHeader() {
     phaseRef.current = 'closing';
     setPhase('closing');
     if (matchMedia(reduceQuery).matches) finishClose();
-    else timer.current = window.setTimeout(finishClose, 520);
+    else timer.current = window.setTimeout(finishClose, 680);
   }
 
   useEffect(() => {
@@ -133,7 +133,7 @@ export function SiteHeader() {
           </button>
         </div>
         <nav aria-label="Navegação mobile" className="school-menu-links">
-          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (45 + index * 35) + 'ms' }} onClick={event => select(event, href)}>
+          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (120 + index * 44) + 'ms' }} onClick={event => select(event, href)}>
             <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span>
           </a>)}
           <Link className="school-menu-portal" to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>
