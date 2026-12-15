@@ -1,0 +1,44 @@
+{
+  "antes": {
+    "version": "12.8.2",
+    "date": "2026-12-15T09:31:25.926Z",
+    "url": "http://127.0.0.1:5510/index.html",
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "method": "simulate",
+    "performance": 73,
+    "accessibility": 100,
+    "lcpMs": 5430,
+    "fcpMs": 2159,
+    "cls": 0,
+    "tbtMs": 236
+  },
+  "publicacao": {
+    "version": "12.8.2",
+    "date": "2026-12-15T09:40:17.334Z",
+    "url": "http://127.0.0.1:5523/index.html",
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "method": "simulate",
+    "performance": 86,
+    "accessibility": 100,
+    "lcpMs": 3822,
+    "fcpMs": 1223,
+    "cls": 0,
+    "tbtMs": 187
+  }
+}

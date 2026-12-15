@@ -55,4 +55,4 @@ Para qualquer imagem adicional, registrar fonte, autoria, autorização e escopo
 - Não converter esses dados em informação institucional definitivamente validada sem confirmação da escola.
 
 ### Revisão de nitidez da marca
-O único original versionado tem 130 × 107 px, introduzido no commit `53bbf95445165aa2936233e81221e749615eed7a`. A derivação `logo-mpp-enhanced.webp` (390 × 321 px) usa exclusivamente esse arquivo, com interpolação bicúbica e máscara de nitidez moderada. Não recupera detalhes ausentes; a versão institucional vetorial ou de alta resolução continua pendente. O original e o favicon foram preservados.
+O original versionado tem 130 × 107 px e entrou no commit `53bbf95445165aa2936233e81221e749615eed7a`. A comparação incluiu o PNG, o WebP bicúbico de 390 × 321 px e ampliações de 260 × 214 px com filtros Mitchell e Lanczos. No tamanho exibido no rodapé, a leitura dos pequenos dizeres apresentou diferenças discretas. A página usa o PNG fornecido. A versão institucional vetorial ou de alta resolução continua pendente.

@@ -1,0 +1,110 @@
+[
+  {
+    "width": 320,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 320,
+    "left": 20,
+    "right": 300
+  },
+  {
+    "width": 360,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 360,
+    "left": 20,
+    "right": 340
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 390,
+    "left": 20,
+    "right": 370
+  },
+  {
+    "width": 430,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 430,
+    "left": 20,
+    "right": 410
+  },
+  {
+    "width": 768,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 768,
+    "left": 32,
+    "right": 736
+  },
+  {
+    "width": 959,
+    "height": 844,
+    "mode": "mobile",
+    "overlap": false,
+    "scroll": 959,
+    "left": 32,
+    "right": 927
+  },
+  {
+    "width": 960,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 960,
+    "left": 32,
+    "right": 928
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 1024,
+    "left": 32,
+    "right": 992
+  },
+  {
+    "width": 1280,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 1280,
+    "left": 48,
+    "right": 1232
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 1366,
+    "left": 48,
+    "right": 1318
+  },
+  {
+    "width": 1440,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 1440,
+    "left": 60,
+    "right": 1380
+  },
+  {
+    "width": 1920,
+    "height": 768,
+    "mode": "horizontal",
+    "overlap": false,
+    "scroll": 1920,
+    "left": 300,
+    "right": 1620
+  }
+]

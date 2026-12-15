@@ -8,7 +8,7 @@ Proposta comercial independente: site institucional e Portal do Professor demons
 2. Abra a pasta do projeto no VS Code.
 3. Clique com o botão direito no **index.html da raiz** e escolha **Open with Live Server**.
 
-A pasta `offline/` contém os arquivos compilados versionados automaticamente pelo GitHub Actions. Não é necessário instalar Node nem executar Vite para visualizar. As rotas da prévia estática usam hash (ex.: `index.html#/portal/painel`). Se `offline/entry.js` ainda não existir, consulte a execução do GitHub Actions. Após alterar o código-fonte, gere novamente a prévia com `npm run build:live`.
+O `index.html` da raiz já contém a página institucional e aponta diretamente para o CSS e o JavaScript compilados, com nomes versionados em `offline/`. Para visualizar, basta atualizar a branch `main` e abrir esse HTML com **Open with Live Server**. O portal usa rotas com hash (ex.: `index.html#/portal/painel`) e pode ser recarregado em qualquer tela. Para contribuir, execute `npm run build:live` após editar as fontes e inclua `index.html` e `offline/` no mesmo commit. O CI verifica se o build reproduz esses arquivos.
 
 ## Desenvolvimento com Vite
 
@@ -51,12 +51,12 @@ A Escola Peralta foi lida como referência técnica e permaneceu intacta. Foram 
 - [Direção visual](DESIGN.md)
 - [Capturas desktop e mobile](docs/apresentacao/)
 
-Fotografias de publicações públicas da instituição foram incorporadas localmente em WebP; origens, recortes e necessidade de validar as autorizações individuais antes de divulgação pública estão no inventário `public/assets/school/inventory.json`. A marca exibida no cabeçalho, no rodapé, no Portal do Professor e no favicon usa o logotipo fornecido diretamente pelo solicitante; o arquivo transparente otimizado está em `public/assets/brand/logo-mpp.png`. A composição visual do site continua sendo uma proposta independente. A tipografia principal da homepage é Red Hat Display, com Manrope para leitura; há também Fraunces no projeto. Nenhum dado real de aluno ou professor é utilizado no portal.
+Fotografias de publicações públicas da instituição foram incorporadas localmente em WebP; origens, recortes e necessidade de validar as autorizações individuais antes de divulgação pública estão no inventário `public/assets/school/inventory.json`. A marca exibida no cabeçalho, no rodapé, no Portal do Professor e no favicon usa o logotipo fornecido diretamente pelo solicitante; o arquivo transparente otimizado está em `public/assets/brand/logo-mpp.png`. A composição visual do site continua sendo uma proposta independente. A tipografia principal da homepage é Red Hat Display, com Manrope para leitura. Nenhum dado real de aluno ou professor é utilizado no portal.
 
 
 ## Verificação contínua e capturas
 
-O fluxo do GitHub Actions em `.github/workflows/quality.yml` instala dependências, executa checagens e publica um artefato com capturas de desktop/mobile. As imagens antigas de `docs/apresentacao/` são registros anteriores à reformulação; o fluxo automatizado gera `docs/apresentacao/atualizadas/` e, após testes aprovados, tenta versionar as capturas com um commit do GitHub Actions. As imagens também ficam disponíveis como artefatos do workflow. O workflow não faz deploy nem altera sistemas externos.
+O fluxo do GitHub Actions em `.github/workflows/quality.yml` instala dependências, executa checagens e publica um artefato com capturas de desktop/mobile. As [capturas da revisão no Live Server](docs/apresentacao/revisao-live-server/) estão no repositório. As execuções de CI geram suas próprias capturas e relatórios, disponíveis nos artefatos de cada execução. O workflow não faz deploy nem altera sistemas externos.
 
 ## Compartilhamento social — WhatsApp, Instagram, Facebook e outras redes
 
@@ -65,7 +65,7 @@ A homepage disponibiliza metadados Open Graph e Twitter Card **estáticos**, esc
 - URL da página: `https://meus-primeiros-passos.vercel.app/`
 - Imagem pública: `https://meus-primeiros-passos.vercel.app/og-meus-primeiros-passos-2026.jpg`
 - Arquivo: `public/og-meus-primeiros-passos-2026.jpg` (1200 × 630, JPEG otimizado).
-- A arte é gerada com `python scripts/generate_social_preview.py` e requer Pillow. O workflow de qualidade a gera e, após os testes, versiona a imagem junto das capturas.
+- A arte é gerada com `python scripts/generate_social_preview.py` e requer Pillow. Após editar essa arte, gere e versione a imagem e a prévia estática no mesmo commit.
 - Para alterar título, descrição ou domínio, sincronizar `index.html` e o teste `tests/browser/social-preview.spec.ts`.
 - O campo `robots=noindex,nofollow` continua presente por se tratar de uma demonstração; não confundir com a configuração de compartilhamento.
 - O aplicativo de mensagens pode manter em cache uma prévia antiga. Ao trocar a arte no futuro, usar um novo nome de imagem para forçar atualização.
@@ -74,10 +74,10 @@ A homepage disponibiliza metadados Open Graph e Twitter Card **estáticos**, esc
 
 A demonstração permite cadastrar/editar alunos e turmas, ativar/desativar matrículas, arquivar turmas sem apagar registros, vincular professores, consultar calendário e resultados finais e experimentar administração/Master e configurações. Tudo fica em memória e volta aos exemplos ao recarregar ou reiniciar. Perfis demonstrativos não são segurança. Não use dados reais.
 
-A prévia estática funciona com Live Server na raiz do projeto. O workflow gera e versiona `offline/` após validar a entrada raiz em um servidor estático sem fallback SPA. A versão de desenvolvimento e hospedagem normal mantém BrowserRouter. Links externos e mapa dependem de internet. A abertura direta por file:// não é o objetivo desta versão.
+A prévia estática funciona com Live Server na raiz do projeto. O workflow regenera e compara `offline/` com os arquivos versionados, além de validar a entrada raiz em um servidor estático sem fallback SPA. A versão de desenvolvimento e hospedagem normal mantém BrowserRouter. Links externos e mapa dependem de internet. A abertura direta por file:// não é o objetivo desta versão.
 
 Também há edição e exclusão de atividades, histórico de frequência individual, simulação de permissão de gestão de alunos por vínculo e registro local das ações da sessão. A transferência de turma muda a turma atual do aluno, e não modela matrículas históricas por período. Autenticação, autorização efetiva, auditoria persistente, recuperação de acesso e dados oficiais seguem pendentes.
 
 ## Navegação e desempenho
 
-O cabeçalho exibe os cinco links institucionais e o portal em desktop. Em telas de até 1000 px há um menu modal nativo com transições CSS e suporte a movimento reduzido. A marca ampliada é gerada por `python scripts/enhance_brand.py` com Pillow e versionada com a prévia estática; o original permanece como fallback. O portal é carregado sob demanda; animações decorativas fora da tela são pausadas. A auditoria npm é coletada sem aplicar atualizações automáticas.
+O cabeçalho exibe os cinco links institucionais e o portal em desktop. Abaixo de 960 px, um diálogo nativo oferece a mesma navegação, com transições CSS e suporte a movimento reduzido. O logotipo usa o PNG original de 130 × 107 px. O portal é carregado sob demanda; animações decorativas fora da tela são pausadas. A auditoria npm é coletada sem aplicar atualizações automáticas.

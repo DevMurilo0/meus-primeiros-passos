@@ -29,7 +29,6 @@ Essa paleta é uma interpretação criativa das atividades coloridas da escola, 
 
 - Red Hat Display Black (arquivo local) para grandes títulos institucionais.
 - Manrope (local) para textos, botões e interface de operação.
-- Fraunces permanece disponível para algumas superfícies institucionais legadas.
 - Hero: fotografia da Corrida do Dia dos Pais e recorte da Semana Maluca; palavras grandes, disco amarelo, trilha e flor clicável.
 - Capítulos: campo violeta para a história, transições cromáticas para descobertas e etapas, galeria-colagem rosada, campo turquesa para comunidade e convite final coral.
 - Fotografias são tratadas com recortes, máscaras e molduras editoriais; links de origem e textos alternativos acompanham os registros.

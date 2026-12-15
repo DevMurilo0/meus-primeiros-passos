@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-for(const width of [320,360,390,430,768,1024,1280,1366,1440,1920]){
+for(const width of [320,360,390,430,768,959,960,1024,1280,1366,1440,1920]){
  test(`cabeçalho responsivo em ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   await page.goto("/");
@@ -8,7 +8,7 @@ for(const width of [320,360,390,430,768,1024,1280,1366,1440,1920]){
   await page.evaluate(()=>document.fonts.ready);
   const trigger=page.getByRole("button",{name:"Abrir menu"});
   const desktop=page.getByRole("navigation",{name:"Navegação principal"});
-  if(width>1000){
+  if(width>=960){
    await expect(trigger).toBeHidden();
    await expect(desktop.getByRole("link",{name:"Vamos conversar"})).toBeVisible();
    await expect(page.locator(".site-header .portal-link")).toBeVisible();
@@ -22,7 +22,7 @@ for(const width of [320,360,390,430,768,1024,1280,1366,1440,1920]){
    const modal=page.getByRole("dialog",{name:"Por onde vamos?"});
    await expect(modal).toBeVisible();
    await expect(modal.getByRole("link",{name:"Vamos conversar"})).toBeVisible();
-   expect(await page.evaluate(()=>document.body.style.overflow)).toBe("hidden");
+   expect(await page.evaluate(()=>document.documentElement.style.overflow)).toBe("hidden");
    await page.keyboard.press("Escape");
    await expect(modal).toBeHidden();
    await expect(trigger).toBeFocused();
@@ -38,7 +38,9 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
  await page.keyboard.press("Shift+Tab");await expect(menu.getByRole("link",{name:/Portal do Professor/})).toBeFocused();
  await page.keyboard.press("Tab");await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
- await page.waitForTimeout(450);
+ const item = menu.getByRole("link", { name: "Nossa escola" });
+ await item.hover();
+ await expect(item).toHaveCSS("background-color", "rgb(238, 228, 248)");
  const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);
  await menu.getByRole("button",{name:"Fechar menu"}).click();await expect(menu).toHaveAttribute("data-phase","closing");await expect(menu).toBeHidden();
  await trigger.click();await page.mouse.click(2,2);await expect(menu).toBeHidden();

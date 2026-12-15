@@ -35,7 +35,7 @@ test('menu principal mantém destinos e hover visível', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
   const link = nav.getByRole('link', { name: 'Nossa escola' });
   await link.hover();
-  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link).toHaveCSS('text-decoration-color', 'rgb(101, 84, 216)');
   await expect(nav.getByRole('link', { name: 'Onde estamos' })).toHaveAttribute('href', '#localizacao');
 });
 

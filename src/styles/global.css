@@ -1,11 +1,4 @@
-@font-face { font-family: "Red Hat Display"; src: url("/fonts/red-hat-display-900.ttf") format("truetype"); font-style: normal; font-weight: 900; font-display: swap; }
-@font-face {
-  font-family: Fraunces;
-  src: url("/fonts/fraunces.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
+@font-face { font-family: "Red Hat Display"; src: url("/fonts/red-hat-display-900.woff2") format("woff2"); font-style: normal; font-weight: 900; font-display: swap; }
 @font-face {
   font-family: Manrope;
   src: url("/fonts/manrope.woff2") format("woff2");
@@ -366,9 +359,8 @@ summary:focus-visible {
   .secondary-button:not(:disabled):hover {
     background: var(--sage);
   }
-  .text-link:hover svg,
-  .portal-link:hover svg {
-    transform: translate(2px, -2px);
+  .text-link:hover svg {
+    transform: translateY(-1px);
   }
   .button:hover svg {
     transform: translateX(3px);
@@ -439,3 +431,5 @@ summary:focus-visible {
 @media (max-width: 600px) {
   .brand-logo { width: 104px; }
 }
+
+.live-deep-link #root[data-prerendered] { display: none; }

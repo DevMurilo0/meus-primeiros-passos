@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Camera, Heart, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { Brand } from './Brand';
-import { Flower } from './PlayfulArt';
+
 
 const items = [
   { label: 'Nossa escola', href: '#escola', Icon: Heart },
@@ -11,7 +11,7 @@ const items = [
   { label: 'Onde estamos', href: '#localizacao', Icon: MapPin },
   { label: 'Vamos conversar', href: '#contato', Icon: MessageCircle },
 ] as const;
-const desktopQuery = '(min-width: 1001px)';
+const desktopQuery = '(min-width: 960px)';
 const reduceQuery = '(prefers-reduced-motion: reduce)';
 type Destination = string | null;
 
@@ -28,9 +28,14 @@ export function SiteHeader() {
 
   function openMenu() {
     if (phaseRef.current !== 'closed' || matchMedia(desktopQuery).matches || !dialog.current) return;
-    const previous = document.body.style.overflow;
+    const previousBody = document.body.style.overflow;
+    const previousRoot = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
-    unlock.current = () => { document.body.style.overflow = previous; };
+    document.documentElement.style.overflow = 'hidden';
+    unlock.current = () => {
+      document.body.style.overflow = previousBody;
+      document.documentElement.style.overflow = previousRoot;
+    };
     phaseRef.current = 'open';
     dialog.current.showModal();
     setPhase('open');
@@ -98,7 +103,7 @@ export function SiteHeader() {
   }
 
   return <>
-    <header className="site-header wrap site-header-refined">
+    <header className="site-header wrap">
       <Brand/>
       <nav className="desktop-nav" aria-label="Navegação principal">
         {items.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
@@ -112,6 +117,7 @@ export function SiteHeader() {
       onCancel={event => { event.preventDefault(); closeMenu(); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
+        if (phase === 'closing') { event.preventDefault(); return; }
         const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),a[href]')];
         const first = controls[0], last = controls.at(-1);
         if (!first || !last) return;
@@ -121,18 +127,17 @@ export function SiteHeader() {
       onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
       <div className="school-menu-panel" onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'school-menu-out') finishClose(); }}>
         <div className="school-menu-top">
-          <div className="school-menu-heading"><span>PEQUENOS PASSOS, GRANDES DESCOBERTAS</span><h2 id="school-menu-title">Por onde vamos?</h2></div>
+          <div><p className="school-menu-kicker">Meus Primeiros Passos</p><h2 id="school-menu-title">Por onde vamos?</h2></div>
           <button ref={closeButton} className="icon-btn school-menu-close" type="button" aria-label="Fechar menu" onClick={() => closeMenu()}>
             <span className="menu-glyph is-cross" aria-hidden="true"><i/><i/><i/></span>
           </button>
         </div>
         <nav aria-label="Navegação mobile" className="school-menu-links">
           {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (45 + index * 35) + 'ms' }} onClick={event => select(event, href)}>
-            <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span><span className="school-menu-dot" aria-hidden="true"/>
+            <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span>
           </a>)}
-          <Link className="school-menu-portal" to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Um espaço para cada descoberta</small></span></Link>
+          <Link className="school-menu-portal" to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>
         </nav>
-        <div className="school-menu-bottom"><Flower/><span>Aprender com amor e propósito.</span></div>
       </div>
     </dialog>
   </>;

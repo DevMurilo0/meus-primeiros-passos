@@ -27,11 +27,13 @@ class ErrorBoundary extends Component<
   }
 }
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
     document.title = `${pathname.startsWith("/portal") ? "Portal do Professor · " : ""}${school.name}`;
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const section = document.getElementById(hash.slice(1));
+    if (section) section.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash]);
   return (
     <ErrorBoundary>
       <a href="#main" className="skip-link">

@@ -6,7 +6,7 @@ import {resolve,extname,sep} from "node:path";
 const root=resolve(".");
 const output=resolve("docs/apresentacao/atualizadas");
 const name=process.argv[2]??"after";
-const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".webp":"image/webp",".jpg":"image/jpeg",".woff2":"font/woff2",".ttf":"font/ttf",".svg":"image/svg+xml"};
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".webp":"image/webp",".avif":"image/avif",".jpg":"image/jpeg",".woff2":"font/woff2",".ttf":"font/ttf",".svg":"image/svg+xml"};
 const server=createServer(async(req,res)=>{
  try{
   let file=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));
@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 let browser;
 try{
- browser=await chromium.launch();
+ browser=await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
  const origin="http://127.0.0.1:"+server.address().port;
  const results=[];
  for(const profile of [{name:"desktop",width:1440,height:900,throttle:1},{name:"mobile",width:390,height:844,throttle:4}]){

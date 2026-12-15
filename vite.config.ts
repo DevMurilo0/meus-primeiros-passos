@@ -1,5 +1,6 @@
 import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
+import { heroPhotoSizes, heroPhotoSources } from "./src/shared/hero-photo";
 
 // O HTML da raiz funciona também em servidores estáticos (Live Server).
 // No Vite, substituir a entrada compilada pela entrada fonte antes do processamento.
@@ -15,8 +16,11 @@ export default defineConfig(({mode})=>{
       return html
        .replace('data-preview-base="./offline"',portable?'data-preview-base="."':"")
        .replaceAll('href="./public/','href="/')
-       .replace(/<!-- hero-image-preload -->[\s\S]*?<!-- \/hero-image-preload -->/,"")
-       .replace(/<!-- live-server-entry -->[\s\S]*?<!-- \/live-server-entry -->/,'<script type="module" src="/src/main.tsx"></script>');
+       .replaceAll('href="./offline/fonts/','href="/fonts/')
+       .replace(/<!-- live-home -->[\s\S]*?<!-- \/live-home -->/, '<!-- live-home --><div id="root"></div><!-- /live-home -->')
+       .replace(/<!-- live-route -->[\s\S]*?<!-- \/live-route -->/, portable ? '$&' : '')
+       .replace(/<!-- live-server-entry -->[\s\S]*?<!-- \/live-server-entry -->/, '<script type="module" src="/src/main.tsx"></script>')
+       .replace(/<!-- hero-image-preload -->[\s\S]*?<!-- \/hero-image-preload -->/,"");
      }
     }
    },
@@ -24,11 +28,17 @@ export default defineConfig(({mode})=>{
     name:"mpp-hero-image-preload",
     transformIndexHtml:{order:"post",handler(html){
      const prefix=portable?".":"";
-     return html.replace("</head>",`<link rel="preload" as="image" href="${prefix}/assets/school/corrida-em-familia-600.webp" imagesrcset="${prefix}/assets/school/corrida-em-familia-400.webp 400w, ${prefix}/assets/school/corrida-em-familia-600.webp 600w, ${prefix}/assets/school/corrida-em-familia-900.webp 900w, ${prefix}/assets/school/corrida-em-familia.webp 1200w" imagesizes="(max-width: 600px) 84vw, (max-width: 900px) 55vw, 600px" fetchpriority="high" />\n</head>`);
+     const preload = `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroPhotoSources(prefix, 'avif')}" imagesizes="${heroPhotoSizes}" fetchpriority="high" />`;
+     return html.replace("</head>", `<!-- hero-image-preload -->
+${preload}
+<!-- /hero-image-preload -->
+</head>`);
     }}
    },
    react()
   ],
+  // O HTML versionado aponta para o bundle; em desenvolvimento, examine a entrada fonte.
+  optimizeDeps: { entries: ['src/main.tsx'] },
   base:portable?"./":"/",
   build:portable?{modulePreload:false,outDir:"offline",emptyOutDir:true}:{}
  };

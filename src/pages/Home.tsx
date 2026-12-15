@@ -26,7 +26,7 @@ export default function Home() {
         <div className="hero-copy">
           <h1><span className="hero-small">Pequenos passos.</span><span className="hero-word">Grandes</span><span className="hero-word hero-last">descobertas<span className="title-dot">.</span></span></h1>
           <p className="hero-description">A infância tem pressa de descobrir.<br/>Aqui, cada passo vira uma história.</p>
-          <div className="hero-actions"><a className="button" href="#escola" data-magnetic>Conheça a escola</a><a className="text-link" href={school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
+          <div className="hero-actions"><a className="button" href="#escola">Conheça a escola</a><a className="text-link" href={school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
           <p className="hero-location">{school.stages[0]} ao 5º ano <span>·</span> {school.location}</p>
         </div>
         <div className="hero-scene">
@@ -59,7 +59,7 @@ export default function Home() {
       <section className="community-section"><div className="wrap community-layout"><div className="community-copy"><h2 data-reveal>Juntos é<br/><em>mais bonito.</em></h2><p data-reveal>{schoolEditorial.community}</p><a className="button" href="https://www.instagram.com/p/DcHT8nZCUxI/" target="_blank" rel="noreferrer"><Instagram size={19}/> Veja esse encontro</a></div><figure className="community-photo" data-photo-motion="swing"><SchoolPhoto id="comunidade-reunida" alt="Famílias reunidas para a Corrida do Dia dos Pais da Escola Meus Primeiros Passos."/><figcaption>Um registro da nossa comunidade.</figcaption></figure><Trail className="community-trail"/></div></section>
       <ExplorePaths/>
       <section className="faq-section wrap"><h2 data-reveal>Antes do<br/><em>primeiro passo.</em></h2><div className="faq-list">{questions.map((q,i) => <article key={q.question} className={question === i ? 'faq-open' : ''}><h3><button aria-expanded={question === i} aria-controls={question === i ? `faq-${i}` : undefined} onClick={() => setQuestion(question === i ? null : i)}>{q.question}{question === i ? <Minus size={21}/> : <Plus size={21}/>}</button></h3>{question === i && <p id={`faq-${i}`}>{q.answer}</p>}</article>)}</div></section>
-      <section id="contato" className="contact-section"><div className="wrap contact-layout"><Flower className="contact-flower"/><h2 data-reveal>O próximo passo<br/><em>começa com um oi.</em></h2><div className="contact-bottom"><p>Vamos conhecer essa história de perto?<br/>Converse com a escola pelo Instagram.</p><a className="button contact-button" data-magnetic href={school.instagram} target="_blank" rel="noreferrer"><Instagram size={21} aria-hidden="true"/> Diga oi para a escola</a></div><Trail className="contact-trail"/></div></section>
+      <section id="contato" className="contact-section"><div className="wrap contact-layout"><Flower className="contact-flower"/><h2 data-reveal>O próximo passo<br/><em>começa com um oi.</em></h2><div className="contact-bottom"><p>Vamos conhecer essa história de perto?<br/>Converse com a escola pelo Instagram.</p><a className="button contact-button" href={school.instagram} target="_blank" rel="noreferrer"><Instagram size={21} aria-hidden="true"/> Diga oi para a escola</a></div><Trail className="contact-trail"/></div></section>
     </main>
     <footer className="site-footer">
       <div className="footer-visit-band">

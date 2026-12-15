@@ -1,0 +1,28 @@
+{
+  "revision": "publicacao",
+  "method": "Chromium estático, cache frio, uma execução por perfil; CLS da janela medida e maior duração de interação observada (não INP de campo)",
+  "results": [
+    {
+      "profile": "desktop",
+      "cpuThrottle": 1,
+      "network": "local",
+      "lcpMs": 324,
+      "cls": 0,
+      "jsBytes": 305961,
+      "resourceCount": 10,
+      "loadMs": 448,
+      "maxObservedInteractionMs": null
+    },
+    {
+      "profile": "mobile",
+      "cpuThrottle": 4,
+      "network": "100ms / 1.6 Mbps download / 0.75 Mbps upload",
+      "lcpMs": 1224,
+      "cls": 0,
+      "jsBytes": 305961,
+      "resourceCount": 9,
+      "loadMs": 3206,
+      "maxObservedInteractionMs": 280
+    }
+  ]
+}

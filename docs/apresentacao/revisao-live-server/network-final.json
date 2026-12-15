@@ -1,0 +1,79 @@
+[
+  {
+    "file": "/index.html",
+    "transferBytes": 54389,
+    "priority": "VeryHigh",
+    "status": 200,
+    "startedMs": 2
+  },
+  {
+    "file": "/offline/fonts/red-hat-display-900.woff2",
+    "transferBytes": 18118,
+    "priority": "High",
+    "status": 200,
+    "startedMs": 55
+  },
+  {
+    "file": "/offline/fonts/manrope.woff2",
+    "transferBytes": 27982,
+    "priority": "High",
+    "status": 200,
+    "startedMs": 58
+  },
+  {
+    "file": "/offline/assets/school/corrida-em-familia-600.avif",
+    "transferBytes": 41969,
+    "priority": "High",
+    "status": 200,
+    "startedMs": 58
+  },
+  {
+    "file": "/offline/assets/index-DYctxmyZ.css",
+    "transferBytes": 54204,
+    "priority": "VeryHigh",
+    "status": 200,
+    "startedMs": 80
+  },
+  {
+    "file": "/offline/assets/index-Bak51l0H.js",
+    "transferBytes": 305972,
+    "priority": "Low",
+    "status": 200,
+    "startedMs": 109
+  },
+  {
+    "file": "/offline/assets/brand/logo-mpp.png",
+    "transferBytes": 3685,
+    "priority": "Low",
+    "status": 200,
+    "startedMs": 81
+  },
+  {
+    "file": "/offline/assets/school/semana-maluca-amizade-340.webp",
+    "transferBytes": 13634,
+    "priority": "Low",
+    "status": 200,
+    "startedMs": 110
+  },
+  {
+    "file": "/offline/assets/school/abraco-em-familia-600.webp",
+    "transferBytes": 43684,
+    "priority": "Low",
+    "status": 200,
+    "startedMs": 200
+  },
+  {
+    "file": "/offline/assets/school/semana-maluca-imaginacao.webp",
+    "transferBytes": 84207,
+    "priority": "Low",
+    "status": 200,
+    "startedMs": 367
+  },
+  {
+    "file": "/public/assets/brand/logo-mpp.png",
+    "transferBytes": 3685,
+    "priority": "High",
+    "status": 200,
+    "startedMs": 412
+  }
+]

@@ -1,12 +1,41 @@
-import {publicAsset} from "../shared/public-assets";
 import type { CSSProperties } from 'react';
+import { heroPhotoSizes, heroPhotoSources } from '../shared/hero-photo';
+import { publicAsset } from '../shared/public-assets';
+
+const photoWidths: Record<string, [number, number]> = {
+  'infantil-cor-azul': [445, 445],
+  'semana-maluca-amizade': [580, 580],
+  'semana-maluca-criacoes': [450, 899],
+  'semana-maluca-imaginacao': [600, 760],
+  'semana-maluca-mochilas': [450, 899],
+  'semana-maluca-sorrisos': [450, 899],
+};
+const defaultSizes = '(max-width: 600px) 90vw, (max-width: 900px) 55vw, 600px';
 
 export function SchoolPhoto({ id, alt, priority = false, eager = false, className = '', style, contain = false }: {
   id: string; alt: string; priority?: boolean; eager?: boolean; className?: string; style?: CSSProperties; contain?: boolean;
 }) {
   const hero = id === 'corrida-em-familia' && priority;
-  const variants = hero ? [400,600,900,1200] : [600,1200];
-  const srcSet = variants.map(w => publicAsset(`/assets/school/${id}${w === 1200 ? '' : `-${w}`}.webp`) + ` ${w}w`).join(', ');
-  const sizes = hero ? '(max-width: 600px) 84vw, (max-width: 900px) 55vw, 600px' : '(max-width: 600px) 90vw, (max-width: 900px) 55vw, 600px';
-  return <img className={`school-photo ${className} ${contain ? 'photo-contain' : ''}`} src={publicAsset(`/assets/school/${id}.webp`)} srcSet={srcSet} sizes={sizes} alt={alt} width={1200} height={1200} loading={priority || eager ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" style={style} />;
+  const inset = id === 'semana-maluca-amizade' && eager;
+  const [small, large] = photoWidths[id] ?? [600, 1200];
+  const original = publicAsset(`/assets/school/${id}.webp`);
+  const variant = (suffix: number, width = suffix) => `${publicAsset(`/assets/school/${id}-${suffix}.webp`)} ${width}w`;
+  const base = publicAsset('');
+  const srcSet = hero
+    ? heroPhotoSources(base, 'webp')
+    : inset
+      ? `${variant(340)}, ${original} 580w`
+      : small === large ? undefined : `${variant(600, small)}, ${original} ${large}w`;
+  const loading = priority || eager ? 'eager' : 'lazy';
+  const sizes = hero ? heroPhotoSizes
+    : inset ? '(max-width: 600px) 32vw, (max-width: 900px) 24vw, 230px'
+    : `auto, ${defaultSizes}`;
+  const image = <img className={`school-photo ${className} ${contain ? 'photo-contain' : ''}`}
+    src={original} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt}
+    width={large} height={id === 'corrida-em-familia' || id === 'abraco-em-familia' || id === 'comunidade-reunida' ? 1126 : large}
+    loading={loading} fetchPriority={priority ? 'high' : eager ? 'low' : 'auto'} decoding="async" style={style} />;
+  return hero ? <picture>
+    <source type="image/avif" srcSet={heroPhotoSources(base, 'avif')} sizes={sizes} />
+    {image}
+  </picture> : image;
 }
