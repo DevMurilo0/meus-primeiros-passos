@@ -16,6 +16,8 @@ for(const width of [320,360,390,430,768,1024,1280,1366,1440,1920]){
    expect(overlaps).toBe(false);
   }else{
    await expect(desktop).toBeHidden();
+   await expect(trigger).toBeVisible();
+   const fits=await trigger.evaluate(el=>{const box=el.getBoundingClientRect(),header=el.closest('.site-header')!.getBoundingClientRect();return box.right<=header.right+1&&[...el.children].every(child=>{const r=child.getBoundingClientRect();return r.left>=box.left&&r.right<=box.right;});});expect(fits).toBe(true);
    await trigger.click();
    const modal=page.getByRole("dialog",{name:"Por onde vamos?"});
    await expect(modal).toBeVisible();

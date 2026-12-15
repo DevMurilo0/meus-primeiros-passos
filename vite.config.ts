@@ -24,7 +24,7 @@ export default defineConfig(({mode})=>{
     name:"mpp-hero-image-preload",
     transformIndexHtml:{order:"post",handler(html){
      const prefix=portable?".":"";
-     return html.replace("</head>",`<link rel="preload" as="image" href="${prefix}/assets/school/corrida-em-familia-600.webp" imagesrcset="${prefix}/assets/school/corrida-em-familia-600.webp 600w, ${prefix}/assets/school/corrida-em-familia.webp 1200w" imagesizes="(max-width: 600px) 90vw, (max-width: 900px) 55vw, 600px" fetchpriority="high" />\n</head>`);
+     return html.replace("</head>",`<link rel="preload" as="image" href="${prefix}/assets/school/corrida-em-familia-600.webp" imagesrcset="${prefix}/assets/school/corrida-em-familia-400.webp 400w, ${prefix}/assets/school/corrida-em-familia-600.webp 600w, ${prefix}/assets/school/corrida-em-familia-900.webp 900w, ${prefix}/assets/school/corrida-em-familia.webp 1200w" imagesizes="(max-width: 600px) 84vw, (max-width: 900px) 55vw, 600px" fetchpriority="high" />\n</head>`);
     }}
    },
    react()

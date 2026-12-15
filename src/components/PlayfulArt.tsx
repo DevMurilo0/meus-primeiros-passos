@@ -8,7 +8,7 @@ export function Trail({ className = '' }: { className?: string }) {
 }
 export function PlaySticker() {
   const ref = useRef<HTMLButtonElement>(null);
-  return <button ref={ref} className="play-sticker" aria-label="Girar flor da imaginação" onClick={() => {
+  return <button ref={ref} className="play-sticker" aria-label="Solte a imaginação! Girar flor da imaginação" onClick={() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     ref.current?.getAnimations().forEach(a => a.cancel());
     ref.current?.animate([{ transform: 'rotate(-12deg) scale(1)' }, { transform: 'rotate(200deg) scale(1.2)', offset: .65 }, { transform: 'rotate(348deg) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });

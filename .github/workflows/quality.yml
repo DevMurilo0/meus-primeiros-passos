@@ -32,6 +32,7 @@ jobs:
           python -m pip install 'Pillow>=10,<13'
           python scripts/generate_social_preview.py
           python scripts/enhance_brand.py
+          python scripts/prepare_hero.py
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Typecheck
@@ -64,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A offline/ public/assets/brand/
+          git add -A offline/ public/assets/brand/ public/assets/school/corrida-em-familia-400.webp public/assets/school/corrida-em-familia-900.webp
           if ! git diff --cached --quiet; then
             git commit -m "build: prévia Live Server validada [skip ci]"
             git push origin HEAD:main
