@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("login manual, rota protegida, sessão e logout",async({page})=>{
  await page.goto("/portal/notas");
  await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
- await page.getByLabel("E-mail",{exact:true}).fill("camila@example.invalid");
+ await page.getByLabel("E-mail",{exact:true}).fill("camila@email.exemplo");
  await page.getByLabel("Senha",{exact:true}).fill("errada");
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.getByRole("alert")).toBeVisible();
@@ -48,7 +48,7 @@ test("seleção preenche campos, aguarda Entrar e abre cenário do primeiro bime
  await page.goto("/portal");await expect(page.getByLabel("E-mail",{exact:true})).toHaveAttribute("placeholder","exemplo@gmail.com");
  const profile=page.getByRole("button",{name:/Beatriz Lima.*1º bimestre/});await profile.click();
  await expect(profile).toHaveAttribute("aria-pressed","true");
- await expect(page.getByLabel("E-mail",{exact:true})).toHaveValue("beatriz@example.invalid");
+ await expect(page.getByLabel("E-mail",{exact:true})).toHaveValue("beatriz@email.exemplo");
  await expect(page.getByLabel("Senha",{exact:true})).toHaveValue("demo123");
  await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
