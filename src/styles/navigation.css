@@ -82,17 +82,19 @@
   padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: transparent;
   color: var(--ink);
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: clip;
   overscroll-behavior: contain;
 }
 .school-menu-dialog[open] { display: flex; justify-content: flex-end; align-items: flex-end; }
-.school-menu-dialog::backdrop {
+.school-menu-dialog::backdrop { background: transparent; }
+.school-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background: rgb(29 22 56 / 65%);
-  animation: school-backdrop-in .48s ease-in-out both;
 }
-.school-menu-dialog[data-phase=closing]::backdrop { animation: school-backdrop-out .56s ease-in-out both; }
 .school-menu-panel {
+  position: relative;
   width: min(100%, 430px);
   max-height: 100%;
   min-width: 0;
@@ -101,13 +103,9 @@
   border-radius: 28px;
   background: var(--paper);
   box-shadow: 0 16px 44px #1d16384d;
-  transform-origin: 92% 85%;
-  animation: school-menu-in .76s ease-in-out both;
+  transform-origin: right center;
 }
-.school-menu-dialog[data-phase=closing] .school-menu-panel {
-  animation: school-menu-out .56s ease-in-out both;
-  pointer-events: none;
-}
+.school-menu-dialog[data-phase=closing] .school-menu-panel { pointer-events: none; }
 .school-menu-top {
   display: flex;
   align-items: flex-start;
@@ -148,8 +146,8 @@
   color: var(--ink);
   transition: background-color .18s, box-shadow .18s;
 }
-.school-menu-dialog[data-phase=open] .school-menu-links > a {
-  animation: school-item-in .36s cubic-bezier(.25,.46,.45,.94) backwards;
+.school-menu-dialog[open] .school-menu-links > a {
+  animation: school-item-in .24s cubic-bezier(.2,.7,.3,1) backwards;
 }
 .school-menu-icon {
   display: grid;
@@ -170,7 +168,6 @@
   padding: 13px 14px;
   background: var(--yellow);
   box-shadow: inset 0 -2px #8f5c0026;
-  animation-delay: 340ms;
 }
 .school-menu-portal > svg { flex: none; }
 .school-menu-portal small { display: block; margin-top: 2px; font-size: 12px; font-weight: 650; }
@@ -188,21 +185,10 @@
   .school-menu-links a:hover .school-menu-icon { transform: scale(1.08); }
   .school-menu-links a.school-menu-portal:hover { background: #ffd160; }
 }
-/* Um cartão de papel que entra pela direita, dá um pequeno balanço e assenta. */
-@keyframes school-menu-in {
-  0% { opacity: .95; transform: translate3d(calc(100% + 36px),0,0) rotate(5deg) scale(.985); animation-timing-function: cubic-bezier(.42,0,.32,1); }
-  70% { opacity: 1; transform: translate3d(-9px,-3px,0) rotate(-2deg) scale(1); animation-timing-function: ease-in-out; }
-  86% { transform: translate3d(3px,1px,0) rotate(.65deg); }
-  100% { opacity: 1; transform: none; }
+@keyframes school-item-in {
+  from { opacity: .78; transform: translateX(6px); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes school-menu-out {
-  0% { transform: none; opacity: 1; }
-  24% { transform: translate3d(-7px,-3px,0) rotate(-1.8deg); opacity: 1; animation-timing-function: cubic-bezier(.42,0,.58,1); }
-  100% { transform: translate3d(calc(100% + 36px),0,0) rotate(5deg) scale(.985); opacity: .9; }
-}
-@keyframes school-item-in { from { opacity: 0; transform: translateX(12px) rotate(.6deg); } to { opacity: 1; transform: none; } }
-@keyframes school-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes school-backdrop-out { to { opacity: 0; } }
 
 @media (width < 960px) {
   .site-header { height: 95px; }
@@ -218,7 +204,7 @@
   .site .hero h1 { font-size: clamp(42px, 13vw, 56px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .school-menu-dialog::backdrop, .school-menu-panel, .school-menu-links a { animation: none !important; }
+  .school-menu-dialog[open] .school-menu-links > a { animation: none; }
   .school-menu-links a:hover .school-menu-icon { transform: none; }
 }
 .site .explore-option { grid-template-columns: 22px 1fr 15px; }

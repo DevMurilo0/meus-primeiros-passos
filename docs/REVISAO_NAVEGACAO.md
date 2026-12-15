@@ -59,3 +59,11 @@ Removidos da home o controle de pausa e a chamada “O próximo passo é descobr
 ### Refinamento da animação do menu
 
 Entrada lateral de 760 ms com aceleração inicial gradual, desaceleração e balanço reduzido; saída de 560 ms com pequena antecipação e transição suave. Links entram em sequência com deslocamento curto. O fechamento mantém o evento animationend, fallback de 680 ms e movimento reduzido sem animação. Layout e demais seções preservados.
+
+### Correção do movimento lateral
+
+Em `cd719af`, o menu assentava na posição aprovada. O deslocamento lateral de `064e45b` passou a mover o painel para fora de um diálogo que ainda podia rolar horizontalmente por ação do navegador. Em `44fb65e`, o foco inicial chegou a gerar 408 px de rolagem interna. O painel aparecia quase inteiro antes de efetivamente deslizar, e os atrasos ocultavam os links. Escape durante a entrada iniciava a saída no quadro de menu aberto e produzia um salto.
+
+O diálogo agora mantém o foco e a rolagem vertical interna em telas curtas. A entrada usa 420 ms, com uma inclinação leve e acomodação. A saída parte da transformação visível, dura até 290 ms e termina na borda direita. Os links continuam visíveis durante todo o movimento. A animação nativa controla o fechamento e libera a rolagem da página ao terminar ou quando o diálogo é descartado na mudança de largura.
+
+Gravações pelo Live Server do VS Code: [390 × 844](apresentacao/ajustes-menu/movimento-390.webm) e [320 × 480 com CPU 4×](apresentacao/ajustes-menu/movimento-320.webm). Os vídeos incluem abertura, saída, interrupção por Escape e clique externo.

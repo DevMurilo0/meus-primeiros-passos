@@ -53,13 +53,33 @@ try{
    await page.keyboard.press("Escape");
    await page.emulateMedia({reducedMotion:"no-preference"});
    await page.getByRole("button",{name:"Abrir menu"}).click();
-   const panel=page.locator(".school-menu-panel");
-   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-in");if(!anim)throw Error("Animação lateral ausente");anim.pause();anim.currentTime=280;});
-   await page.screenshot({path:resolve(captures,"menu-entrada-390.png"),animations:"allow"});
-   await panel.evaluate(el=>el.getAnimations().forEach(a=>a.play()));
+   const mobileMenu = page.locator("#mobile-nav");
+   const panel = mobileMenu.locator(".school-menu-panel");
+   await panel.evaluate(el => {
+    const [entrance] = el.getAnimations();
+    if (!entrance) throw Error("Animação lateral ausente");
+    entrance.pause();
+    entrance.currentTime = 80;
+    if (el.getBoundingClientRect().left <= 12 || el.closest("dialog").scrollLeft !== 0) {
+     throw Error("A entrada não deslizou pela direita.");
+    }
+   });
+   await page.screenshot({path:resolve(captures,"menu-entrada-390.png")});
+   await panel.evaluate(el => el.getAnimations().forEach(animation => animation.finish()));
    await page.getByRole("button",{name:"Fechar menu"}).click();
-   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-out");if(!anim)throw Error("Animação de saída ausente");anim.pause();anim.currentTime=370;});
-   await page.screenshot({path:resolve(captures,"menu-saida-390.png"),animations:"allow"});
+   await panel.evaluate(el => {
+    const [exit] = el.getAnimations();
+    if (!exit) throw Error("Animação de saída ausente");
+    exit.pause();
+    exit.currentTime = Number(exit.effect.getTiming().duration) / 2;
+    if (el.getBoundingClientRect().left <= 12) throw Error("A saída não deslizou pela direita.");
+   });
+   await page.screenshot({path:resolve(captures,"menu-saida-390.png")});
+   await panel.evaluate(el => el.getAnimations().forEach(animation => animation.play()));
+   await mobileMenu.waitFor({state:"hidden"});
+   if (await page.evaluate(() => document.documentElement.style.overflow === "hidden")) {
+    throw Error("O fechamento deixou a rolagem bloqueada.");
+   }
   }
  }
  await page.setViewportSize({width:1280,height:720});

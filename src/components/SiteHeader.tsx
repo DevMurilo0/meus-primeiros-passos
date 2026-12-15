@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Camera, Heart, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { Brand } from './Brand';
 
-
 const items = [
   { label: 'Nossa escola', href: '#escola', Icon: Heart },
   { label: 'Descobertas', href: '#descobertas', Icon: Sparkles },
@@ -13,85 +12,136 @@ const items = [
 ] as const;
 const desktopQuery = '(min-width: 960px)';
 const reduceQuery = '(prefers-reduced-motion: reduce)';
-type Destination = string | null;
+type Phase = 'closed' | 'open' | 'closing';
+const offscreen = 'translate3d(calc(100% + 22px), 0, 0) rotate(2.5deg)';
+const depart = 'translate3d(calc(100% + 22px), 0, 0) rotate(2deg)';
 
 export function SiteHeader() {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const destination = useRef<Destination>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const motion = useRef<Animation[]>([]);
   const unlock = useRef<(() => void) | null>(null);
-  const phaseRef = useRef<'closed' | 'open' | 'closing'>('closed');
-  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const phaseRef = useRef<Phase>('closed');
+  const [phase, setPhase] = useState<Phase>('closed');
   const navigate = useNavigate();
 
+  function changePhase(next: Phase) {
+    phaseRef.current = next;
+    setPhase(next);
+  }
+
+  function cancelMotion() {
+    for (const animation of motion.current) animation.cancel();
+    motion.current = [];
+  }
+
+  function releaseScroll() {
+    unlock.current?.();
+    unlock.current = null;
+  }
+
   function openMenu() {
-    if (phaseRef.current !== 'closed' || matchMedia(desktopQuery).matches || !dialog.current) return;
+    const element = dialog.current;
+    if (!element || phaseRef.current !== 'closed' || matchMedia(desktopQuery).matches) return;
+
     const previousBody = document.body.style.overflow;
     const previousRoot = document.documentElement.style.overflow;
+    element.showModal();
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     unlock.current = () => {
       document.body.style.overflow = previousBody;
       document.documentElement.style.overflow = previousRoot;
     };
-    phaseRef.current = 'open';
-    dialog.current.showModal();
-    setPhase('open');
+    changePhase('open');
     closeButton.current?.focus({ preventScroll: true });
+
+    if (matchMedia(reduceQuery).matches) return;
+    // Posicione e foque o diálogo antes de começar o deslocamento.
+    motion.current = [
+      panel.current!.animate([
+        { transform: offscreen, easing: 'cubic-bezier(.22,.73,.3,1)' },
+        { transform: 'translate3d(-5px, 0, 0) rotate(-.65deg)', offset: .74, easing: 'cubic-bezier(.2,.68,.32,1)' },
+        { transform: 'none' },
+      ], { duration: 420 }),
+      backdrop.current!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 255, easing: 'ease-out' }),
+    ];
   }
 
-  function finishClose() {
-    window.clearTimeout(timer.current);
-    if (phaseRef.current === 'closed') return;
-    phaseRef.current = 'closed';
-    setPhase('closed');
-    dialog.current?.close();
-    unlock.current?.();
-    unlock.current = null;
-    const next = destination.current;
-    destination.current = null;
-    if (next === '/portal') { navigate('/portal'); return; }
-    if (next) {
-      const target = document.getElementById(next.slice(1));
+  function closeMenu(next: string | null = null) {
+    if (phaseRef.current !== 'open') return;
+    changePhase('closing');
+
+    const finish = () => {
+      changePhase('closed');
+      dialog.current?.close();
+      cancelMotion();
+      releaseScroll();
+      if (next === '/portal') { navigate('/portal'); return; }
+      const target = next && document.getElementById(next.slice(1));
       if (target) {
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
         target.scrollIntoView({ behavior: matchMedia(reduceQuery).matches ? 'instant' : 'smooth' });
+      } else {
+        opener.current?.focus({ preventScroll: true });
       }
-    } else if (!matchMedia(desktopQuery).matches) opener.current?.focus({ preventScroll: true });
-  }
+    };
 
-  function closeMenu(next: Destination = null) {
-    if (phaseRef.current !== 'open') return;
-    destination.current = next;
-    phaseRef.current = 'closing';
-    setPhase('closing');
-    if (matchMedia(reduceQuery).matches) finishClose();
-    else timer.current = window.setTimeout(finishClose, 680);
+    if (matchMedia(reduceQuery).matches) { finish(); return; }
+
+    const card = panel.current!;
+    const shade = backdrop.current!;
+    // Capture o quadro em exibição antes de cancelar a entrada.
+    const transform = getComputedStyle(card).transform;
+    const opacity = getComputedStyle(shade).opacity;
+    const x = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform).m41;
+    const remaining = Math.max(0, 1 - x / (card.offsetWidth + 22));
+    const duration = Math.min(290, 105 + 185 * remaining);
+    cancelMotion();
+
+    const exit = card.animate([{ transform }, { transform: depart }], {
+      duration, easing: 'cubic-bezier(.32,.04,.45,1)', fill: 'forwards',
+    });
+    motion.current = [
+      exit,
+      shade.animate([{ opacity }, { opacity: 0 }], { duration, easing: 'ease-out', fill: 'forwards' }),
+    ];
+    void exit.finished.then(() => {
+      if (motion.current[0] === exit) finish();
+    }, () => { /* O redimensionamento ou a desmontagem pode cancelar a saída. */ });
   }
 
   useEffect(() => {
-    const media = matchMedia(desktopQuery);
-    const resize = () => {
-      if (!media.matches || phaseRef.current === 'closed') return;
-      window.clearTimeout(timer.current);
-      phaseRef.current = 'closed';
-      destination.current = null;
-      dialog.current?.close();
-      unlock.current?.();
-      unlock.current = null;
-      setPhase('closed');
-    };
-    media.addEventListener('change', resize);
+    const desktop = matchMedia(desktopQuery);
+    const reduced = matchMedia(reduceQuery);
     const element = dialog.current;
-    return () => {
-      media.removeEventListener('change', resize);
-      window.clearTimeout(timer.current);
+    const resize = () => {
+      if (!desktop.matches || phaseRef.current === 'closed') return;
+      changePhase('closed');
       element?.close();
-      unlock.current?.();
-      unlock.current = null;
+      cancelMotion();
+      releaseScroll();
+    };
+    const reduce = () => {
+      if (!reduced.matches) return;
+      if (phaseRef.current === 'closing') {
+        for (const animation of motion.current) animation.finish();
+      } else {
+        cancelMotion();
+      }
+    };
+    desktop.addEventListener('change', resize);
+    reduced.addEventListener('change', reduce);
+    return () => {
+      desktop.removeEventListener('change', resize);
+      reduced.removeEventListener('change', reduce);
+      element?.close();
+      cancelMotion();
+      releaseScroll();
       phaseRef.current = 'closed';
     };
   }, []);
@@ -125,7 +175,8 @@ export function SiteHeader() {
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }}
       onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
-      <div className="school-menu-panel" onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'school-menu-out') finishClose(); }}>
+      <div ref={backdrop} className="school-menu-backdrop" aria-hidden="true"/>
+      <div ref={panel} className="school-menu-panel">
         <div className="school-menu-top">
           <div><p className="school-menu-kicker">Meus Primeiros Passos</p><h2 id="school-menu-title">Por onde vamos?</h2></div>
           <button ref={closeButton} className="icon-btn school-menu-close" type="button" aria-label="Fechar menu" onClick={() => closeMenu()}>
@@ -133,10 +184,10 @@ export function SiteHeader() {
           </button>
         </div>
         <nav aria-label="Navegação mobile" className="school-menu-links">
-          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (120 + index * 44) + 'ms' }} onClick={event => select(event, href)}>
+          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (24 + index * 18) + 'ms' }} onClick={event => select(event, href)}>
             <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span>
           </a>)}
-          <Link className="school-menu-portal" to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>
+          <Link className="school-menu-portal" style={{ animationDelay: (24 + items.length * 18) + 'ms' }} to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>
         </nav>
       </div>
     </dialog>

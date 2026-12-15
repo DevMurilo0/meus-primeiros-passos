@@ -49,26 +49,66 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  await trigger.click();await menu.getByRole("link",{name:/Portal do Professor/}).click();await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
 });
 
-test("menu usa deslocamento lateral, balanço e saída completa",async({page})=>{
- await page.setViewportSize({width:390,height:844});
- await page.emulateMedia({reducedMotion:"no-preference"});
- await page.goto("/");
- await page.getByRole("button",{name:"Abrir menu"}).click();
- const panel=page.locator(".school-menu-panel");
- const frames=await panel.evaluate(el=>{
-  const anim=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="school-menu-in");
-  return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
- });
- expect(frames[0]).toContain("translate3d");expect(frames[1]).toContain("-9px");
- await expect(panel).toHaveCSS("animation-duration", "0.76s");
- await page.getByRole("button",{name:"Fechar menu"}).click();
- await expect(page.locator("#mobile-nav")).toHaveAttribute("data-phase","closing");
- const closing=await panel.evaluate(el=>{
-  const anim=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="school-menu-out");
-  return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
- });
- expect(closing.at(-1)).toContain("translate3d");
- await expect(panel).toHaveCSS("animation-duration", "0.56s");
- await expect(page.getByRole("dialog",{name:"Por onde vamos?"})).toBeHidden();
- await expect(page.getByRole("button",{name:"Abrir menu"})).toBeFocused();
+test("menu sai da posição atual quando a entrada é interrompida", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Abrir menu" });
+  const menu = page.getByRole("dialog", { name: "Por onde vamos?" });
+  await trigger.click();
+
+  const position = await menu.evaluate(element => {
+    const panel = element.querySelector<HTMLElement>(".school-menu-panel")!;
+    const entrance = panel.getAnimations()[0];
+    entrance.pause();
+    entrance.currentTime = 50;
+    const before = panel.getBoundingClientRect().left;
+    const scroll = element.scrollLeft;
+    element.dispatchEvent(new Event("cancel", { cancelable: true }));
+    const after = panel.getBoundingClientRect().left;
+    const exit = panel.getAnimations()[0];
+    exit.pause();
+    exit.currentTime = Number(exit.effect!.getTiming().duration) * .8;
+    const leaving = panel.getBoundingClientRect().left;
+    exit.play();
+    return { before, after, scroll, leaving };
+  });
+  expect(position.scroll).toBe(0);
+  expect(position.before).toBeGreaterThan(100);
+  expect(Math.abs(position.after - position.before)).toBeLessThan(2);
+  expect(position.leaving).toBeGreaterThan(position.before);
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+});
+
+test("repetição, mudança de largura e movimento reduzido liberam o diálogo", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Abrir menu" });
+  const menu = page.getByRole("dialog", { name: "Por onde vamos?" });
+
+  for (let i = 0; i < 3; i++) {
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+
+  await trigger.click();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Navegação principal" })).toBeVisible();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+
+  await page.setViewportSize({ width: 320, height: 480 });
+  await trigger.click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => menu.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
+  await menu.getByRole("button", { name: "Fechar menu" }).click();
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
