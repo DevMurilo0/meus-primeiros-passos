@@ -1,1 +1,3 @@
-export function publicAsset(path:string){return (window.location.protocol==="file:"?".":"")+path;}
+export function publicAsset(path:string){
+ return (document.documentElement.dataset.previewBase??"")+path;
+}

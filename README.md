@@ -2,7 +2,15 @@
 
 Proposta comercial independente: site institucional e Portal do Professor demonstrativo. Não é o site oficial da instituição. React + TypeScript + Vite + BrowserRouter, sem dependência de backend.
 
-## Iniciar
+## Abrir no VS Code com Live Server
+
+1. Atualize o repositório com `git pull origin main`.
+2. Abra a pasta do projeto no VS Code.
+3. Clique com o botão direito no **index.html da raiz** e escolha **Open with Live Server**.
+
+A pasta `offline/` contém os arquivos compilados versionados automaticamente pelo GitHub Actions. Não é necessário instalar Node nem executar Vite para visualizar. As rotas da prévia estática usam hash (ex.: `index.html#/portal/painel`). Se `offline/entry.js` ainda não existir, consulte a execução do GitHub Actions. Após alterar o código-fonte, gere novamente a prévia com `npm run build:live`.
+
+## Desenvolvimento com Vite
 
 Node.js 22.18+ e npm:
 
@@ -66,6 +74,6 @@ A homepage disponibiliza metadados Open Graph e Twitter Card **estáticos**, esc
 
 A demonstração permite cadastrar/editar alunos e turmas, ativar/desativar matrículas, arquivar turmas sem apagar registros, vincular professores, consultar calendário e resultados finais e experimentar administração/Master e configurações. Tudo fica em memória e volta aos exemplos ao recarregar ou reiniciar. Perfis demonstrativos não são segurança. Não use dados reais.
 
-Para abrir sem servidor, baixe o artefato **site-portatil** do workflow de qualidade, extraia todos os arquivos e abra **offline/index.html** (ou index.html na raiz do artefato). O workflow também versiona a pasta offline/ após validação. O index.html da raiz é a entrada de desenvolvimento Vite. Para gerar manualmente: npm ci e npm run build:offline. A versão local usa HashRouter; a web mantém BrowserRouter. Links externos e mapa dependem de internet.
+A prévia estática funciona com Live Server na raiz do projeto. O workflow gera e versiona `offline/` após validar a entrada raiz em um servidor estático sem fallback SPA. A versão de desenvolvimento e hospedagem normal mantém BrowserRouter. Links externos e mapa dependem de internet. A abertura direta por file:// não é o objetivo desta versão.
 
 Também há edição e exclusão de atividades, histórico de frequência individual, simulação de permissão de gestão de alunos por vínculo e registro local das ações da sessão. A transferência de turma muda a turma atual do aluno, e não modela matrículas históricas por período. Autenticação, autorização efetiva, auditoria persistente, recuperação de acesso e dados oficiais seguem pendentes.

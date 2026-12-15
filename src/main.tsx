@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
 import App from "./app/App";
 import "./styles/global.css";
-const offline=window.location.protocol==="file:";
+const offline=Boolean(document.documentElement.dataset.previewBase);
 const Router=offline?HashRouter:BrowserRouter;
 if(offline) document.addEventListener("click",event=>{
  const anchor=(event.target as Element | null)?.closest?.('a[href^="#"]');

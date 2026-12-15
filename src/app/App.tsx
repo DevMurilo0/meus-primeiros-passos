@@ -19,7 +19,7 @@ class ErrorBoundary extends Component<
         <button className="button" onClick={() => window.location.reload()}>
           Recarregar
         </button>
-        <a href={window.location.protocol==="file:"?"#/":"/"}>Voltar ao site</a>
+        <a href={document.documentElement.dataset.previewBase?"#/":"/"}>Voltar ao site</a>
       </main>
     ) : (
       this.props.children

@@ -43,11 +43,11 @@ jobs:
         run: npm run build
       - name: Testes browser e capturas
         run: npm run test:browser
-      - name: Build portátil (sem servidor)
-        run: npm run build:offline
-      - name: Testar abertura local file://
-        run: npm run test:offline
-      - name: Anexar versão portátil
+      - name: Build estático para Live Server
+        run: npm run build:live
+      - name: Testar index.html da raiz em servidor estático
+        run: npm run test:live
+      - name: Anexar versão estática
         uses: actions/upload-artifact@v4
         with:
           name: site-portatil
@@ -59,7 +59,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/apresentacao/atualizadas/ public/og-meus-primeiros-passos-2026.jpg offline/
           if ! git diff --cached --quiet; then
-            git commit -m "docs: capturas atualizadas de apresentação [skip ci]"
+            git commit -m "build: versão estática Live Server e capturas validadas [skip ci]"
             git push origin HEAD:main
           fi
       - name: Anexar capturas
