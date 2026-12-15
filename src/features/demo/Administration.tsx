@@ -4,12 +4,11 @@ import {useDemo,demoId,type DemoTeacher} from "./context";
 import {Modal} from "../../components/Modal";
 import {PageHeading} from "./ui";
 export default function Administration(){
- const {teachers,setTeachers,classes,students,role,setRole,minimum,setMinimum,schoolYear,setSchoolYear,setNotice,links,audit}=useDemo();
+ const {teachers,setTeachers,classes,students,role,minimum,setMinimum,schoolYear,setSchoolYear,setNotice,links,audit}=useDemo();
  const [edit,setEdit]=useState<DemoTeacher|null>(null),[creating,setCreating]=useState(false),[error,setError]=useState("");
  const close=()=>{setEdit(null);setCreating(false);setError("");};
- return <><PageHeading title="Administração demonstrativa" description="Experimente a gestão escolar sem autenticação, contas reais ou servidor."/>
- <section className="white-panel management-panel"><h2>Perfil de navegação</h2><label className="filter-field">Simular perfil<select value={role} onChange={e=>setRole(e.target.value as typeof role)}><option value="teacher">Professor</option><option value="admin">Administrador</option><option value="master">Master</option></select></label><p className="data-caption">O perfil escolhido ilustra a administração; não restringe acesso real. Todos os cadastros são fictícios.</p></section>
- {role==="teacher"?<p className="white-panel management-panel">Selecione Administrador ou Master para experimentar a gestão.</p>:<>
+ return <><PageHeading title="Administração demonstrativa" description="Gerencie a demonstração como diretora. Sem contas reais ou servidor."/>
+ {role==="master"&&<>
  <section className="white-panel management-panel"><h2>Cadastros</h2><div className="manage-inline"><Link className="button" to="/portal/alunos">Gerenciar alunos ({students.length})</Link><Link className="secondary-button" to="/portal/turmas">Gerenciar turmas ({classes.length})</Link></div></section>
  <section className="white-panel management-panel"><div className="panel-title"><h2>Professores</h2><button className="button" onClick={()=>setCreating(true)}>Cadastrar professor</button></div>
  {teachers.map(t=><div className="manage-row" key={t.id}><div><strong>{t.name}</strong><p>{t.email} · {t.active?"Ativo":"Inativo"} · {Object.values(links).filter(ids=>ids.includes(t.id)).length} turmas</p></div><button className="secondary-button" onClick={()=>setEdit(t)}>Editar</button>{role==="master"&&t.id!=="t1"&&<button className="secondary-button" onClick={()=>{setTeachers(teachers.map(x=>x.id===t.id?{...x,active:!x.active}:x));setNotice("Situação do professor atualizada.");}}>{t.active?"Desativar":"Reativar"}</button>}</div>)}

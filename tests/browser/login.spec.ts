@@ -1,0 +1,45 @@
+import {test,expect} from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("login manual, rota protegida, sessão e logout",async({page})=>{
+ await page.goto("/portal/notas");
+ await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
+ await page.getByLabel("E-mail",{exact:true}).fill("camila@example.invalid");
+ await page.getByLabel("Senha",{exact:true}).fill("errada");
+ await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await expect(page.getByRole("alert")).toBeVisible();
+ await page.getByLabel("Senha",{exact:true}).fill("demo123");
+ await page.getByRole("button",{name:"Mostrar senha"}).click();
+ await expect(page.getByLabel("Senha",{exact:true})).toHaveAttribute("type","text");
+ await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await expect(page).toHaveURL(/portal\/notas/);
+ await expect(page.locator(".teacher-button")).toContainText("Camila Santos");
+ await page.reload();await expect(page.locator(".teacher-button")).toContainText("Camila Santos");
+ await page.goto("/portal/admin");await expect(page).toHaveURL(/portal\/painel/);
+ await page.getByRole("button",{name:"Sair da conta"}).click();
+ await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
+});
+test("quatro perfis rápidos e escopo demonstrativo das turmas",async({page})=>{
+ for(const [name,cls] of [["Marina Oliveira","Girassol"],["Camila Santos","Semente"],["Beatriz Lima","Horizonte"]]){
+  await page.goto("/portal");await page.getByRole("button",{name:new RegExp(name)}).click();
+  await expect(page.locator(".teacher-button")).toContainText(name);
+  await page.getByRole("link",{name:"Minhas turmas"}).click();
+  await expect(page.locator(".class-card")).toHaveCount(1);
+  await expect(page.locator(".class-card")).toContainText(cls);
+  await expect(page.getByRole("link",{name:"Administração"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Sair da conta"}).click();
+ }
+ await page.getByRole("button",{name:/Eridiana Maria/}).click();
+ await expect(page.locator(".teacher-button")).toContainText("Diretora");
+ await page.getByRole("link",{name:"Minhas turmas"}).click();
+ await expect(page.locator(".class-card")).toHaveCount(3);
+ await page.getByRole("link",{name:"Administração"}).click();
+ await expect(page.getByRole("heading",{name:"Administração demonstrativa"})).toBeVisible();
+});
+test("login responsivo e acessível",async({page})=>{
+ for(const width of [320,390,768,1366]){
+  await page.setViewportSize({width,height:844});await page.goto("/portal");
+  await expect(page.getByRole("button",{name:/Eridiana Maria/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);
+});

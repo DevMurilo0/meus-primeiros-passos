@@ -81,3 +81,7 @@ Também há edição e exclusão de atividades, histórico de frequência indivi
 ## Navegação e desempenho
 
 O cabeçalho exibe os cinco links institucionais e o portal em desktop. Abaixo de 960 px, um diálogo nativo oferece a mesma navegação, com transições CSS e suporte a movimento reduzido. O logotipo usa o PNG original de 130 × 107 px. O portal é carregado sob demanda; animações decorativas fora da tela são pausadas. A auditoria npm é coletada sem aplicar atualizações automáticas.
+
+## Acesso ao portal demonstrativo
+
+Veja [Guia de login](docs/GUIA_LOGIN_DEMO.md). O acesso rápido seleciona um dos quatro perfis de teste; também há formulário de e-mail e senha pública. Não é autenticação real.
