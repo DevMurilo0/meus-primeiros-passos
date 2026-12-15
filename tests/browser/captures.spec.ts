@@ -6,8 +6,8 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
     await page.goto('http://localhost:5173/');
-    await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     await page.locator('img').evaluateAll(async els => {
       await Promise.all((els as HTMLImageElement[]).map(async img => { img.loading = 'eager'; await img.decode(); }));
     });

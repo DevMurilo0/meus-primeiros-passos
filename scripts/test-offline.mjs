@@ -28,7 +28,7 @@ try{
  await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
  await page.locator(".site-header .brand-logo").evaluate(img=>img.decode());
  await page.locator(".desktop-nav").getByRole("link",{name:"Nossa escola"}).click();
- if(!page.url().endsWith("/index.html"))throw Error("Âncora institucional alterou a rota.");
+ if(new URL(page.url()).pathname!=="/index.html"||!["","#/"].includes(new URL(page.url()).hash))throw Error("Âncora institucional alterou a rota.");
  await page.getByRole("link",{name:"Portal do Professor",exact:true}).first().click();
  await page.getByRole("link",{name:"Entrar na demonstração"}).click();
  await page.getByRole("heading",{level:1}).filter({hasText:"Marina"}).waitFor();

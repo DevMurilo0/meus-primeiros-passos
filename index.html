@@ -43,10 +43,10 @@
     <title>Escola Meus Primeiros Passos | Grandes descobertas</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p style="margin:2rem;font-family:system-ui;color:#24313d" role="status">Carregando a escola…</p></div>
     <!-- live-server-entry -->
     <link rel="stylesheet" href="./offline/entry.css" />
-    <script type="module" src="./offline/entry.js"></script>
+    <script type="module" src="./offline/entry.js" onerror="document.getElementById('root').textContent='A prévia compilada não foi encontrada. Atualize o projeto com git pull ou gere com npm run build:live.'"></script>
     <!-- /live-server-entry -->
     <noscript>Ative o JavaScript para explorar o portal demonstrativo.</noscript>
   </body>
