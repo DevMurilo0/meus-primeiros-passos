@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { Modal } from "../../components/Modal";
 import { useDemo } from "./context";
-import { classes, gradeKey, initials, type DemoStudent } from "./data";
+import { gradeKey, initials, type DemoStudent } from "./data";
+import {StudentForm} from "./ManageForms";
 import { average, parseScore } from "../../shared/academic/utils";
 export function PageHeading({
   title,
@@ -41,6 +42,7 @@ export function ClassSelect({
   onChange: (value: string) => void;
   all?: boolean;
 }) {
+  const {classes}=useDemo();
   return (
     <label className="filter-field">
       <span>Turma</span>
@@ -84,6 +86,7 @@ export function StudentTable({
   rows: DemoStudent[];
   onSelect: (s: DemoStudent) => void;
 }) {
+  const {classes}=useDemo();
   return (
     <div className="white-panel table-panel">
       <div className="panel-title">
@@ -113,7 +116,7 @@ export function StudentTable({
                 </td>
                 <td>{classes.find((c) => c.id === s.classId)?.name}</td>
                 <td>
-                  <span className="status-pill">Ativo</span>
+                  <span className="status-pill">{s.active?"Ativo":"Inativo"}</span>
                 </td>
                 <td>
                   <button
@@ -147,22 +150,27 @@ export function StudentModal({
   student: DemoStudent;
   onClose: () => void;
 }) {
-  const { grades, attendance } = useDemo();
+  const { grades, attendance,classes,students } = useDemo();
+  const current=students.find(s=>s.id===student.id)??student;
+  const [editing,setEditing]=useState(false);
   const [term, setTerm] = useState(4);
-  const grade = grades[gradeKey(student.id, term)];
+  const grade=grades[gradeKey(current.id,term)]??{activity:"",exam:""};
   const score = average(parseScore(grade.activity), parseScore(grade.exam));
   const records = Object.entries(attendance).filter(([key]) =>
     key.startsWith(`${student.id}:`),
   );
   return (
     <Modal title="Acompanhamento do aluno" onClose={onClose}>
+      {editing?<StudentForm student={current} embedded onClose={()=>setEditing(false)}/>:<>
       <div className="student-modal-title">
-        <Avatar student={student} />
+        <Avatar student={current} />
         <div>
-          <h3>{student.full_name}</h3>
-          <p>{classes.find((c) => c.id === student.classId)?.name}</p>
+          <h3>{current.full_name}</h3>
+          <p>{classes.find((c) => c.id === current.classId)?.name}</p>
         </div>
       </div>
+      <p>Nascimento: {current.birth_date.split("-").reverse().join("/")} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
+      <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
       <TermSelect value={term} onChange={setTerm} />
       <div className="student-summary">
         <div>
@@ -187,6 +195,7 @@ export function StudentModal({
       <p className="data-caption">
         Perfil e avaliações fictícios. Nenhum dado real de estudante.
       </p>
+      </>}
     </Modal>
   );
 }

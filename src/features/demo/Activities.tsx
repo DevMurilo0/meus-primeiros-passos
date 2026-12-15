@@ -2,14 +2,14 @@ import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Plus } from "lucide-react";
 import { Modal } from "../../components/Modal";
-import { useDemo } from "./context";
-import { classes, dateLabel, DEMO_DATE, type DemoActivity } from "./data";
+import { demoId,useDemo } from "./context";
+import { dateLabel, DEMO_DATE, type DemoActivity } from "./data";
 import { ClassSelect, PageHeading, TermSelect } from "./ui";
 
 export default function Activities() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
-  const { activities, setActivities, setNotice } = useDemo();
+  const { activities, setActivities, setNotice,classes } = useDemo();
   const [classId, setClassId] = useState("all"),
     [term, setTerm] = useState(4),
     [status, setStatus] = useState("all"),
@@ -154,7 +154,8 @@ function ActivityForm({
   onClose: () => void;
   onCreated: (a: DemoActivity) => void;
 }) {
-  const [classId, setClassId] = useState("c1"),
+  const {classes}=useDemo();
+  const [classId, setClassId] = useState(classes.find(c=>c.active)?.id??""),
     [term, setTerm] = useState(4);
   return (
     <Modal title="Uma nova descoberta" onClose={onClose}>
@@ -163,8 +164,9 @@ function ActivityForm({
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
+          if(!classes.some(c=>c.id===classId&&c.active))return;
           onCreated({
-            id: crypto.randomUUID(),
+            id: demoId(),
             title: String(form.get("title")).trim(),
             description: String(form.get("description")).trim(),
             subject: String(form.get("subject")),
@@ -230,7 +232,7 @@ function ActivityForm({
           <button className="secondary-button" type="button" onClick={onClose}>
             Cancelar
           </button>
-          <button className="button" type="submit">
+          <button className="button" type="submit" disabled={!classes.some(c=>c.id===classId&&c.active)}>
             Criar atividade <ArrowRight size={17} />
           </button>
         </div>

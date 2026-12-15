@@ -12,19 +12,22 @@ import {
 } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import { useDemo } from "./context";
-import { attendanceKey, classes, DEMO_DATE, gradeKey, students } from "./data";
+import { attendanceKey, DEMO_DATE, gradeKey } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
 
 export default function Dashboard() {
-  const { activities, attendance, grades } = useDemo();
+  const { activities, attendance, grades,classes:allClasses,students:allStudents,teachers } = useDemo();
+  const classes=allClasses.filter(c=>c.active);
+  const students=allStudents.filter(s=>s.active&&classes.some(c=>c.id===s.classId));
+  const teacherName=teachers.find(t=>t.id==="t1")?.name.split(" ")[0]??"Marina";
   const present = students.filter(
     (s) => attendance[attendanceKey(s.id, DEMO_DATE)] === "present",
   ).length;
   const avg =
     students
       .map((s) => grades[gradeKey(s.id, 4)])
-      .map((g) => average(parseScore(g.activity), parseScore(g.exam))!)
-      .reduce((a, b) => a + b, 0) / students.length;
+      .map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
+  const mean=avg.length?avg.reduce((a,b)=>a+b,0)/avg.length:null;
   return (
     <>
       <div className="dashboard-date">
@@ -34,7 +37,7 @@ export default function Dashboard() {
       <section className="welcome-panel">
         <div>
           <h1>
-            Olá, professora Marina<span>Vamos fazer um bom dia?</span>
+            Olá, professora {teacherName}<span>Vamos fazer um bom dia?</span>
           </h1>
           <p>
             Cada descoberta merece um olhar atento.
@@ -59,20 +62,20 @@ export default function Dashboard() {
           {
             label: "Alunos acompanhados",
             value: students.length,
-            detail: "Nas suas três turmas",
+            detail: "Nas turmas ativas",
             icon: Users,
             color: "peach",
           },
           {
             label: "Frequência do dia",
-            value: `${Math.round((present / students.length) * 100)}%`,
+            value: `${Math.round((present / Math.max(1,students.length)) * 100)}%`,
             detail: `${present} de ${students.length} presentes`,
             icon: CheckCheck,
             color: "yellow",
           },
           {
             label: "Média das turmas",
-            value: avg.toFixed(1).replace(".", ","),
+            value: mean?.toFixed(1).replace(".", ",")??"—",
             detail: "4º bimestre · simulação",
             icon: ChartNoAxesColumnIncreasing,
             color: "lavender",
@@ -103,7 +106,7 @@ export default function Dashboard() {
               to={`/portal/turmas/${c.id}`}
             >
               <span
-                className={`class-icon ${["sage", "peach", "lavender"][i]}`}
+                className={`class-icon ${["sage", "peach", "lavender"][i%3]}`}
               >
                 <GraduationCap size={23} />
               </span>

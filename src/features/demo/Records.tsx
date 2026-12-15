@@ -9,10 +9,8 @@ import {
 import { useDemo } from "./context";
 import {
   attendanceKey,
-  classes,
   DEMO_DATE,
   gradeKey,
-  students,
   type Scores,
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
@@ -20,13 +18,13 @@ import type { AttendanceRecord } from "../../shared/academic/types";
 import { Avatar, ClassSelect, PageHeading, TermSelect } from "./ui";
 
 export default function Records() {
-  const { revision } = useDemo();
+  const { revision,classes } = useDemo();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const [classId, setClassId] = useState(
       classes.some((c) => c.id === params.get("turma"))
         ? params.get("turma")!
-        : "c1",
+        : classes.find(c=>c.active)?.id??classes[0]?.id??"",
     ),
     [term, setTerm] = useState(4),
     [tab, setTab] = useState(
@@ -83,11 +81,11 @@ export default function Records() {
 }
 
 function Grades({ classId, term }: { classId: string; term: number }) {
-  const { grades, setGrades, setNotice } = useDemo();
-  const rows = students.filter((s) => s.classId === classId);
+  const { grades, setGrades, setNotice,students,classes } = useDemo();
+  const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const [draft, setDraft] = useState<Record<string, Scores>>(() =>
       Object.fromEntries(
-        rows.map((s) => [s.id, { ...grades[gradeKey(s.id, term)] }]),
+        rows.map((s) => [s.id, { ...(grades[gradeKey(s.id, term)]??{activity:"",exam:""}) }]),
       ),
     ),
     [dirty, setDirty] = useState(false),
@@ -210,12 +208,14 @@ function Grades({ classId, term }: { classId: string; term: number }) {
 }
 
 function Attendance({ classId }: { classId: string }) {
-  const { attendance, setAttendance, setNotice } = useDemo();
-  const [date, setDate] = useState(DEMO_DATE),
+  const { attendance, setAttendance, setNotice,students,classes } = useDemo();
+  const {search}=useLocation();
+  const requestedDate=new URLSearchParams(search).get("data");
+  const [date, setDate] = useState(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?requestedDate:DEMO_DATE),
     [draft, setDraft] = useState<Record<string, AttendanceRecord["status"]>>(
       {},
     );
-  const rows = students.filter((s) => s.classId === classId);
+  const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const status = (id: string) =>
     draft[id] ?? attendance[attendanceKey(id, date)];
   const labels = {
