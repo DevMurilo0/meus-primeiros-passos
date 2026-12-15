@@ -69,7 +69,7 @@ export function SiteHeader() {
     phaseRef.current = 'closing';
     setPhase('closing');
     if (matchMedia(reduceQuery).matches) finishClose();
-    else timer.current = window.setTimeout(finishClose, 320);
+    else timer.current = window.setTimeout(finishClose, 520);
   }
 
   useEffect(() => {

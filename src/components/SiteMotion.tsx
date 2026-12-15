@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 /**
  * Um só orquestrador para as entradas institucionais.
  * As fotos têm movimentos diferentes por capítulo; nenhuma é escondida antes do JS.
- * Pausar/reduzir movimento sempre deixa todas as fotos totalmente visíveis.
+ * A preferência por movimento reduzido sempre deixa todas as fotos visíveis.
  */
 type PhotoVariant = 'bloom' | 'rise' | 'swing' | 'cascade' | 'lift';
 
@@ -15,7 +15,7 @@ const photoFrames: Record<PhotoVariant, { x: number; y: number; rotation: number
   lift:    { x: 32, y: 80, rotation: 3, scale: .96, duration: 980 }
 };
 
-export function SiteMotion({ children, paused = false }: { children: ReactNode; paused?: boolean }) {
+export function SiteMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,11 +26,11 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
 
     const setup = () => {
       cleanup();
-      if (preference.matches || paused) return;
+      if (preference.matches) return;
 
       const animations = new Set<Animation>();
       // Pausa loops decorativos quando saem do viewport, sem rerender React.
-      const loops = [...container.querySelectorAll<HTMLElement | SVGElement>('.ribbon-track,.footer-ribbon-track,.scroll-circle svg,.explore-flower,.footer-visit-sticker,.footer-map-flower')];
+      const loops = [...container.querySelectorAll<HTMLElement | SVGElement>('.explore-flower,.footer-visit-sticker,.footer-map-flower')];
       const visibility = new IntersectionObserver(entries => {
         for (const entry of entries) entry.target.toggleAttribute('data-motion-idle', !entry.isIntersecting);
       });
@@ -137,7 +137,7 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
     setup();
     preference.addEventListener('change', setup);
     return () => { cleanup(); preference.removeEventListener('change', setup); };
-  }, [paused]);
+  }, []);
 
-  return <div ref={root} className={paused ? 'motion-paused' : undefined}>{children}</div>;
+  return <div ref={root}>{children}</div>;
 }

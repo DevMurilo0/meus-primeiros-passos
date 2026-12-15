@@ -21,13 +21,13 @@ test('galeria filtra, navega por teclado e devolve o foco', async ({ page }) => 
   await expect(page.locator('.photo-print')).toHaveCount(6);
 });
 
-test('fotografias locais carregam e movimento pode ser interrompido', async ({ page }) => {
+test('fotografias locais carregam e preferência de movimento reduzido é respeitada', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Pausar movimento' }).click();
-  await expect(page.getByRole('button', { name: 'Retomar movimento' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /Pausar movimento|Retomar movimento/ })).toHaveCount(0);
+  await expect(page.getByText('O próximo passo é descobrir', { exact: true })).toHaveCount(0);
   expect(await page.locator('.hero-word').first().evaluate(el => getComputedStyle(el).opacity)).toBe('1');
   await page.locator('img').evaluateAll(async images => {
     const photos = images as HTMLImageElement[];
@@ -41,9 +41,7 @@ test('fotografias locais carregam e movimento pode ser interrompido', async ({ p
       .filter(img => img.currentSrc.includes('/assets/school/'));
     return photos.length > 0 && photos.every(img => img.naturalWidth > 0);
   })).toBe(true);
-  await page.getByRole('button', { name: 'Retomar movimento' }).click();
-  await page.waitForTimeout(1100);
-  expect(await page.evaluate(() => document.getAnimations().some(a => a.playState === 'running'))).toBe(true);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -70,11 +68,29 @@ test('entrada editorial de fotos ocorre uma vez e preserva movimentos reduzidos'
   await expect(story).toHaveAttribute('data-photo-seen', 'true');
   await gallery.scrollIntoViewIfNeeded();
   await expect(gallery).toHaveAttribute('data-photo-seen', 'true');
-  await page.getByRole('button', { name: 'Pausar movimento' }).click();
-  await expect(page.locator('.motion-paused')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: 'Retomar movimento' }).click();
   await page.waitForTimeout(100);
   expect(await story.evaluate(el => getComputedStyle(el.querySelector('img')!).opacity)).toBe('1');
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
 });
+
+for (const width of [390, 1366]) {
+ test(`trilhas com pontas alinhadas em ${width}px`, async ({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/');
+  const trails=page.locator('svg:has([data-trail-line])');
+  await expect(trails).toHaveCount(4);
+  const valid=await trails.evaluateAll(nodes=>nodes.every(svg=>{
+   const line=svg.querySelector<SVGPathElement>('[data-trail-line]')!;
+   const head=svg.querySelector<SVGPathElement>('[data-trail-head]')!;
+   const end=line.getPointAtLength(line.getTotalLength());
+   const prev=line.getPointAtLength(line.getTotalLength()-1);
+   const tip=head.getPointAtLength(Math.hypot(24,8));
+   const a=head.getPointAtLength(0), b=head.getPointAtLength(head.getTotalLength());
+   const dot=(end.x-prev.x)*(end.x-(a.x+b.x)/2)+(end.y-prev.y)*(end.y-(a.y+b.y)/2);
+   const box=head.getBBox();
+   return Math.hypot(end.x-tip.x,end.y-tip.y)<.05&&dot>0&&box.x>=3&&box.x+box.width<=597;
+  }));
+  expect(valid).toBe(true);
+ });
+}
