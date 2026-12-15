@@ -105,7 +105,6 @@ export default function Home() {
               <a className="footer-social-link" href={school.instagram} target="_blank" rel="noopener noreferrer">
                 <span className="footer-social-icon"><Instagram size={22}/></span>
                 <span>Nos acompanhe no Instagram<small>@escola_meus_primeiros_passos</small></span>
-                <ArrowUpRight size={22}/>
 </a>
               <a className="footer-directions" href={school.mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18}/> Como chegar</a>
             </div>
