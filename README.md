@@ -77,3 +77,7 @@ A demonstração permite cadastrar/editar alunos e turmas, ativar/desativar matr
 A prévia estática funciona com Live Server na raiz do projeto. O workflow gera e versiona `offline/` após validar a entrada raiz em um servidor estático sem fallback SPA. A versão de desenvolvimento e hospedagem normal mantém BrowserRouter. Links externos e mapa dependem de internet. A abertura direta por file:// não é o objetivo desta versão.
 
 Também há edição e exclusão de atividades, histórico de frequência individual, simulação de permissão de gestão de alunos por vínculo e registro local das ações da sessão. A transferência de turma muda a turma atual do aluno, e não modela matrículas históricas por período. Autenticação, autorização efetiva, auditoria persistente, recuperação de acesso e dados oficiais seguem pendentes.
+
+## Navegação e desempenho
+
+O cabeçalho exibe os cinco links institucionais e o portal em desktop. Em telas de até 1000 px há um menu modal nativo com transições CSS e suporte a movimento reduzido. A marca ampliada é gerada por `python scripts/enhance_brand.py` com Pillow e versionada com a prévia estática; o original permanece como fallback. O portal é carregado sob demanda; animações decorativas fora da tela são pausadas. A auditoria npm é coletada sem aplicar atualizações automáticas.

@@ -1,8 +1,8 @@
-import { Component, Suspense, useEffect, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { school } from "../config/school";
 import Home from "../pages/Home";
-import Portal from "../pages/Portal";
+const Portal = lazy(() => import("../pages/Portal"));
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }

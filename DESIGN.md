@@ -81,3 +81,7 @@ O rodapé termina em três campos de cor: localização turquesa com mapa, faixa
 - O **hero** conserva as molduras originais e ganha uma revelação fotográfica em duas camadas dentro delas, preservando o carregamento prioritário.
 - Todas as imagens recebem hover de profundidade somente com ponteiro fino; o lightbox ganha entrada rápida com escala e foco.
 - Coreografia coordenada em `SiteMotion.tsx` (IntersectionObserver e Web Animations API), sem nova biblioteca. Fotos continuam visíveis sem JavaScript, com pausa e `prefers-reduced-motion` desligando movimento.
+
+## Navegação responsiva revisada
+
+Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. Até 1000 px, diálogo nativo com foco modal, retorno de foco, saída animada, bloqueio de scroll, links com ícones semânticos e paleta institucional. O cartão da marca mantém o desenho original; a imagem de 390 × 321 é uma ampliação por Lanczos com nitidez moderada, não um novo original. Loops decorativos fora da tela são pausados por IntersectionObserver; o portal passa a carregar sob demanda.

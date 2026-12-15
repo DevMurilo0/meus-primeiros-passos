@@ -53,3 +53,6 @@ Para qualquer imagem adicional, registrar fonte, autoria, autorização e escopo
 - A ficha de localização do provedor de mapas consultado também menciona **Rua Manoel Bezerra de Lima, 59** na linha principal, divergente dos diretórios. Há ainda registro de unidade **anexo** em Rua Djalma Pereira de Lima em listagem distinta, que não deve ser confundida com o endereço principal.
 - O rodapé exibe o endereço corroborado pelos diretórios, **com aviso para confirmar a visita**. O iframe e o link externo pesquisam o nome completo da escola e Gravatá, sem fixar coordenadas supostamente exatas.
 - Não converter esses dados em informação institucional definitivamente validada sem confirmação da escola.
+
+### Revisão de nitidez da marca
+O único original versionado tem 130 × 107 px, introduzido no commit `53bbf95445165aa2936233e81221e749615eed7a`. A derivação `logo-mpp-enhanced.png` (390 × 321 px) usa exclusivamente esse arquivo, com Lanczos e máscara de nitidez moderada. Não recupera detalhes ausentes; a versão institucional vetorial ou de alta resolução continua pendente. O original e o favicon foram preservados.

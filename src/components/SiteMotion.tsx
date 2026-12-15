@@ -29,6 +29,12 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
       if (preference.matches || paused) return;
 
       const animations = new Set<Animation>();
+      // Pausa loops decorativos quando saem do viewport, sem rerender React.
+      const loops = [...container.querySelectorAll<HTMLElement | SVGElement>('.ribbon-track,.footer-ribbon-track,.scroll-circle svg,.explore-flower,.footer-visit-sticker,.footer-map-flower')];
+      const visibility = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.toggleAttribute('data-motion-idle', !entry.isIntersecting);
+      });
+      loops.forEach(el => { el.setAttribute('data-motion-idle',''); visibility.observe(el); });
       const animate = (el: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
         const animation = el.animate(keyframes, { fill: 'both', ...options });
         animations.add(animation);
@@ -63,8 +69,8 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
 
             const img = el.querySelector('.school-photo');
             if (img) animate(img, [
-              { clipPath: 'inset(0 0 24% 0 round 18px)', transform: 'scale(1.14) translate3d(0,20px,0)', filter: 'blur(3px)', opacity: .6 },
-              { clipPath: 'inset(0 0 0 0 round 0px)', transform: 'scale(1) translate3d(0,0,0)', filter: 'blur(0px)', opacity: 1 }
+              { transform: 'scale(1.08) translate3d(0,12px,0)', opacity: .72 },
+              { transform: 'scale(1) translate3d(0,0,0)', opacity: 1 }
             ], { duration: duration + 160, delay: delay + 75, easing });
 
             const caption = el.querySelector('.photo-label, .discovery-photo-label, .print-caption, figcaption');
@@ -114,8 +120,7 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
         }
       };
       const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-      window.addEventListener('scroll', scroll, { passive: true });
-      update();
+      if (layers.length) { window.addEventListener('scroll', scroll, { passive: true }); update(); }
 
       const magnets = [...container.querySelectorAll<HTMLElement>('[data-magnetic]')];
       const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -125,9 +130,11 @@ export function SiteMotion({ children, paused = false }: { children: ReactNode; 
         el.style.translate = `${(event.clientX - rect.left - rect.width / 2) * .12}px ${(event.clientY - rect.top - rect.height / 2) * .18}px`;
       };
       const leave = (event: PointerEvent) => { (event.currentTarget as HTMLElement).style.translate = ''; };
-      magnets.forEach(el => { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); });
+      if (fine.matches) magnets.forEach(el => { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); });
       cleanup = () => {
         observer.disconnect();
+        visibility.disconnect();
+        loops.forEach(el => el.removeAttribute('data-motion-idle'));
         changes.disconnect();
         animations.forEach(animation => animation.cancel());
         cancelAnimationFrame(frame);

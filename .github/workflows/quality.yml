@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m pip install 'Pillow>=10,<13'
           python scripts/generate_social_preview.py
+          python scripts/enhance_brand.py
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Typecheck
@@ -41,6 +42,10 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Auditoria de dependências (sem atualizações automáticas)
+        run: |
+          mkdir -p docs/apresentacao/atualizadas
+          npm audit --json > docs/apresentacao/atualizadas/npm-audit.json || true
       - name: Build estático para Live Server
         run: npm run build:live
       - name: Testar index.html da raiz em servidor estático
@@ -55,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add offline/
+          git add offline/ public/assets/brand/logo-mpp-enhanced.png
           if ! git diff --cached --quiet; then
             git commit -m "build: prévia Live Server validada [skip ci]"
             git push origin HEAD:main
