@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173. Portal: http://localhost:5173/portal. Clique em **Entrar na demonstração**. Não precisa de .env, Supabase, senha ou conta.
+Abra http://localhost:5173. Portal: http://localhost:5173/portal. Selecione um perfil e clique em **Entrar**. Não precisa de .env, Supabase ou conta real.
 
 ```bash
 npm run typecheck
@@ -84,4 +84,4 @@ O cabeçalho exibe os cinco links institucionais e o portal em desktop. Abaixo d
 
 ## Acesso ao portal demonstrativo
 
-Veja [Guia de login](docs/GUIA_LOGIN_DEMO.md). O acesso rápido seleciona um dos quatro perfis de teste; também há formulário de e-mail e senha pública. Não é autenticação real.
+Veja [Guia de login](docs/GUIA_LOGIN_DEMO.md). O acesso rápido preenche e-mail e senha de um dos quatro perfis; confirme em Entrar; também há formulário de e-mail e senha pública. Não é autenticação real.

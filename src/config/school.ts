@@ -52,7 +52,7 @@ export const questions = [
   {
     question: "O que posso explorar no Portal do Professor?",
     answer:
-      "Esta proposta inclui um ambiente de demonstração com turmas, alunos, notas, frequência e atividades fictícias. Você pode experimentar os recursos selecionando um dos perfis demonstrativos ou usando e-mail e senha de teste, sem criar uma conta real.",
+      "Esta proposta inclui um ambiente de demonstração com turmas, alunos, notas, frequência e atividades fictícias. Você pode experimentar os recursos selecionando um perfil e confirmando em Entrar, ou usando e-mail e senha de teste, sem criar uma conta real.",
   },
 ];
 
