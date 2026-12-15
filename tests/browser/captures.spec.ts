@@ -21,6 +21,9 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
       await page.keyboard.press('Escape');
     }
     await page.goto('http://localhost:5173/portal/painel');
+    await page.getByRole('heading',{name:'Portal do Professor'}).waitFor();
+    await page.screenshot({path:`docs/apresentacao/atualizadas/login-${width}.png`,fullPage:true});
+    await page.getByRole('button',{name:/Marina Oliveira/}).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/painel-${width}.png`, fullPage: true });
     await page.goto('http://localhost:5173/portal/notas');

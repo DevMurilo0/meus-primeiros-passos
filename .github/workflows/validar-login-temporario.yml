@@ -1,0 +1,40 @@
+name: Validar e compilar ajustes pontuais
+on:
+  push:
+    branches: [portal-login-demo]
+permissions:
+  contents: write
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:live
+      - run: npm run test:live
+      - run: npm run test:browser
+      - name: Versionar saída validada na branch de trabalho
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html offline/ docs/apresentacao/ajustes-menu/ docs/apresentacao/atualizadas/login-*.png
+          git commit -m "build: prévia estática e capturas dos ajustes [skip ci]"
+          git push origin HEAD:portal-login-demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-login
+          path: |
+            docs/apresentacao/ajustes-menu/
+            docs/apresentacao/atualizadas/
+            test-results/

@@ -16,10 +16,10 @@ import { attendanceKey, DEMO_DATE, gradeKey } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
 
 export default function Dashboard() {
-  const { activities, attendance, grades,classes:allClasses,students:allStudents,teachers } = useDemo();
+  const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role } = useDemo();
   const classes=allClasses.filter(c=>c.active);
   const students=allStudents.filter(s=>s.active&&classes.some(c=>c.id===s.classId));
-  const teacherName=teachers.find(t=>t.id==="t1")?.name.split(" ")[0]??"Marina";
+  const teacherName=currentProfile?.name.split(" ")[0]??"";
   const present = students.filter(
     (s) => attendance[attendanceKey(s.id, DEMO_DATE)] === "present",
   ).length;
@@ -37,7 +37,7 @@ export default function Dashboard() {
       <section className="welcome-panel">
         <div>
           <h1>
-            Olá, professora {teacherName}<span>Vamos fazer um bom dia?</span>
+            Olá, {role==="master"?"diretora":"professora"} {teacherName}<span>Vamos fazer um bom dia?</span>
           </h1>
           <p>
             Cada descoberta merece um olhar atento.

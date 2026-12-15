@@ -20,6 +20,7 @@ test("marca real da escola aparece na homepage, no portal e no favicon", async (
   await page.goto("/portal");
   await expect(page.locator(".entry-art .brand-logo")).toBeVisible();
   await page.goto("/portal/painel");
+  await page.getByRole("button",{name:/Marina Oliveira/}).click();
   await expect(page.locator(".sidebar .brand-logo")).toBeVisible();
   await expect(page.locator("link[rel='icon']")).toHaveAttribute("href", "/assets/brand/logo-mpp.png");
 });
