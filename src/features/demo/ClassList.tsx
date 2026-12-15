@@ -21,7 +21,7 @@ export default function ClassList() {
         description={
           selected
             ? "Um espaço para acompanhar cada descoberta."
-            : "Organize e acompanhe as turmas da demonstração."
+            : "Organize e acompanhe as suas turmas."
         }
       >{role==="master"&&<button className="button" onClick={()=>setClassForm(true)}>{selected?"Editar turma":"Criar turma"}</button>}</PageHeading>
       {classForm&&<ClassForm schoolClass={selected} onClose={()=>setClassForm(false)}/>}
@@ -39,15 +39,15 @@ export default function ClassList() {
               <p>
                 {selected.shift} · Ano letivo {selected.school_year} ·{" "}
                 {students.filter((s) => s.classId === selected.id).length}{" "}
-                alunos fictícios
+                alunos
               </p>
             </div>
             <Link className="button" to={`/portal/notas?turma=${selected.id}`}>
               Abrir registros <ArrowRight size={17} />
             </Link>
           </section>
-          {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p><p className="data-caption">Permissões ilustrativas, sem controle de acesso real.</p>
-          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão demonstrativa atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
+          {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
+          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
           <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
           <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>}
           <StudentTable
@@ -85,9 +85,7 @@ export default function ClassList() {
       {student && (
         <StudentModal student={student} onClose={() => setStudent(null)} />
       )}
-      <p className="data-caption">
-        Turmas, nomes e registros criados exclusivamente para esta demonstração.
-      </p>
+
     </>
   );
 }

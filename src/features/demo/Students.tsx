@@ -57,7 +57,7 @@ export default function Students() {
       </div>
       <StudentTable rows={rows} onSelect={setStudent} />
       <p className="data-caption">
-        {rows.length} de {students.length} alunos fictícios.
+        {rows.length} de {students.length} alunos.
       </p>
       {newOpen&&<StudentForm onClose={()=>setNewOpen(false)}/>}
       {student && (

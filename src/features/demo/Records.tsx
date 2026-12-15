@@ -9,7 +9,6 @@ import {
 import { useDemo } from "./context";
 import {
   attendanceKey,
-  DEMO_DATE,
   gradeKey,
   type Scores,
 } from "./data";
@@ -18,7 +17,7 @@ import type { AttendanceRecord } from "../../shared/academic/types";
 import { Avatar, ClassSelect, PageHeading, TermSelect } from "./ui";
 
 export default function Records() {
-  const { revision,classes } = useDemo();
+  const { revision,classes,activeTerm } = useDemo();
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const [classId, setClassId] = useState(
@@ -26,7 +25,7 @@ export default function Records() {
         ? params.get("turma")!
         : classes.find(c=>c.active)?.id??classes[0]?.id??"",
     ),
-    [term, setTerm] = useState(4),
+    [term, setTerm] = useState(activeTerm),
     [tab, setTab] = useState(
       params.get("aba") === "frequencia" ? "frequencia" : "notas",
     );
@@ -40,7 +39,7 @@ export default function Records() {
         <ClassSelect value={classId} onChange={setClassId} />
         {tab === "notas" && <TermSelect value={term} onChange={setTerm} />}
         <span className="filter-hint">
-          Ensino Fundamental · registros ilustrativos
+          Ensino Fundamental
         </span>
       </div>
       <div className="record-tabs" role="tablist" aria-label="Tipo de registro">
@@ -113,7 +112,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
       setGrades(next);
       setDirty(false);
       setError("");
-      setNotice("Notas salvas nesta sessão de demonstração.");
+      setNotice("Notas salvas.");
     } catch (e) {
       setError((e as Error).message);
     }
@@ -196,7 +195,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
         <p>
           {dirty
             ? "Há alterações nesta turma. Salve antes de trocar os filtros."
-            : "Registros ilustrativos · média simples entre atividade e avaliação."}
+            : "Média simples entre atividade e avaliação."}
         </p>
         <button className="button" disabled={!dirty} onClick={save}>
           <Check size={17} />
@@ -208,10 +207,10 @@ function Grades({ classId, term }: { classId: string; term: number }) {
 }
 
 function Attendance({ classId }: { classId: string }) {
-  const { attendance, setAttendance, setNotice,students,classes } = useDemo();
+  const { attendance, setAttendance, setNotice,students,classes,referenceDate } = useDemo();
   const {search}=useLocation();
   const requestedDate=new URLSearchParams(search).get("data");
-  const [date, setDate] = useState(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?requestedDate:DEMO_DATE),
+  const [date, setDate] = useState(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?requestedDate:referenceDate),
     [draft, setDraft] = useState<Record<string, AttendanceRecord["status"]>>(
       {},
     );
@@ -238,7 +237,7 @@ function Attendance({ classId }: { classId: string }) {
           <input
             type="date"
             min="2026-01-01"
-            max={DEMO_DATE}
+            max={referenceDate}
             value={date}
             onChange={(e) => {
               if (e.target.value) {
@@ -250,7 +249,7 @@ function Attendance({ classId }: { classId: string }) {
         </label>
       </div>
       <div className="attendance-toolbar">
-        <span>{rows.length} alunos · chamada demonstrativa</span>
+        <span>{rows.length} alunos</span>
         <button
           className="text-link"
           onClick={() =>
@@ -297,7 +296,7 @@ function Attendance({ classId }: { classId: string }) {
       </div>
       <div className="save-bar">
         <p>
-          Chamada de {date.split("-").reverse().join("/")} · dados fictícios.
+          Chamada de {date.split("-").reverse().join("/")}
         </p>
         <button
           className="button"
@@ -316,7 +315,7 @@ function Attendance({ classId }: { classId: string }) {
               ),
             });
             setDraft({});
-            setNotice("Frequência salva nesta sessão de demonstração.");
+            setNotice("Frequência salva.");
           }}
         >
           <Check size={17} />
