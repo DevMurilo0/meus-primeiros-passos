@@ -15,9 +15,17 @@ export default defineConfig(({mode})=>{
       return html
        .replace('data-preview-base="./offline"',portable?'data-preview-base="."':"")
        .replaceAll('href="./public/','href="/')
+       .replace(/<!-- hero-image-preload -->[\s\S]*?<!-- \/hero-image-preload -->/,"")
        .replace(/<!-- live-server-entry -->[\s\S]*?<!-- \/live-server-entry -->/,'<script type="module" src="/src/main.tsx"></script>');
      }
     }
+   },
+   {
+    name:"mpp-hero-image-preload",
+    transformIndexHtml:{order:"post",handler(html){
+     const prefix=portable?".":"";
+     return html.replace("</head>",`<link rel="preload" as="image" href="${prefix}/assets/school/corrida-em-familia-600.webp" imagesrcset="${prefix}/assets/school/corrida-em-familia-600.webp 600w, ${prefix}/assets/school/corrida-em-familia.webp 1200w" imagesizes="(max-width: 600px) 90vw, (max-width: 900px) 55vw, 600px" fetchpriority="high" />\n</head>`);
+    }}
    },
    react()
   ],

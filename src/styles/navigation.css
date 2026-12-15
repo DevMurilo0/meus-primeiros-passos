@@ -88,3 +88,6 @@
 @media(hover:hover) and (pointer:fine){.site .button:hover svg{transform:translateY(-1px)}}
 .site .button:active,.site .portal-link:active{transform:scale(.98)}
 .site .text-link:focus-visible,.site .footer-links a:focus-visible{outline-offset:4px}
+
+/* O conteúdo principal não deve aguardar uma animação para ser pintado. */
+.site .hero-main-photo{animation:none!important;opacity:1}

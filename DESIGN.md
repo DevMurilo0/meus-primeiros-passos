@@ -84,4 +84,4 @@ O rodapé termina em três campos de cor: localização turquesa com mapa, faixa
 
 ## Navegação responsiva revisada
 
-Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. Até 1000 px, diálogo nativo com foco modal, retorno de foco, saída animada, bloqueio de scroll, links com ícones semânticos e paleta institucional. O cartão da marca mantém o desenho original; a imagem de 390 × 321 é uma ampliação por Lanczos com nitidez moderada, não um novo original. Loops decorativos fora da tela são pausados por IntersectionObserver; o portal passa a carregar sob demanda.
+Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. Até 1000 px, diálogo nativo com foco modal, retorno de foco, saída animada, bloqueio de scroll, links com ícones semânticos e paleta institucional. O cartão da marca mantém o desenho original; a imagem de 390 × 321 é uma ampliação por interpolação bicúbica com nitidez moderada, não um novo original. Loops decorativos fora da tela são pausados por IntersectionObserver; o portal passa a carregar sob demanda.
