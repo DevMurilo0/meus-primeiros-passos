@@ -17,6 +17,7 @@ export default function Activities() {
     [selected, setSelected] = useState<DemoActivity | null>(
       () => activities.find((a) => a.id === params.get("atividade")) ?? null,
     );
+  const [editing,setEditing]=useState(false);
   const filtered = activities.filter(
     (a) =>
       (classId === "all" || a.classId === classId) &&
@@ -104,7 +105,8 @@ export default function Activities() {
           }}
         />
       )}
-      {selected && (
+      {selected && editing && <ActivityForm initial={selected} onClose={()=>setEditing(false)} onCreated={a=>{setActivities(activities.map(x=>x.id===a.id?a:x));setSelected(a);setEditing(false);setTerm(a.term);setClassId("all");setStatus("all");setNotice("Atividade editada nesta sessão.");}}/>}
+      {selected && !editing && (
         <Modal title="Detalhes da atividade" onClose={() => setSelected(null)}>
           <span className="subject-tag">{selected.subject}</span>
           <h3 className="activity-modal-title">{selected.title}</h3>
@@ -120,6 +122,8 @@ export default function Activities() {
             <dd>{selected.status}</dd>
           </dl>
           <div className="modal-actions">
+            <button className="secondary-button" onClick={()=>setEditing(true)}>Editar atividade</button>
+            <button className="secondary-button" onClick={()=>{if(window.confirm("Excluir esta atividade fictícia?")){setActivities(activities.filter(a=>a.id!==selected.id));setSelected(null);setNotice("Atividade excluída nesta sessão.");}}}>Excluir atividade</button>
             <button
               className="button"
               onClick={() => {
@@ -149,16 +153,17 @@ export default function Activities() {
 
 function ActivityForm({
   onClose,
-  onCreated,
+  onCreated,initial,
 }: {
+  initial?:DemoActivity;
   onClose: () => void;
   onCreated: (a: DemoActivity) => void;
 }) {
   const {classes}=useDemo();
-  const [classId, setClassId] = useState(classes.find(c=>c.active)?.id??""),
-    [term, setTerm] = useState(4);
+  const [classId, setClassId] = useState(initial?.classId??classes.find(c=>c.active)?.id??""),
+    [term, setTerm] = useState(initial?.term??4);
   return (
-    <Modal title="Uma nova descoberta" onClose={onClose}>
+    <Modal title={initial?"Editar atividade":"Uma nova descoberta"} onClose={onClose}>
       <form
         className="activity-form"
         onSubmit={(e) => {
@@ -166,14 +171,14 @@ function ActivityForm({
           const form = new FormData(e.currentTarget);
           if(!classes.some(c=>c.id===classId&&c.active))return;
           onCreated({
-            id: demoId(),
+            id: initial?.id??demoId(),
             title: String(form.get("title")).trim(),
             description: String(form.get("description")).trim(),
             subject: String(form.get("subject")),
             date: String(form.get("date")),
             classId,
             term,
-            status: "Planejada",
+            status: initial?.status??"Planejada",
           });
         }}
       >
@@ -181,6 +186,7 @@ function ActivityForm({
           Título da atividade
           <input
             name="title"
+            defaultValue={initial?.title}
             required
             maxLength={100}
             pattern=".*\S.*"
@@ -194,7 +200,7 @@ function ActivityForm({
         <div className="form-columns">
           <label>
             Componente
-            <select name="subject">
+            <select name="subject" defaultValue={initial?.subject}>
               <option>Língua Portuguesa</option>
               <option>Matemática</option>
               <option>Ciências</option>
@@ -211,7 +217,7 @@ function ActivityForm({
               required
               min="2026-01-01"
               max="2026-12-31"
-              defaultValue={DEMO_DATE}
+              defaultValue={initial?.date??DEMO_DATE}
             />
           </label>
         </div>
@@ -219,6 +225,7 @@ function ActivityForm({
           Descrição
           <textarea
             name="description"
+            defaultValue={initial?.description}
             required
             maxLength={600}
             rows={4}
@@ -233,7 +240,7 @@ function ActivityForm({
             Cancelar
           </button>
           <button className="button" type="submit" disabled={!classes.some(c=>c.id===classId&&c.active)}>
-            Criar atividade <ArrowRight size={17} />
+            {initial?"Salvar atividade":"Criar atividade"} <ArrowRight size={17} />
           </button>
         </div>
       </form>

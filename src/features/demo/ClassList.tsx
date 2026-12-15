@@ -8,7 +8,7 @@ import {ClassForm,StudentForm} from "./ManageForms";
 import { PageHeading, StudentTable, StudentModal } from "./ui";
 
 export default function ClassList() {
-  const {classes,students,teachers,links,setLinks,setNotice}=useDemo();
+  const {classes,students,teachers,links,setLinks,setNotice,manageStudents,setManageStudents}=useDemo();
   const [classForm,setClassForm]=useState(false),[studentForm,setStudentForm]=useState(false),[teacherId,setTeacherId]=useState("");
   const { pathname } = useLocation();
   const id = pathname.split("/")[3];
@@ -46,10 +46,10 @@ export default function ClassList() {
               Abrir registros <ArrowRight size={17} />
             </Link>
           </section>
-          <section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
-          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id}</span><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
-          <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
-          <button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button></section>
+          <section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p><p className="data-caption">Permissões ilustrativas, sem controle de acesso real.</p>
+          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão demonstrativa atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
+          <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
+          <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>
           <StudentTable
             rows={students.filter((s) => s.classId === selected.id)}
             onSelect={setStudent}

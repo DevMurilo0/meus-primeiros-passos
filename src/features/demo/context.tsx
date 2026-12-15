@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import {
   initialActivities,
   classes as initialClasses, students as initialStudents, gradeKey, type DemoStudent,
@@ -26,7 +26,13 @@ function useDemoState() {
   const [activities, setActivities] = useState<DemoActivity[]>(() =>
     initialActivities.map((a) => ({ ...a })),
   );
-  const [notice, setNotice] = useState("");
+  const [notice,setNoticeText]=useState("");
+  const [audit,setAudit]=useState<{id:string;at:string;message:string}[]>([]);
+  const [manageStudents,setManageStudents]=useState<Record<string,boolean>>({"c1:t1":true,"c2:t1":true,"c3:t1":true});
+  const setNotice=useCallback((message:string)=>{
+    setNoticeText(message);
+    if(message)setAudit(rows=>[{id:demoId(),at:new Date().toISOString(),message},...rows].slice(0,100));
+  },[]);
   const [revision, setRevision] = useState(0);
   function saveStudent(student:DemoStudent){
     setStudents(rows=>rows.some(s=>s.id===student.id)?rows.map(s=>s.id===student.id?student:s):[...rows,student]);
@@ -39,7 +45,7 @@ function useDemoState() {
   }
   function reset() {
     setClasses(initialClasses.map(c=>({...c})));setStudents(initialStudents.map(s=>({...s})));
-    setTeachers(initialTeachers.map(t=>({...t})));setLinks(initialLinks);setMinimum(6);setSchoolYear(2026);setRole("teacher");
+    setTeachers(initialTeachers.map(t=>({...t})));setLinks(initialLinks);setManageStudents({"c1:t1":true,"c2:t1":true,"c3:t1":true});setAudit([]);setMinimum(6);setSchoolYear(2026);setRole("teacher");
     setGrades(makeGrades());
     setAttendance(makeAttendance());
     setActivities(initialActivities.map((a) => ({ ...a })));
@@ -47,7 +53,7 @@ function useDemoState() {
     setNotice("A demonstração voltou aos dados iniciais.");
   }
   return {
-    classes,students,teachers,setTeachers,links,setLinks,minimum,setMinimum,schoolYear,setSchoolYear,role,setRole,saveStudent,saveClass,
+    classes,students,teachers,setTeachers,links,setLinks,audit,manageStudents,setManageStudents,minimum,setMinimum,schoolYear,setSchoolYear,role,setRole,saveStudent,saveClass,
     grades,
     setGrades,
     attendance,

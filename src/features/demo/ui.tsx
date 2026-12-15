@@ -171,7 +171,7 @@ export function StudentModal({
       </div>
       <p>Nascimento: {current.birth_date.split("-").reverse().join("/")} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
       <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
-      <TermSelect value={term} onChange={setTerm} />
+      {/infantil|maternal|creche|pré.escola/i.test(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />
       <div className="student-summary">
         <div>
           <span>Atividade</span>
@@ -185,13 +185,14 @@ export function StudentModal({
           <span>Média</span>
           <strong>{score?.toFixed(1).replace(".", ",") ?? "—"}</strong>
         </div>
-      </div>
+      </div></>}
       <h3>Frequência registrada na sessão</h3>
       <p>
         {records.filter(([, v]) => v === "present").length} presenças ·{" "}
         {records.filter(([, v]) => v === "absent").length} faltas ·{" "}
         {records.filter(([, v]) => v === "justified").length} justificativas
       </p>
+      {records.length>0&&<div className="table-scroll"><table><thead><tr><th scope="col">Data</th><th scope="col">Frequência</th></tr></thead><tbody>{records.sort(([a],[b])=>b.localeCompare(a)).map(([key,value])=><tr key={key}><td>{key.split(":")[1].split("-").reverse().join("/")}</td><td>{{present:"Presente",absent:"Falta",justified:"Justificada"}[value]}</td></tr>)}</tbody></table></div>}
       <p className="data-caption">
         Perfil e avaliações fictícios. Nenhum dado real de estudante.
       </p>

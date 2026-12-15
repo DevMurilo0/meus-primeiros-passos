@@ -23,3 +23,5 @@ Após eventual aprovação comercial, definir e implementar:
 Para a integração futura, substituir o provedor por uma camada de repositório tipada, com consultas, estados assíncronos, validação, autorização e persistência no servidor. Não confundir o provider em memória com controle de segurança.
 
 Não foram copiados Worker, configuração de produção, .env, .dev.vars, migrations, histórico Git ou imagens da Escola Peralta. Não executar seed, deploy ou comandos remotos deste projeto de origem.
+
+A gestão ampliada funciona com dados fictícios em memória, incluindo alunos, turmas, professores, vínculos, configurações, calendário, resultados, histórico de ações e perfis simulados. Permissões e log são ilustrativos; transferências alteram a turma atual, sem histórico de matrículas independente. Educação Infantil não recebe classificação por notas; avaliação descritiva a definir. A abertura offline é gerada em offline/ e testada por file://.
