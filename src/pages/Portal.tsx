@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {
+  CalendarDays,
+  Settings,
+  ChartNoAxesColumnIncreasing,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -24,19 +27,25 @@ import { Illustration } from "../components/Illustration";
 import { Modal } from "../components/Modal";
 import { school } from "../config/school";
 import { DemoProvider, useDemo } from "../features/demo/context";
-import { teacher } from "../features/demo/data";
+import { initials } from "../features/demo/data";
+import Administration from "../features/demo/Administration";
+import {Calendar,Results} from "../features/demo/AcademicOverview";
 import Dashboard from "../features/demo/Dashboard";
 import ClassList from "../features/demo/ClassList";
 import Students from "../features/demo/Students";
 import Records from "../features/demo/Records";
 import Activities from "../features/demo/Activities";
 import "../styles/portal.css";
+import "../styles/management.css";
 const navigation = [
   { to: "/portal/painel", label: "Visão geral", icon: LayoutDashboard },
   { to: "/portal/turmas", label: "Minhas turmas", icon: GraduationCap },
   { to: "/portal/alunos", label: "Alunos", icon: Users },
   { to: "/portal/notas", label: "Notas e frequência", icon: ClipboardCheck },
   { to: "/portal/conteudos", label: "Conteúdos e atividades", icon: BookOpen },
+  {to:"/portal/calendario",label:"Calendário",icon:CalendarDays},
+  {to:"/portal/resultados",label:"Resultados finais",icon:ChartNoAxesColumnIncreasing},
+  {to:"/portal/admin",label:"Administração",icon:Settings},
 ];
 export default function Portal() {
   return (
@@ -109,7 +118,8 @@ function PortalShell() {
     [notifications, setNotifications] = useState(false),
     [profile, setProfile] = useState(false),
     [resetOpen, setResetOpen] = useState(false);
-  const { notice, setNotice, reset, activities } = useDemo();
+  const {notice,setNotice,reset,activities,teachers,setTeachers,role}=useDemo();
+  const teacher=teachers.find(t=>t.id==="t1")!;
   const sidebarRef = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(
     () => window.matchMedia("(max-width:760px)").matches,
@@ -281,10 +291,10 @@ function PortalShell() {
                 onClick={() => setProfile(true)}
                 aria-label="Ver perfil fictício da professora"
               >
-                <span className="avatar teacher-avatar">MO</span>
+                <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
                 <span>
-                  <b>Marina Oliveira</b>
-                  <small>Professora</small>
+                  <b>{teacher.name}</b>
+                  <small>{role==="master"?"Master":role==="admin"?"Administração":"Professora"}</small>
                 </span>
                 <ChevronDown size={15} />
               </button>
@@ -298,6 +308,9 @@ function PortalShell() {
               <Route path="alunos" element={<Students />} />
               <Route path="notas" element={<Records />} />
               <Route path="conteudos" element={<Activities />} />
+              <Route path="calendario" element={<Calendar/>}/>
+              <Route path="resultados" element={<Results/>}/>
+              <Route path="admin" element={<Administration/>}/>
               <Route
                 path="*"
                 element={
@@ -327,14 +340,14 @@ function PortalShell() {
       {profile && (
         <Modal title="Perfil demonstrativo" onClose={() => setProfile(false)}>
           <div className="profile-detail">
-            <span className="avatar teacher-avatar">MO</span>
+            <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
             <h3>{teacher.name}</h3>
-            <p>{teacher.role}</p>
+            <p>Perfil fictício · {role}</p>
             <p>
               Este perfil é fictício. O acesso de professores e as permissões
               serão configurados em uma futura implantação.
             </p>
-          </div>
+          </div><form className="activity-form" onSubmit={e=>{e.preventDefault();const name=String(new FormData(e.currentTarget).get("name")).trim();if(!name)return;setTeachers(teachers.map(t=>t.id===teacher.id?{...t,name}:t));setNotice("Perfil fictício atualizado.");setProfile(false);}}><label>Nome de exibição<input name="name" defaultValue={teacher.name} required maxLength={100}/></label><button type="submit" className="button">Salvar perfil</button></form>
         </Modal>
       )}
       {resetOpen && (
@@ -343,7 +356,7 @@ function PortalShell() {
           onClose={() => setResetOpen(false)}
         >
           <p>
-            As notas, chamadas e atividades desta sessão voltarão aos exemplos
+            Os cadastros, perfis, notas, chamadas e atividades desta sessão voltarão aos exemplos
             iniciais.
           </p>
           <div className="modal-actions">

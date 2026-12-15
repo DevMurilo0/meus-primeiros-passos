@@ -6,6 +6,7 @@ export default ts.config(
   {
     ignores: [
       "dist/**",
+      "offline/**",
       "test-results/**",
       "playwright-report/**",
       ".taste-skill/**",

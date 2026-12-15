@@ -1,3 +1,4 @@
+import {publicAsset} from "../shared/public-assets";
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, X } from 'lucide-react';
 import { schoolPhotos } from '../config/school';
@@ -33,7 +34,7 @@ export function PhotoGallery() {
     <p className="photo-credit">Registros do perfil oficial da escola. <a href="https://www.instagram.com/escola_meus_primeiros_passos/" target="_blank" rel="noreferrer">Conheça as publicações <ArrowUpRight size={16}/></a></p>
     {photo && <dialog ref={dialog} className="photo-dialog" aria-labelledby="photo-title" onCancel={() => setActive(null)} onClick={e => { if (e.target === dialog.current) setActive(null); }} onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); } }}>
       <div className="photo-dialog-top"><span>Memórias da nossa escola · {active === null ? 0 : visibleIndexes.indexOf(active) + 1} / {visibleIndexes.length}</span><button className="icon-btn" aria-label="Fechar fotografia" onClick={() => setActive(null)} autoFocus><X/></button></div>
-      <img key={photo.id} className="expanded-photo" src={`/assets/school/${photo.id}.webp`} alt={photo.alt} width={photo.width} height={photo.height}/>
+      <img key={photo.id} className="expanded-photo" src={publicAsset(`/assets/school/${photo.id}.webp`)} alt={photo.alt} width={photo.width} height={photo.height}/>
       <div className="photo-dialog-bottom"><button className="icon-btn" aria-label="Fotografia anterior" onClick={() => move(-1)}><ArrowLeft/></button><div aria-live="polite"><h2 id="photo-title">{photo.title}</h2><a href={photo.source} target="_blank" rel="noreferrer">{photo.event} · Ver publicação <ArrowUpRight size={14}/></a></div><button className="icon-btn" aria-label="Próxima fotografia" onClick={() => move(1)}><ArrowRight/></button></div>
     </dialog>}
   </>;

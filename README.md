@@ -61,3 +61,9 @@ A homepage disponibiliza metadados Open Graph e Twitter Card **estáticos**, esc
 - Para alterar título, descrição ou domínio, sincronizar `index.html` e o teste `tests/browser/social-preview.spec.ts`.
 - O campo `robots=noindex,nofollow` continua presente por se tratar de uma demonstração; não confundir com a configuração de compartilhamento.
 - O aplicativo de mensagens pode manter em cache uma prévia antiga. Ao trocar a arte no futuro, usar um novo nome de imagem para forçar atualização.
+
+## Portal ampliado e versão portátil
+
+A demonstração permite cadastrar/editar alunos e turmas, ativar/desativar matrículas, arquivar turmas sem apagar registros, vincular professores, consultar calendário e resultados finais e experimentar administração/Master e configurações. Tudo fica em memória e volta aos exemplos ao recarregar ou reiniciar. Perfis demonstrativos não são segurança. Não use dados reais.
+
+Para abrir sem servidor, baixe o artefato **site-portatil** do workflow de qualidade, extraia todos os arquivos e abra **offline/index.html** (ou index.html na raiz do artefato). O workflow também versiona a pasta offline/ após validação. O index.html da raiz é a entrada de desenvolvimento Vite. Para gerar manualmente: npm ci e npm run build:offline. A versão local usa HashRouter; a web mantém BrowserRouter. Links externos e mapa dependem de internet.

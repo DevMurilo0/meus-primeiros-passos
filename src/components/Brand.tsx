@@ -1,3 +1,4 @@
+import {publicAsset} from "../shared/public-assets";
 import { Link } from "react-router-dom";
 import { school } from "../config/school";
 
@@ -14,7 +15,7 @@ export function Brand({ portal = false }: { portal?: boolean }) {
     >
       <img
         className="brand-logo"
-        src="/assets/brand/logo-mpp.png"
+        src={publicAsset("/assets/brand/logo-mpp.png")}
         alt=""
         width={130}
         height={107}

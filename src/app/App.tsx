@@ -1,8 +1,8 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Component, Suspense, useEffect, type ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { school } from "../config/school";
-const Home = lazy(() => import("../pages/Home"));
-const Portal = lazy(() => import("../pages/Portal"));
+import Home from "../pages/Home";
+import Portal from "../pages/Portal";
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
@@ -19,7 +19,7 @@ class ErrorBoundary extends Component<
         <button className="button" onClick={() => window.location.reload()}>
           Recarregar
         </button>
-        <a href="/">Voltar ao site</a>
+        <a href={window.location.protocol==="file:"?"#/":"/"}>Voltar ao site</a>
       </main>
     ) : (
       this.props.children
