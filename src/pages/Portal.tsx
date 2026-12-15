@@ -62,11 +62,11 @@ export default function Portal() {
 }
 function PortalGate(){const {account}=useDemo();const location=useLocation();return account?<PortalShell key={account.id}/>:<Navigate to="/portal" state={{from:location.pathname+location.search}} replace/>;}
 function PortalEntry() {
-  const {signIn,signInCredentials,teachers,account}=useDemo();
+  const {signInCredentials,teachers,account}=useDemo();
   const navigate=useNavigate();const location=useLocation();
-  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[visible,setVisible]=useState(false),[error,setError]=useState("");
+  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[visible,setVisible]=useState(false),[error,setError]=useState(""),[selectedId,setSelectedId]=useState<string|null>(null);
   const from=typeof location.state?.from==="string"&&location.state.from.startsWith("/portal/")?location.state.from:"/portal/painel";
-  const enter=(ok:boolean)=>{if(ok)navigate(from,{replace:true});else setError("E-mail ou senha de demonstração inválidos, ou perfil inativo.");};
+  const enter=(ok:boolean)=>{if(ok)navigate(from,{replace:true});else setError("E-mail ou senha inválidos, ou perfil inativo.");};
   if(account)return <Navigate to={from} replace/>;
   return (
     <main id="main" className="portal-entry">
@@ -98,19 +98,19 @@ function PortalEntry() {
           </span>
           <h1>Portal do Professor</h1>
           <p>Seu espaço para organizar a rotina e acompanhar a aprendizagem.</p>
-          <div className="login-demo-label"><span className="demo-label"><span/> Ambiente de demonstração</span></div>
+
           <form className="login-form" onSubmit={e=>{e.preventDefault();enter(signInCredentials(email,password));}}>
-            <label htmlFor="demo-email">E-mail</label><div className="login-field"><Mail size={18} aria-hidden="true"/><input id="demo-email" type="email" autoComplete="username" placeholder="voce@example.invalid" required value={email} onChange={e=>{setEmail(e.target.value);setError("");}}/></div>
-            <label htmlFor="demo-password">Senha</label><div className="login-field"><LockKeyhole size={18} aria-hidden="true"/><input id="demo-password" type={visible?"text":"password"} autoComplete="current-password" placeholder="Sua senha de demonstração" required value={password} onChange={e=>{setPassword(e.target.value);setError("");}}/><button type="button" aria-label={visible?"Ocultar senha":"Mostrar senha"} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
+            <label htmlFor="demo-email">E-mail</label><div className="login-field"><Mail size={18} aria-hidden="true"/><input id="demo-email" type="email" autoComplete="username" placeholder="exemplo@gmail.com" required value={email} onChange={e=>{setEmail(e.target.value);setError("");setSelectedId(null);}}/></div>
+            <label htmlFor="demo-password">Senha</label><div className="login-field"><LockKeyhole size={18} aria-hidden="true"/><input id="demo-password" type={visible?"text":"password"} autoComplete="current-password" placeholder="Digite sua senha" required value={password} onChange={e=>{setPassword(e.target.value);setError("");setSelectedId(null);}}/><button type="button" aria-label={visible?"Ocultar senha":"Mostrar senha"} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
             {error&&<p className="login-error" role="alert">{error}</p>}
             <button className="button login-submit" type="submit">Entrar <ArrowRight size={18}/></button>
           </form>
           <div className="login-separator"><span/>ou escolha um perfil<span/></div>
-          <p className="login-hint">Acesso rápido: selecione uma pessoa para entrar sem digitar a senha.</p>
+          <p className="login-hint">Selecione um perfil para preencher os campos e depois clique em Entrar.</p>
           <div className="login-profiles">
-            {demoAccounts.map(a=>{const teacher=teachers.find(t=>t.id===a.id);return <button className={`login-profile ${a.role==="master"?"login-direction":""}`} key={a.id} type="button" disabled={a.role==="teacher"&&!teacher?.active} onClick={()=>enter(signIn(a.id))}><span className="login-avatar">{initials(teacher?.name??a.name)}</span><span><strong>{teacher?.name??a.name}</strong><small>{a.role==="master"?"Diretora · simulação":"Professora · "+a.classLabel}</small></span><ChevronRight size={16} aria-hidden="true"/></button>})}
+            {demoAccounts.map(a=>{const teacher=teachers.find(t=>t.id===a.id);return <button className={`login-profile ${a.role==="master"?"login-direction":""}`} key={a.id} type="button" disabled={a.role==="teacher"&&!teacher?.active} aria-pressed={selectedId===a.id} onClick={()=>{setEmail(a.email);setPassword(demoPassword);setVisible(false);setError("");setSelectedId(a.id);}}><span className="login-avatar">{initials(teacher?.name??a.name)}</span><span><strong>{teacher?.name??a.name}{a.id==="t3"?" — 1º bimestre":""}</strong><small>{a.role==="master"?"Direção":"Professora · "+a.classLabel}</small>{a.id==="t3"&&<small className="login-term">Notas apenas do 1º bimestre</small>}</span>{selectedId===a.id?<Check size={16} aria-hidden="true"/>:<ChevronRight size={16} aria-hidden="true"/>}</button>})}
           </div>
-          <p className="entry-footnote">Senha de teste: <strong>{demoPassword}</strong>. Contas e e-mails são demonstrativos; não use dados reais. O perfil de direção utiliza nome de referência, com cargo a confirmar. Não existe autenticação segura ou servidor nesta versão.</p>
+          <p className="entry-footnote">Ambiente de demonstração · senha de teste: <strong>{demoPassword}</strong>. Não use dados reais. Nome de referência da direção, cargo a confirmar.</p>
         </div>
         <span className="entry-school">{school.name}</span>
       </div>
@@ -187,7 +187,7 @@ function PortalShell() {
           <span />
           Ambiente de demonstração
         </span>
-        <span>Dados fictícios · alterações ficam apenas nesta sessão</span>
+        <span>Alterações salvas durante esta sessão</span>
         <Link to="/">
           Conhecer o site <ArrowUpRight size={13} />
         </Link>
@@ -266,7 +266,7 @@ function PortalShell() {
               <div className="notification-wrap">
                 <button
                   className="icon-btn notification-button"
-                  aria-label="Notificações da demonstração"
+                  aria-label="Notificações"
                   aria-expanded={notifications}
                   onClick={() => setNotifications(!notifications)}
                 >
@@ -289,19 +289,19 @@ function PortalShell() {
                     >
                       Ver atividades <ArrowRight size={15} />
                     </Link>
-                    <small>Informações ilustrativas.</small>
+
                   </div>
                 )}
               </div>
               <button
                 className="teacher-button"
                 onClick={() => setProfile(true)}
-                aria-label="Ver perfil demonstrativo"
+                aria-label="Ver perfil"
               >
                 <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
                 <span>
                   <b>{teacher.name}</b>
-                  <small>{role==="master"?"Diretora":"Professora"}</small>
+                  <small>{role==="master"?"Diretora":teacher.id==="t3"?"Professora · 1º bimestre":"Professora"}</small>
                 </span>
                 <ChevronDown size={15} />
               </button>
@@ -331,7 +331,7 @@ function PortalShell() {
           </main>
           <footer className="portal-footer">
             <span>{school.name}</span>
-            <span>Ambiente de demonstração · todos os dados são fictícios</span>
+            <span>Portal do Professor</span>
           </footer>
         </div>
       </div>
@@ -345,15 +345,13 @@ function PortalShell() {
         </div>
       )}
       {profile && (
-        <Modal title="Perfil demonstrativo" onClose={() => setProfile(false)}>
+        <Modal title="Meu perfil" onClose={() => setProfile(false)}>
           <div className="profile-detail">
             <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
             <h3>{teacher.name}</h3>
-            <p>Perfil demonstrativo · {role==="master"?"Direção":"Professora"}</p>
-            <p>
-              Acesso de demonstração. Não corresponde a uma conta real da escola.
-            </p>
-          </div>{role==="teacher"&&<form className="activity-form" onSubmit={e=>{e.preventDefault();const name=String(new FormData(e.currentTarget).get("name")).trim();if(!name)return;setTeachers(teachers.map(t=>t.id===teacher.id?{...t,name}:t));setNotice("Perfil fictício atualizado.");setProfile(false);}}><label>Nome de exibição<input name="name" defaultValue={teacher.name} required maxLength={100}/></label><button type="submit" className="button">Salvar perfil</button></form>}<button className="secondary-button" onClick={logout}>Sair e trocar de perfil</button>
+            <p>{role==="master"?"Direção":"Professora"}</p>
+
+          </div>{role==="teacher"&&<form className="activity-form" onSubmit={e=>{e.preventDefault();const name=String(new FormData(e.currentTarget).get("name")).trim();if(!name)return;setTeachers(teachers.map(t=>t.id===teacher.id?{...t,name}:t));setNotice("Perfil atualizado.");setProfile(false);}}><label>Nome de exibição<input name="name" defaultValue={teacher.name} required maxLength={100}/></label><button type="submit" className="button">Salvar perfil</button></form>}<button className="secondary-button" onClick={logout}>Sair e trocar de perfil</button>
         </Modal>
       )}
       {resetOpen && (

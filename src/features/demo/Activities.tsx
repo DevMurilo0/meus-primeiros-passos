@@ -1,43 +1,54 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Plus, Search } from "lucide-react";
 import { Modal } from "../../components/Modal";
 import { demoId,useDemo } from "./context";
-import { dateLabel, DEMO_DATE, type DemoActivity } from "./data";
+import { dateLabel, type DemoActivity } from "./data";
 import { ClassSelect, PageHeading, TermSelect } from "./ui";
 
 export default function Activities() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
-  const { activities, setActivities, setNotice,classes } = useDemo();
+  const { activities, setActivities, setNotice,classes,activeTerm,referenceDate } = useDemo();
   const [classId, setClassId] = useState("all"),
-    [term, setTerm] = useState(4),
+    [term, setTerm] = useState(activeTerm),
+    [query,setQuery]=useState(""),
+    [subject,setSubject]=useState("all"),
     [status, setStatus] = useState("all"),
     [newOpen, setNewOpen] = useState(params.get("nova") === "1"),
     [selected, setSelected] = useState<DemoActivity | null>(
       () => activities.find((a) => a.id === params.get("atividade")) ?? null,
     );
   const [editing,setEditing]=useState(false);
-  const filtered = activities.filter(
+  const scoped=activities.filter(a=>(classId==="all"||a.classId===classId)&&a.term===term);
+  const planned=scoped.filter(a=>a.status==="Planejada");
+  const completed=scoped.filter(a=>a.status==="Concluída");
+  const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const filtered = scoped.filter(
     (a) =>
-      (classId === "all" || a.classId === classId) &&
-      a.term === term &&
-      (status === "all" || a.status === status),
-  );
+      (status === "all" || a.status === status) &&
+      (subject==="all"||a.subject===subject) && normalize(a.title+" "+a.description+" "+a.subject).includes(normalize(query)),
+  ).sort((a,b)=>Number(a.status==="Concluída")-Number(b.status==="Concluída")||a.date.localeCompare(b.date));
+  function toggle(a:DemoActivity){const next:DemoActivity={...a,status:a.status==="Planejada"?"Concluída":"Planejada"};setActivities(activities.map(x=>x.id===a.id?next:x));if(selected?.id===a.id)setSelected(next);setNotice(next.status==="Concluída"?"Atividade concluída.":"Atividade reaberta.");}
   return (
     <>
       <PageHeading
-        title="Ideias que viram descobertas."
-        description="Planeje, organize e acompanhe as atividades da turma."
+        title="Planejamento de aulas"
+        description="Organize o que será ensinado e registre o que já foi realizado."
       >
         <button className="button" onClick={() => setNewOpen(true)}>
           <Plus size={17} />
           Nova atividade
         </button>
       </PageHeading>
+      <div className="planning-summary" aria-label="Resumo do planejamento">
+        {[{id:"all",label:"Total de atividades",count:scoped.length},{id:"Planejada",label:"A realizar",count:planned.length},{id:"Concluída",label:"Realizadas",count:completed.length}].map(s=><button key={s.id} type="button" aria-pressed={status===s.id} onClick={()=>setStatus(s.id)}><span>{s.label}</span><strong>{s.count}</strong></button>)}
+      </div>
       <div className="filter-bar">
+        <label className="search-field"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar atividades" placeholder="Pesquisar atividades" value={query} onChange={e=>setQuery(e.target.value)}/></label>
         <ClassSelect all value={classId} onChange={setClassId} />
         <TermSelect value={term} onChange={setTerm} />
+        <label className="filter-field"><span>Componente</span><select value={subject} onChange={e=>setSubject(e.target.value)}><option value="all">Todos</option>{[...new Set(activities.map(a=>a.subject))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="filter-field">
           <span>Situação</span>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -73,8 +84,10 @@ export default function Activities() {
                 {a.status}
               </span>
               <button className="text-link" onClick={() => setSelected(a)}>
-                Ver atividade <ArrowUpRight size={16} />
+                Ver detalhes
               </button>
+              {a.status==="Planejada"&&a.date<referenceDate&&<small className="planning-overdue">Data prevista passou</small>}
+              <button className="secondary-button planning-toggle" aria-label={`${a.status==="Planejada"?"Concluir":"Reabrir"} ${a.title}`} onClick={()=>toggle(a)}>{a.status==="Planejada"?"Concluir":"Reabrir"}</button>
             </div>
           </article>
         ))}
@@ -100,12 +113,12 @@ export default function Activities() {
             setNewOpen(false);
             setTerm(a.term);
             setClassId("all");
-            setStatus("all");
-            setNotice("Atividade criada nesta sessão de demonstração.");
+            setStatus("all");setQuery("");setSubject("all");
+            setNotice("Atividade criada.");
           }}
         />
       )}
-      {selected && editing && <ActivityForm initial={selected} onClose={()=>setEditing(false)} onCreated={a=>{setActivities(activities.map(x=>x.id===a.id?a:x));setSelected(a);setEditing(false);setTerm(a.term);setClassId("all");setStatus("all");setNotice("Atividade editada nesta sessão.");}}/>}
+      {selected && editing && <ActivityForm initial={selected} onClose={()=>setEditing(false)} onCreated={a=>{setActivities(activities.map(x=>x.id===a.id?a:x));setSelected(a);setEditing(false);setTerm(a.term);setClassId("all");setStatus("all");setQuery("");setSubject("all");setNotice("Atividade atualizada.");}}/>}
       {selected && !editing && (
         <Modal title="Detalhes da atividade" onClose={() => setSelected(null)}>
           <span className="subject-tag">{selected.subject}</span>
@@ -123,7 +136,7 @@ export default function Activities() {
           </dl>
           <div className="modal-actions">
             <button className="secondary-button" onClick={()=>setEditing(true)}>Editar atividade</button>
-            <button className="secondary-button" onClick={()=>{if(window.confirm("Excluir esta atividade fictícia?")){setActivities(activities.filter(a=>a.id!==selected.id));setSelected(null);setNotice("Atividade excluída nesta sessão.");}}}>Excluir atividade</button>
+            <button className="secondary-button" onClick={()=>{if(window.confirm("Excluir esta atividade?")){setActivities(activities.filter(a=>a.id!==selected.id));setSelected(null);setNotice("Atividade excluída nesta sessão.");}}}>Excluir atividade</button>
             <button
               className="button"
               onClick={() => {
@@ -159,9 +172,9 @@ function ActivityForm({
   onClose: () => void;
   onCreated: (a: DemoActivity) => void;
 }) {
-  const {classes}=useDemo();
+  const {classes,activeTerm,referenceDate}=useDemo();
   const [classId, setClassId] = useState(initial?.classId??classes.find(c=>c.active)?.id??""),
-    [term, setTerm] = useState(initial?.term??4);
+    [term, setTerm] = useState(initial?.term??activeTerm);
   return (
     <Modal title={initial?"Editar atividade":"Uma nova descoberta"} onClose={onClose}>
       <form
@@ -217,7 +230,7 @@ function ActivityForm({
               required
               min="2026-01-01"
               max="2026-12-31"
-              defaultValue={initial?.date??DEMO_DATE}
+              defaultValue={initial?.date??referenceDate}
             />
           </label>
         </div>
@@ -229,12 +242,10 @@ function ActivityForm({
             required
             maxLength={600}
             rows={4}
-            placeholder="Conte um pouco sobre a proposta da atividade."
+            placeholder="Objetivo da aula, materiais e o que será trabalhado."
           />
         </label>
-        <p className="data-caption">
-          O planejamento fica somente nesta sessão demonstrativa.
-        </p>
+
         <div className="modal-actions">
           <button className="secondary-button" type="button" onClick={onClose}>
             Cancelar

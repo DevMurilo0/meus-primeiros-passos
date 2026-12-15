@@ -8,7 +8,7 @@ import {
   gradeKey,
   makeAttendance,
   attendanceKey,
-  DEMO_DATE,
+  DEMO_DATE, FIRST_TERM_DATE,
 } from "../src/features/demo/data";
 describe("Registros acadêmicos demonstrativos", () => {
   it("aceita notas em português e mantém registros incompletos sem média", () => {
@@ -39,10 +39,9 @@ describe("Registros acadêmicos demonstrativos", () => {
     students.forEach((s) => {
       for (const term of [1, 2, 3, 4]) {
         const g = grades[gradeKey(s.id, term)];
-        expect(parseScore(g.activity)).toBeGreaterThanOrEqual(0);
-        expect(parseScore(g.exam)).toBeLessThanOrEqual(10);
+        if(s.classId==="c3"&&term>1){expect(g).toEqual({activity:"",exam:""});}else{expect(parseScore(g.activity)).toBeGreaterThanOrEqual(0);expect(parseScore(g.exam)).toBeLessThanOrEqual(10);}
       }
-      expect(attendance[attendanceKey(s.id, DEMO_DATE)]).toBeDefined();
+      expect(attendance[attendanceKey(s.id, s.classId==="c3"?FIRST_TERM_DATE:DEMO_DATE)]).toBeDefined();
     });
     const copy = makeGrades();
     copy[gradeKey(students[0].id, 4)].activity = "0";

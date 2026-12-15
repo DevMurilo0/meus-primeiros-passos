@@ -17,14 +17,14 @@ test("site, descobertas, dúvidas e entrada do portal", async ({ page }) => {
     .getByRole("link", { name: "Portal do Professor", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: /Marina Oliveira/ }).click();
+  await page.getByRole("button", { name: /Marina Oliveira/ }).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Olá, professora Marina",
   );
 });
 test("pesquisa alunos e modal acessível", async ({ page }) => {
   await page.goto("/portal/alunos");
-  await page.getByRole("button",{name:/Eridiana Maria/}).click();
+  await page.getByRole("button",{name:/Eridiana Maria/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page
     .getByRole("textbox", { name: "Pesquisar aluno pelo nome" })
     .fill("alice");
@@ -50,7 +50,7 @@ test("pesquisa alunos e modal acessível", async ({ page }) => {
 });
 test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   await page.goto("/portal/notas");
-  await page.getByRole("button",{name:/Marina Oliveira/}).click();
+  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   const activity = page.getByRole("textbox", {
     name: "Atividade de Alice Almeida",
     exact: true,
@@ -88,7 +88,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
 });
 test("chamada, troca de data e salvamento local", async ({ page }) => {
   await page.goto("/portal/notas?aba=frequencia");
-  await page.getByRole("button",{name:/Marina Oliveira/}).click();
+  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("button", { name: "Todos presentes" }).click();
   await page.getByRole("button", { name: "Salvar nesta sessão" }).click();
   await expect(page.getByRole("status")).toContainText("Frequência salva");
@@ -117,7 +117,7 @@ test("atividade criada, concluída e demonstração reiniciada", async ({
   page,
 }) => {
   await page.goto("/portal/conteudos");
-  await page.getByRole("button",{name:/Marina Oliveira/}).click();
+  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("button", { name: "Nova atividade" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Título da atividade").fill("Descobertas no jardim");
@@ -161,7 +161,7 @@ for (const width of [360, 390, 768, 1366, 1440])
       "/portal/conteudos",
     ]) {
       await page.goto(route);
-      if(route==="/portal")await page.getByRole("button",{name:/Marina Oliveira/}).click();
+      if(route==="/portal"){await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();}
       await page.locator("h1:visible,h2:visible").first().waitFor();
       expect(
         await page.evaluate(
@@ -180,7 +180,7 @@ for (const width of [360, 390, 768, 1366, 1440])
 test("acessibilidade da página e do painel", async ({ page }) => {
   for (const route of ["/", "/portal/painel", "/portal/notas"]) {
     await page.goto(route);
-    if(route==="/portal/painel")await page.getByRole("button",{name:/Marina Oliveira/}).click();
+    if(route==="/portal/painel"){await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();}
     await page.locator("h1").waitFor();
     await page.evaluate(() => document.fonts.ready);
     const result = await new AxeBuilder({ page })
@@ -199,7 +199,7 @@ test("portal não envia dados a serviços externos", async ({ page }) => {
       external.push(r.url());
   });
   await page.goto("/portal/notas");
-  await page.getByRole("button",{name:/Marina Oliveira/}).click();
+  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page
     .getByRole("textbox", { name: "Atividade de Alice Almeida", exact: true })
     .fill("9.3");

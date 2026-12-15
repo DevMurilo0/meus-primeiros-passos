@@ -150,10 +150,10 @@ export function StudentModal({
   student: DemoStudent;
   onClose: () => void;
 }) {
-  const { grades, attendance,classes,students } = useDemo();
+  const { grades, attendance,classes,students,activeTerm } = useDemo();
   const current=students.find(s=>s.id===student.id)??student;
   const [editing,setEditing]=useState(false);
-  const [term, setTerm] = useState(4);
+  const [term, setTerm] = useState(activeTerm);
   const grade=grades[gradeKey(current.id,term)]??{activity:"",exam:""};
   const score = average(parseScore(grade.activity), parseScore(grade.exam));
   const records = Object.entries(attendance).filter(([key]) =>
@@ -193,9 +193,7 @@ export function StudentModal({
         {records.filter(([, v]) => v === "justified").length} justificativas
       </p>
       {records.length>0&&<div className="table-scroll"><table><thead><tr><th scope="col">Data</th><th scope="col">Frequência</th></tr></thead><tbody>{records.sort(([a],[b])=>b.localeCompare(a)).map(([key,value])=><tr key={key}><td>{key.split(":")[1].split("-").reverse().join("/")}</td><td>{{present:"Presente",absent:"Falta",justified:"Justificada"}[value]}</td></tr>)}</tbody></table></div>}
-      <p className="data-caption">
-        Perfil e avaliações fictícios. Nenhum dado real de estudante.
-      </p>
+
       </>}
     </Modal>
   );

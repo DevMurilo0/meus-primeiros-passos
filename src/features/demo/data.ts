@@ -4,6 +4,7 @@ import type {
   Student,
 } from "../../shared/academic/types";
 export const DEMO_DATE = "2026-10-21";
+export const FIRST_TERM_DATE = "2026-03-27";
 export const teacher = {
   name: "Marina Oliveira",
   role: "Professora · perfil fictício",
@@ -89,8 +90,8 @@ export function makeGrades(): GradeBook {
       [1, 2, 3, 4].map((term) => [
         gradeKey(s.id, term),
         {
-          activity: String(7 + ((i + term) % 7) * 0.5),
-          exam: String(6 + ((i * 2 + term) % 9) * 0.5),
+          activity: s.classId==="c3"&&term>1 ? "" : String(7 + ((i + term) % 7) * 0.5),
+          exam: s.classId==="c3"&&term>1 ? "" : String(6 + ((i * 2 + term) % 9) * 0.5),
         },
       ]),
     ),
@@ -99,7 +100,7 @@ export function makeGrades(): GradeBook {
 export function makeAttendance(): AttendanceBook {
   return Object.fromEntries(
     students.map((s, i) => [
-      attendanceKey(s.id, DEMO_DATE),
+      attendanceKey(s.id, s.classId==="c3"?FIRST_TERM_DATE:DEMO_DATE),
       i % 13 === 0 ? "absent" : i % 19 === 0 ? "justified" : "present",
     ]),
   );
@@ -132,10 +133,10 @@ export const initialActivities: DemoActivity[] = [
     title: "O pequeno jardim da turma",
     subject: "Ciências",
     classId: "c3",
-    date: "2026-10-22",
+    date: "2026-03-30",
     description: "Observar as partes de uma planta e registrar as descobertas.",
     status: "Planejada",
-    term: 4,
+    term: 1,
   },
   {
     id: "a4",

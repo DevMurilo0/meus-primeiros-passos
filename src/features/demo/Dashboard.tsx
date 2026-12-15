@@ -12,27 +12,27 @@ import {
 } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import { useDemo } from "./context";
-import { attendanceKey, DEMO_DATE, gradeKey } from "./data";
+import { attendanceKey, gradeKey, dateLabel } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
 
 export default function Dashboard() {
-  const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role } = useDemo();
+  const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role,activeTerm,referenceDate } = useDemo();
   const classes=allClasses.filter(c=>c.active);
   const students=allStudents.filter(s=>s.active&&classes.some(c=>c.id===s.classId));
   const teacherName=currentProfile?.name.split(" ")[0]??"";
   const present = students.filter(
-    (s) => attendance[attendanceKey(s.id, DEMO_DATE)] === "present",
+    (s) => attendance[attendanceKey(s.id, referenceDate)] === "present",
   ).length;
   const avg =
     students
-      .map((s) => grades[gradeKey(s.id, 4)])
+      .map((s) => grades[gradeKey(s.id, activeTerm)])
       .map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
   const mean=avg.length?avg.reduce((a,b)=>a+b,0)/avg.length:null;
   return (
     <>
       <div className="dashboard-date">
         <CalendarDays size={15} />
-        Quarta-feira, 21 de outubro de 2026<span>Agenda ilustrativa</span>
+        {new Intl.DateTimeFormat("pt-BR",{dateStyle:"full",timeZone:"UTC"}).format(new Date(referenceDate+"T12:00:00Z"))}<span>{activeTerm}º bimestre</span>
       </div>
       <section className="welcome-panel">
         <div>
@@ -76,7 +76,7 @@ export default function Dashboard() {
           {
             label: "Média das turmas",
             value: mean?.toFixed(1).replace(".", ",")??"—",
-            detail: "4º bimestre · simulação",
+            detail: `${activeTerm}º bimestre`,
             icon: ChartNoAxesColumnIncreasing,
             color: "lavender",
           },
@@ -130,6 +130,7 @@ export default function Dashboard() {
           </div>
           {activities
             .filter((a) => a.status === "Planejada")
+            .sort((a,b)=>a.date.localeCompare(b.date))
             .slice(0, 3)
             .map((a) => (
               <Link
@@ -139,7 +140,7 @@ export default function Dashboard() {
               >
                 <span className="date-tile">
                   <strong>{a.date.slice(8)}</strong>
-                  <small>OUT</small>
+                  <small>{dateLabel(a.date).replace(/^\d+\s*(de\s*)?/,"").replace(".","").toUpperCase()}</small>
                 </span>
                 <span>
                   <strong>{a.title}</strong>

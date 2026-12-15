@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import {
-  initialActivities,
+  initialActivities, DEMO_DATE, FIRST_TERM_DATE,
   classes as initialClasses, students as initialStudents, gradeKey, type DemoStudent,
   makeAttendance,
   makeGrades,
@@ -24,6 +24,8 @@ function useDemoState() {
   const [accountId,setAccountId]=useState<string|null>(readDemoSession);
   const account=getDemoAccount(accountId);
   const role=account?.role??"teacher";
+  const activeTerm=account?.id==="t3"?1:4;
+  const referenceDate=activeTerm===1?FIRST_TERM_DATE:DEMO_DATE;
   const currentProfile=account ? (teachers.find(t=>t.id===account.id)??account) : null;
   const allowedClass=(id:string)=>role==="master"||Boolean(account&&links[id]?.includes(account.id));
   function signIn(id:string){const a=getDemoAccount(id);if(!a||(a.role==="teacher"&&!teachers.some(t=>t.id===id&&t.active)))return false;setAccountId(id);writeDemoSession(id);return true;}
@@ -63,7 +65,7 @@ function useDemoState() {
     setNotice("A demonstração voltou aos dados iniciais.");
   }
   return {
-    classes:classes.filter(c=>allowedClass(c.id)),students:students.filter(s=>allowedClass(s.classId)),teachers,setTeachers,links,setLinks,audit,manageStudents,setManageStudents,minimum,setMinimum,schoolYear,setSchoolYear,role,account,currentProfile,signIn,signInCredentials,signOut,saveStudent,saveClass,
+    classes:classes.filter(c=>allowedClass(c.id)),students:students.filter(s=>allowedClass(s.classId)),teachers,setTeachers,links,setLinks,audit,manageStudents,setManageStudents,minimum,setMinimum,schoolYear,setSchoolYear,role,account,currentProfile,activeTerm,referenceDate,signIn,signInCredentials,signOut,saveStudent,saveClass,
     grades,
     setGrades,
     attendance,

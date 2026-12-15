@@ -87,7 +87,7 @@ try{
  await page.locator(".desktop-nav").getByRole("link",{name:"Nossa escola"}).click();
  if(new URL(page.url()).pathname!=="/index.html"||!["","#/"].includes(new URL(page.url()).hash))throw Error("Âncora institucional alterou a rota.");
  await page.getByRole("link",{name:"Portal do Professor",exact:true}).first().click();
- await page.getByRole("button",{name:/Marina Oliveira/}).click();
+ await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("heading",{level:1}).filter({hasText:"Marina"}).waitFor();
  if(!page.url().includes("/index.html#/portal/painel"))throw Error("Rota não usa hash: "+page.url());
  await page.getByRole("link",{name:"Alunos",exact:true}).click();
@@ -98,9 +98,9 @@ try{
  await page.reload();
  await page.getByRole("heading",{name:"Cada aluno, uma história."}).waitFor();
  await page.getByRole("button",{name:"Sair da conta"}).click();
- await page.getByRole("button",{name:/Eridiana Maria/}).click();
+ await page.getByRole("button",{name:/Eridiana Maria/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("link",{name:"Administração",exact:true}).click();
- await page.getByRole("heading",{name:"Administração demonstrativa"}).waitFor();
+ await page.getByRole("heading",{name:"Administração"}).waitFor();
  await page.getByRole("button",{name:"Sair da conta"}).click();
  // Testa o mesmo HTML da raiz em celular, sem depender de Vite.
  await page.goto(origin+"/index.html#localizacao");
