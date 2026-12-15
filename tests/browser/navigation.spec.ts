@@ -59,7 +59,8 @@ test("menu usa deslocamento lateral, balanço e saída completa",async({page})=>
   const anim=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="school-menu-in");
   return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
  });
- expect(frames[0]).toContain("translate3d");expect(frames[1]).toContain("-13px");
+ expect(frames[0]).toContain("translate3d");expect(frames[1]).toContain("-9px");
+ await expect(panel).toHaveCSS("animation-duration", "0.76s");
  await page.getByRole("button",{name:"Fechar menu"}).click();
  await expect(page.locator("#mobile-nav")).toHaveAttribute("data-phase","closing");
  const closing=await panel.evaluate(el=>{
@@ -67,6 +68,7 @@ test("menu usa deslocamento lateral, balanço e saída completa",async({page})=>
   return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
  });
  expect(closing.at(-1)).toContain("translate3d");
+ await expect(panel).toHaveCSS("animation-duration", "0.56s");
  await expect(page.getByRole("dialog",{name:"Por onde vamos?"})).toBeHidden();
  await expect(page.getByRole("button",{name:"Abrir menu"})).toBeFocused();
 });

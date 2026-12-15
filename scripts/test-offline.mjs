@@ -54,11 +54,11 @@ try{
    await page.emulateMedia({reducedMotion:"no-preference"});
    await page.getByRole("button",{name:"Abrir menu"}).click();
    const panel=page.locator(".school-menu-panel");
-   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-in");if(!anim)throw Error("Animação lateral ausente");anim.pause();anim.currentTime=180;});
+   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-in");if(!anim)throw Error("Animação lateral ausente");anim.pause();anim.currentTime=280;});
    await page.screenshot({path:resolve(captures,"menu-entrada-390.png"),animations:"allow"});
    await panel.evaluate(el=>el.getAnimations().forEach(a=>a.play()));
    await page.getByRole("button",{name:"Fechar menu"}).click();
-   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-out");if(!anim)throw Error("Animação de saída ausente");anim.pause();anim.currentTime=230;});
+   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-out");if(!anim)throw Error("Animação de saída ausente");anim.pause();anim.currentTime=370;});
    await page.screenshot({path:resolve(captures,"menu-saida-390.png"),animations:"allow"});
   }
  }
