@@ -110,6 +110,14 @@ export function SiteHeader() {
     </header>
     <dialog ref={dialog} id="mobile-nav" className="school-menu-dialog" data-phase={phase} aria-labelledby="school-menu-title"
       onCancel={event => { event.preventDefault(); closeMenu(); }}
+      onKeyDown={event => {
+        if (event.key !== 'Tab') return;
+        const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),a[href]')];
+        const first = controls[0], last = controls.at(-1);
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }}
       onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
       <div className="school-menu-panel" onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'school-menu-out') finishClose(); }}>
         <div className="school-menu-top">

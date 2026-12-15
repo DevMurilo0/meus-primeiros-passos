@@ -12,7 +12,14 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
       await Promise.all((els as HTMLImageElement[]).map(async img => { img.loading = 'eager'; await img.decode(); }));
     });
     await page.screenshot({ path: `docs/apresentacao/atualizadas/hero-${width}.png` });
+    await page.locator('.site-header').screenshot({ path: `docs/apresentacao/atualizadas/header-${width}.png` });
     await page.screenshot({ path: `docs/apresentacao/atualizadas/home-${width}.png`, fullPage: true });
+    if(width===390){
+      await page.getByRole('button',{name:'Abrir menu'}).click();
+      await expect(page.getByRole('dialog',{name:'Por onde vamos?'})).toBeVisible();
+      await page.screenshot({path:'docs/apresentacao/atualizadas/menu-mobile-390.png'});
+      await page.keyboard.press('Escape');
+    }
     await page.goto('http://localhost:5173/portal/painel');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/painel-${width}.png`, fullPage: true });

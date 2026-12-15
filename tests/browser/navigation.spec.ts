@@ -34,7 +34,8 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  const trigger=page.getByRole("button",{name:"Abrir menu"});
  await trigger.click();const menu=page.getByRole("dialog",{name:"Por onde vamos?"});await expect(menu).toBeVisible();
  await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
- await page.keyboard.press("Shift+Tab");expect(await page.evaluate(()=>!!document.activeElement?.closest("#mobile-nav"))).toBe(true);
+ await page.keyboard.press("Shift+Tab");await expect(menu.getByRole("link",{name:/Portal do Professor/})).toBeFocused();
+ await page.keyboard.press("Tab");await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
  await page.waitForTimeout(450);
  const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);
  await menu.getByRole("button",{name:"Fechar menu"}).click();await expect(menu).toHaveAttribute("data-phase","closing");await expect(menu).toBeHidden();

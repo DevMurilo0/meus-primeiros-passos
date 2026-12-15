@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p docs/apresentacao/atualizadas
           npm audit --json > docs/apresentacao/atualizadas/npm-audit.json || true
+          node -e 'const r=require("./docs/apresentacao/atualizadas/npm-audit.json"); console.log(JSON.stringify({totals:r.metadata?.vulnerabilities, packages:Object.entries(r.vulnerabilities??{}).map(([name,v])=>({name,severity:v.severity,direct:v.isDirect,fix:v.fixAvailable}))},null,2));' || true
       - name: Medir prévia anterior (baseline)
         continue-on-error: true
         run: node scripts/measure-live.mjs before
