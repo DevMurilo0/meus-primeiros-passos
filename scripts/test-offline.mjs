@@ -1,6 +1,6 @@
 import {chromium} from "@playwright/test";
 import {createServer} from "node:http";
-import {readFile,stat} from "node:fs/promises";
+import {readFile,stat,mkdir} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 
 // Simula Live Server: arquivos estáticos, sem Vite e sem fallback SPA.
@@ -31,6 +31,39 @@ try{
  await page.goto(origin+"/index.html");
  await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
  await page.locator(".site-header .brand-logo").evaluate(img=>img.decode());
+ if(await page.getByText(/Pausar movimento|Retomar movimento|O próximo passo é descobrir/).count())throw Error("Controle removido ainda aparece.");
+ const captures=resolve("docs/apresentacao/ajustes-menu");
+ await mkdir(captures,{recursive:true});
+ for(const width of [1366,390]){
+  await page.setViewportSize({width,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(origin+"/index.html");
+  await page.evaluate(()=>document.fonts.ready);
+  await page.locator("img").evaluateAll(async imgs=>{for(const img of imgs)img.loading="eager";await Promise.all(imgs.map(img=>img.decode()));});
+  await page.screenshot({path:resolve(captures,`inicio-${width}.png`)});
+  for(const section of ["hero","story","community","contact"]){
+   const trail=page.locator(`.${section}-trail`);
+   await trail.scrollIntoViewIfNeeded();
+   await trail.screenshot({path:resolve(captures,`trilha-${section}-${width}.png`)});
+  }
+  if(width===390){
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.getByRole("button",{name:"Abrir menu"}).click();
+   await page.screenshot({path:resolve(captures,"menu-390.png")});
+   await page.keyboard.press("Escape");
+   await page.emulateMedia({reducedMotion:"no-preference"});
+   await page.getByRole("button",{name:"Abrir menu"}).click();
+   const panel=page.locator(".school-menu-panel");
+   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-in");if(!anim)throw Error("Animação lateral ausente");anim.pause();anim.currentTime=180;});
+   await page.screenshot({path:resolve(captures,"menu-entrada-390.png"),animations:"allow"});
+   await panel.evaluate(el=>el.getAnimations().forEach(a=>a.play()));
+   await page.getByRole("button",{name:"Fechar menu"}).click();
+   await panel.evaluate(el=>{const anim=el.getAnimations().find(a=>a.animationName==="school-menu-out");if(!anim)throw Error("Animação de saída ausente");anim.pause();anim.currentTime=230;});
+   await page.screenshot({path:resolve(captures,"menu-saida-390.png"),animations:"allow"});
+  }
+ }
+ await page.setViewportSize({width:1280,height:720});
+ await page.goto(origin+"/index.html");
  await page.locator(".desktop-nav").getByRole("link",{name:"Nossa escola"}).click();
  if(new URL(page.url()).pathname!=="/index.html"||!["","#/"].includes(new URL(page.url()).hash))throw Error("Âncora institucional alterou a rota.");
  await page.getByRole("link",{name:"Portal do Professor",exact:true}).first().click();

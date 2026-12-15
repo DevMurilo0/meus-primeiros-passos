@@ -82,7 +82,8 @@
   padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: transparent;
   color: var(--ink);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 .school-menu-dialog[open] { display: flex; justify-content: flex-end; align-items: flex-end; }
@@ -90,7 +91,7 @@
   background: rgb(29 22 56 / 65%);
   animation: school-backdrop-in .26s ease both;
 }
-.school-menu-dialog[data-phase=closing]::backdrop { animation: school-backdrop-out .26s ease both; }
+.school-menu-dialog[data-phase=closing]::backdrop { animation: school-backdrop-out .42s ease both; }
 .school-menu-panel {
   width: min(100%, 430px);
   max-height: 100%;
@@ -100,10 +101,11 @@
   border-radius: 28px;
   background: var(--paper);
   box-shadow: 0 16px 44px #1d16384d;
-  animation: school-menu-in .32s cubic-bezier(.16,1,.3,1) both;
+  transform-origin: 92% 85%;
+  animation: school-menu-in .56s cubic-bezier(.25,.75,.35,1) both;
 }
 .school-menu-dialog[data-phase=closing] .school-menu-panel {
-  animation: school-menu-out .26s ease-in both;
+  animation: school-menu-out .42s cubic-bezier(.4,0,.8,.8) both;
   pointer-events: none;
 }
 .school-menu-top {
@@ -147,7 +149,7 @@
   transition: background-color .18s, box-shadow .18s;
 }
 .school-menu-dialog[data-phase=open] .school-menu-links > a {
-  animation: school-item-in .29s cubic-bezier(.16,1,.3,1) backwards;
+  animation: school-item-in .32s cubic-bezier(.16,1,.3,1) backwards;
 }
 .school-menu-icon {
   display: grid;
@@ -186,9 +188,19 @@
   .school-menu-links a:hover .school-menu-icon { transform: scale(1.08); }
   .school-menu-links a.school-menu-portal:hover { background: #ffd160; }
 }
-@keyframes school-menu-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-@keyframes school-menu-out { to { opacity: 0; transform: translateY(22px); } }
-@keyframes school-item-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Um cartão de papel que entra pela direita, dá um pequeno balanço e assenta. */
+@keyframes school-menu-in {
+  0% { opacity: .95; transform: translate3d(calc(100% + 36px),0,0) rotate(8deg) scale(.97); }
+  55% { opacity: 1; transform: translate3d(-13px,-6px,0) rotate(-3deg) scale(1); }
+  78% { transform: translate3d(4px,2px,0) rotate(1.2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes school-menu-out {
+  0% { transform: none; opacity: 1; }
+  28% { transform: translate3d(-10px,-5px,0) rotate(-3deg); opacity: 1; }
+  100% { transform: translate3d(calc(100% + 36px),0,0) rotate(9deg) scale(.97); opacity: .85; }
+}
+@keyframes school-item-in { from { opacity: 0; transform: translateX(17px) rotate(1deg); } to { opacity: 1; transform: none; } }
 @keyframes school-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes school-backdrop-out { to { opacity: 0; } }
 

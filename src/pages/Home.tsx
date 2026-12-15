@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, Plus, Minus, Pause, Play, Instagram, MapPin, Navigation2, Heart, MessageCircle, ChevronDown } from 'lucide-react';
+import { Plus, Minus, Instagram, MapPin, Navigation2, Heart, MessageCircle, ChevronDown } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteMotion } from '../components/SiteMotion';
@@ -17,9 +17,8 @@ import '../styles/navigation.css';
 export default function Home() {
   const [discovery, setDiscovery] = useState(0);
   const [question, setQuestion] = useState<number | null>(0);
-  const [paused, setPaused] = useState(false);
   const selected = schoolEditorial.discoveries[discovery];
-  return <SiteMotion paused={paused}><div className="site"><ReadingProgress/>
+  return <SiteMotion><div className="site"><ReadingProgress/>
     <SiteHeader/>
     <main id="main">
       <section className="hero wrap">
@@ -37,7 +36,6 @@ export default function Home() {
           <Trail className="hero-trail"/>
           <span className="hero-photo-note">Registros reais da nossa comunidade</span>
         </div>
-        <div className="hero-bottom"><a href="#escola" className="scroll-note"><span className="scroll-circle"><ArrowDown size={20}/></span>O próximo passo é descobrir</a><button className="motion-control" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? <Play size={15}/> : <Pause size={15}/>} {paused ? 'Retomar movimento' : 'Pausar movimento'}</button></div>
       </section>
       <div className="word-ribbon"><div className="ribbon-track" aria-hidden="true">{[0,1,2,3].map(i => <span key={i}>aprender <Flower/> brincar <Flower/> imaginar <Flower/> crescer <Flower/></span>)}</div><span className="sr-only">Aprender, brincar, imaginar, crescer.</span></div>
       <section id="escola" className="story-section">

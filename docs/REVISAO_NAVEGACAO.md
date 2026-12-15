@@ -51,3 +51,7 @@ Comparação entre a prévia de `7bbc4dd` e o build de publicação. Cada coluna
 O objetivo de 2,5 s foi atingido no perfil Chromium com CDP. No Lighthouse simulado, a pontuação ficou em 86 e o LCP em 3,82 s. O volume de JavaScript inicial ficou praticamente estável. O maior ganho veio de antecipar a primeira renderização da página e reduzir custo, tamanho e espera da foto principal.
 
 [Lighthouse](apresentacao/revisao-live-server/lighthouse.json) · [Chromium antes](apresentacao/revisao-live-server/performance-antes.json) · [Chromium publicação](apresentacao/revisao-live-server/performance-depois.json) · [npm audit](apresentacao/revisao-live-server/npm-audit.json)
+
+## Ajustes pontuais de movimento e trilhas
+
+Removidos da home o controle de pausa e a chamada “O próximo passo é descobrir” (era um link HTML legítimo para #escola, não Markdown no código). As faixas decorativas ficam estáticas e os demais ciclos decorativos automáticos da home terminam em até 4,5 segundos; a preferência por movimento reduzido continua respeitada. A ponta das quatro trilhas usa o mesmo ponto final e a direção da curva, com margem interna no viewBox. O painel mobile conserva o layout, com entrada pela direita, balanço curto e saída pela mesma lateral; a duração do fallback de fechamento acompanha a animação. O teste estático gera capturas em 1366 e 390 px, incluindo entrada e saída do menu.

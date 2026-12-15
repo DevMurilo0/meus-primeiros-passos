@@ -48,3 +48,25 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
  await trigger.click();await menu.getByRole("link",{name:/Portal do Professor/}).click();await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
 });
+
+test("menu usa deslocamento lateral, balanço e saída completa",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/");
+ await page.getByRole("button",{name:"Abrir menu"}).click();
+ const panel=page.locator(".school-menu-panel");
+ const frames=await panel.evaluate(el=>{
+  const anim=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="school-menu-in");
+  return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
+ });
+ expect(frames[0]).toContain("translate3d");expect(frames[1]).toContain("-13px");
+ await page.getByRole("button",{name:"Fechar menu"}).click();
+ await expect(page.locator("#mobile-nav")).toHaveAttribute("data-phase","closing");
+ const closing=await panel.evaluate(el=>{
+  const anim=el.getAnimations().find(a=>a instanceof CSSAnimation&&a.animationName==="school-menu-out");
+  return (anim?.effect as KeyframeEffect|undefined)?.getKeyframes().map(f=>f.transform)??[];
+ });
+ expect(closing.at(-1)).toContain("translate3d");
+ await expect(page.getByRole("dialog",{name:"Por onde vamos?"})).toBeHidden();
+ await expect(page.getByRole("button",{name:"Abrir menu"})).toBeFocused();
+});
