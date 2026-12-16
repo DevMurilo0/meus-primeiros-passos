@@ -26,6 +26,13 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
     await page.getByRole('button',{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/painel-${width}.png`, fullPage: true });
+    await page.clock.setFixedTime(new Date("2026-12-16T12:00:00-03:00"));
+    await page.goto('http://localhost:5173/portal/alunos');
+    await expect(page.getByRole('heading',{name:'Escolha uma turma'})).toBeVisible();
+    await page.screenshot({path:`docs/apresentacao/atualizadas/alunos-turmas-${width}.png`,fullPage:true});
+    await page.getByRole("link",{name:/Ver alunos de.*Girassol/}).click();
+    await expect(page.locator(".student-directory-table")).toBeVisible();
+    await page.screenshot({path:`docs/apresentacao/atualizadas/alunos-lista-${width}.png`,fullPage:true});
     await page.goto('http://localhost:5173/portal/notas');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/notas-${width}.png`, fullPage: true });

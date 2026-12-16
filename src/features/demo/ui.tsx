@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X, Cake } from "lucide-react";
 import { Modal } from "../../components/Modal";
+import {Link} from "react-router-dom";
+import {ageLabel,birthLabel,isBirthday,useSchoolToday} from "./birthdays";
 import { useDemo } from "./context";
 import { gradeKey, initials, type DemoStudent } from "./data";
 import {StudentForm} from "./ManageForms";
@@ -82,22 +84,29 @@ export function TermSelect({
   );
 }
 
+export function BirthdayNotice({students,today,to}:{students:DemoStudent[];today:string;to:string}){
+ const celebrating=students.filter(s=>s.active&&isBirthday(s.birth_date,today));if(!celebrating.length)return null;
+ return <section className="birthday-notice" aria-label="Aniversariantes de hoje"><span className="birthday-symbol"><Cake size={24} aria-hidden="true"/></span><div><h2>{celebrating.length===1?"Temos um aniversariante hoje!":`${celebrating.length} aniversariantes hoje!`}</h2><p>{celebrating.slice(0,3).map(s=>s.full_name).join(", ")}{celebrating.length>3?` e mais ${celebrating.length-3}`:""}.</p></div><Link className="secondary-button" to={to}>Ver aniversariantes</Link></section>;
+}
 export function StudentTable({
   rows,
   onSelect,
+  title="Alunos da turma",
 }: {
   rows: DemoStudent[];
   onSelect: (s: DemoStudent) => void;
+  title?:string;
 }) {
   const {classes}=useDemo();
+  const today=useSchoolToday();
   return (
     <div className="white-panel table-panel">
       <div className="panel-title">
-        <h2>Alunos da turma</h2>
+        <h2>{title}</h2>
         <span>{rows.length} alunos</span>
       </div>
       <div className="table-scroll">
-        <table>
+        <table className="student-directory-table">
           <thead>
             <tr>
               <th scope="col">Aluno</th>
@@ -116,6 +125,7 @@ export function StudentTable({
                     <Avatar student={s} />
                     <strong>{s.full_name}</strong>
                   </button>
+                  <div className="student-birth-info"><span>{ageLabel(s.birth_date,today)} · {birthLabel(s.birth_date)}</span>{s.active&&isBirthday(s.birth_date,today)&&<span className="birthday-chip"><Cake size={14} aria-hidden="true"/> Aniversário hoje</span>}</div>
                 </td>
                 <td>{classes.find((c) => c.id === s.classId)?.name}</td>
                 <td>
@@ -155,6 +165,7 @@ export function StudentModal({
 }) {
   const { grades, attendance,classes,students,activeTerm } = useDemo();
   const current=students.find(s=>s.id===student.id)??student;
+  const today=useSchoolToday();
   const [editing,setEditing]=useState(false);
   const [term, setTerm] = useState(activeTerm);
   const grade=grades[gradeKey(current.id,term)]??{activity:"",exam:""};
@@ -172,7 +183,8 @@ export function StudentModal({
           <p>{classes.find((c) => c.id === current.classId)?.name}</p>
         </div>
       </div>
-      <p>Nascimento: {current.birth_date.split("-").reverse().join("/")} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
+      <p>Nascimento: {birthLabel(current.birth_date)} · {ageLabel(current.birth_date,today)} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
+      {current.active&&isBirthday(current.birth_date,today)&&<p className="birthday-chip"><Cake size={16} aria-hidden="true"/> Hoje é aniversário de {current.full_name.split(" ")[0]}!</p>}
       <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
       {/infantil|maternal|creche|pré.escola/i.test(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />
       <div className="student-summary">

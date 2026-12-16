@@ -28,6 +28,7 @@ import { Modal } from "../components/Modal";
 import { school } from "../config/school";
 import { DemoProvider, useDemo } from "../features/demo/context";
 import { initials } from "../features/demo/data";
+import {isBirthday,useSchoolToday} from "../features/demo/birthdays";
 import {demoAccounts,demoPassword} from "../features/demo/accounts";
 import {Eye,EyeOff,LockKeyhole,Mail} from "lucide-react";
 import "../styles/login.css";
@@ -123,7 +124,8 @@ function PortalShell() {
     [notifications, setNotifications] = useState(false),
     [profile, setProfile] = useState(false),
     [resetOpen, setResetOpen] = useState(false);
-  const {notice,setNotice,reset,activities,teachers,setTeachers,role,currentProfile,signOut,schoolYear}=useDemo();
+  const {notice,setNotice,reset,activities,teachers,setTeachers,role,currentProfile,signOut,schoolYear,students,classes}=useDemo();
+  const today=useSchoolToday();const birthdays=students.filter(s=>s.active&&classes.some(c=>c.id===s.classId&&c.active)&&isBirthday(s.birth_date,today));
   const teacher=currentProfile!;
   const navigate=useNavigate();
   const logout=()=>{signOut();navigate("/portal",{replace:true});};
@@ -271,11 +273,12 @@ function PortalShell() {
                   onClick={() => setNotifications(!notifications)}
                 >
                   <Bell size={19} />
-                  <i />
+                  {(birthdays.length>0||activities.some(a=>a.status==="Planejada"))&&<i />}
                 </button>
                 {notifications && (
                   <div className="notifications">
                     <h3>Sua rotina em dia</h3>
+                    {birthdays.length>0&&<><p>{birthdays.length} {birthdays.length===1?"aniversariante":"aniversariantes"} hoje.</p><Link onClick={()=>setNotifications(false)} to="/portal/alunos?turma=all&aniversarios=hoje">Ver aniversariantes <ArrowRight size={15}/></Link></>}
                     <p>
                       {
                         activities.filter((a) => a.status === "Planejada")

@@ -1,0 +1,20 @@
+import {test,expect} from "@playwright/test";
+test("direção escolhe turma ou todos os alunos e consulta aniversários",async({page})=>{
+ await page.clock.setFixedTime(new Date("2026-12-16T12:00:00-03:00"));
+ await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();await expect(page.locator(".student-directory-table")).toHaveCount(0);
+ await page.getByRole("textbox",{name:"Pesquisar turma"}).fill("semente");await expect(page.locator(".student-choice-card")).toHaveCount(1);await page.getByRole("link",{name:/Ver alunos de.*Semente/}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(16);
+ await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(54);
+ await page.getByRole("combobox",{name:"Aniversários"}).selectOption("hoje");await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(1);
+ const row=page.locator(".student-directory-table tbody tr");await expect(row).toContainText("Alice Almeida");await expect(row).toContainText("7 anos");await expect(row).toContainText("16/12/2019");await expect(row).toContainText("Aniversário hoje");
+ await page.getByRole("button",{name:"Alice Almeida",exact:true}).click();await expect(page.getByRole("dialog")).toContainText("Hoje é aniversário de Alice");await page.keyboard.press("Escape");
+ await page.getByRole("link",{name:"Escolher outra turma"}).click();await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();
+});
+test("aniversários no painel e sino, apenas turmas vinculadas, com lista mobile",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.clock.setFixedTime(new Date("2026-12-16T12:00:00-03:00"));
+ await page.goto("/portal");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await expect(page.getByRole("region",{name:"Aniversariantes de hoje"})).toContainText("Alice Almeida");
+ await page.getByRole("button",{name:"Notificações"}).click();await expect(page.locator(".notifications")).toContainText("1 aniversariante hoje");await page.locator(".notifications").getByRole("link",{name:"Ver aniversariantes"}).click();
+ await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(1);await expect(page.locator(".student-directory-table")).toContainText("Alice Almeida");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.goto("/portal/alunos?turma=c2");await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();await expect(page.locator(".student-choice-card")).toHaveCount(1);
+});
