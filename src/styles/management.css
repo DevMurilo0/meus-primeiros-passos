@@ -21,3 +21,6 @@
 .lesson-filters{flex-wrap:wrap;gap:12px}.lesson-filters .search-field{flex:2 1 190px;min-width:0}.lesson-filters .filter-field{flex:1 1 110px;min-width:0;max-width:100%}.lesson-filters select{width:100%;max-width:100%;min-width:0}.lesson-plan-form select{max-width:100%;min-width:0}.lesson-plan-form .form-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-plan-form .form-columns label{min-width:0}@media(max-width:600px){.lesson-plan-form .form-columns{grid-template-columns:1fr}.lesson-filters .search-field{flex-basis:100%}}
 
 .record-class-picker .student-choice-grid{margin-top:10px}.record-context{margin-top:14px}.record-context .filter-hint{white-space:normal}.record-class-picker .student-choice-card{min-height:80px}
+
+/* Formulário compacto de turma, com seletores nativos. */
+.modal:has(.class-create-form){width:min(500px,calc(100% - 32px))}.class-create-form{gap:12px}.class-create-form .form-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.class-create-form .form-columns label{min-width:0}.class-create-form select{width:100%;min-width:0;max-width:100%}.class-create-form .class-name-preview{padding:10px 12px}.class-create-form .modal-actions{margin-top:2px}@media(max-width:340px){.class-create-form .form-columns{grid-template-columns:1fr}}
