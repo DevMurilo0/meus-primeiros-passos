@@ -52,7 +52,7 @@ function ClassRecords({classId}:{classId:string}) {
   const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
   const [tab,setTab]=useState(params.get("aba")==="frequencia"?"frequencia":"notas");
   const infant=isEarlyEducation(selected.grade_level);
-  return <>
+  return (<>
     <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
     <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`}><ArrowLeft size={16}/> Escolher outra turma</Link>
     <div className="filter-bar record-context">
