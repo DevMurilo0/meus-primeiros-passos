@@ -67,3 +67,6 @@ Eridiana Maria da Silva consta como sócia-administradora do Instituto Educacion
 
 ### Conferência de oferta escolar
 Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e anexo (https://varejao.com.br/escola.aspx?esc_id=11353), indexam os nomes Jardim I–III e anos iniciais. Não foi possível abrir integralmente as páginas nesta consulta. O cadastro escolar INEP 26351625, reproduzido em https://www.escol.as/328187-instituto-educacional-alfredo-ricardo-do-nascimento (Censo 2024) e https://www.infoschools.net/brasil/gravata/instituto-educacional-alfredo-ricardo-do-nascimento-gravata-pe (Censo 2025), aponta Educação Infantil e Ensino Fundamental. A Portaria SEE 5247/2014 confirma 1º ao 5º ano. A nomenclatura de referência é provisória; turnos e turmas paralelas reais não foram confirmados. Não se adicionaram turmas reais ficticiamente.
+
+### Contato por WhatsApp — 16/12/2026
+O perfil oficial https://www.instagram.com/escola_meus_primeiros_passos/ não pôde ser reaberto para verificar o WhatsApp divulgado. Buscas públicas não confirmaram o link exato. Não usar números de diretórios ou homônimos como se fossem o contato da escola. `school.whatsappUrl` permanece nulo; o botão Vamos conversar mantém o Instagram até confirmação do link publicado pela escola. Corações do hero são SVGs decorativos originais, sem fotografias ou dados adicionais.
