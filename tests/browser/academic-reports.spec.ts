@@ -1,6 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("notas por disciplina, frequência acumulada e boletim refletem registros salvos",async({page})=>{
  await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+ await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
  const subject=page.getByRole("combobox",{name:"Componente curricular",exact:true});const score=page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true});const exam=page.getByRole("textbox",{name:"Avaliação de Alice Almeida",exact:true});
  await subject.selectOption("matematica");const original=await score.inputValue();await subject.selectOption("portugues");await score.fill("10");await exam.fill("10");await page.getByRole("button",{name:"Salvar nesta sessão"}).click();await subject.selectOption("matematica");await expect(score).toHaveValue(original);await subject.selectOption("portugues");await expect(score).toHaveValue("10");
  await page.getByRole("tab",{name:"Frequência",exact:true}).click();await page.getByRole("button",{name:"Todos presentes"}).click();await page.getByRole("button",{name:"Salvar nesta sessão"}).click();
