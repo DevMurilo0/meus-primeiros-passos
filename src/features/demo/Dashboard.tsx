@@ -1,3 +1,4 @@
+import {isEarlyEducation} from "./class-search";
 import {useState} from "react";
 import { Link } from "react-router-dom";
 import {
@@ -34,7 +35,7 @@ export default function Dashboard() {
   const [term,setTerm]=useState(activeTerm);
   const selectedClass=classes.find(c=>c.id===(classes.length===1?classes[0].id:chosenClass));
   const classStudents=students.filter(s=>s.classId===selectedClass?.id);
-  const descriptive=/infantil|maternal|creche|pré.escola/i.test(selectedClass?.grade_level??"");
+  const descriptive=isEarlyEducation(selectedClass?.grade_level??"");
   const scores=descriptive?[]:classStudents.map(s=>grades[gradeKey(s.id,term)]).map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
   const mean=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const visibleClasses=classes.filter(c=>matchesClass(c,classQuery));

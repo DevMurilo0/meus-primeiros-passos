@@ -55,3 +55,5 @@ describe("Idade e aniversário no dia civil da escola",()=>{
  it("distingue aniversários de hoje e do mês, ignora datas futuras e inválidas",()=>{expect(isBirthday("2019-12-16","2026-12-16")).toBe(true);expect(isBirthday("2019-12-17","2026-12-16")).toBe(false);expect(isBirthdayMonth("2019-12-17","2026-12-16")).toBe(true);expect(ageOn("2027-01-01","2026-12-16")).toBeNull();expect(ageOn("2019-02-30","2026-12-16")).toBeNull();});
  it("usa o horário de Recife sem antecipar a data na virada UTC",()=>{expect(schoolToday(new Date("2026-12-16T02:59:00Z"))).toBe("2026-12-15");expect(schoolToday(new Date("2026-12-16T03:00:00Z"))).toBe("2026-12-16");});
 });
+import {canonicalGrade,matchesGrade,isEarlyEducation} from "../src/features/demo/class-search";
+it("reconhece Jardim e Infantil e preserva séries do fundamental",()=>{expect(canonicalGrade("Infantil II")).toBe("Jardim II");expect(matchesGrade("Infantil I","Jardim I")).toBe(true);expect(matchesGrade("Jardim III","infantil")).toBe(true);expect(isEarlyEducation("Jardim I")).toBe(true);expect(matchesGrade("1º ano","fundamental")).toBe(true);expect(matchesGrade("2º ano","1º ano")).toBe(false);});

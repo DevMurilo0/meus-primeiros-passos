@@ -20,3 +20,5 @@ A busca por aluno também está disponível nas notas, frequência e resultados 
 Na área Alunos, a tela inicial permite escolher uma turma ou ver todos os alunos. A consulta mantém pesquisa, matrícula e filtros de aniversários (hoje/neste mês). Datas de nascimento e idade em anos completos aparecem na lista e no perfil. O aniversário é calculado pelo dia civil de Recife, independente das datas acadêmicas simuladas, com destaque no painel e notificações. A data de nascimento fictícia de Alice Almeida é 16/12/2019 para facilitar o teste. Não são enviados avisos externos.
 
 Em Minhas turmas, o atalho Ver todos os meus alunos abre diretamente a lista pesquisável de todas as turmas vinculadas ao perfil, com retorno para Minhas turmas. A busca de turmas e a busca individual dentro da turma continuam disponíveis.
+
+Filtros de turno e série estão disponíveis na lista de turmas, escolha de turma em Alunos e consulta de todos os alunos. As opções incluem Jardim I–III e 1º–5º ano; são nomenclaturas de referência da lista de materiais. Os três cadastros fictícios existentes foram preservados. Jardim e Infantil são reconhecidos como Educação Infantil, sem notas numéricas.
