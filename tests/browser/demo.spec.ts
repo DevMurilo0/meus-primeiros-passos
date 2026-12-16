@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("site, descobertas, dúvidas e entrada do portal", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Escola Meus Primeiros Passos",
+    "Pequenos passos.",
   );
   await page.getByRole("button", { name: "Explorar", exact: true }).click();
   await expect(
