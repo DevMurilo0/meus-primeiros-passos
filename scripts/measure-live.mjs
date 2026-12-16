@@ -37,7 +37,7 @@ try{
    try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(e.interactionId)metrics.eventMax=Math.max(metrics.eventMax,e.duration);}).observe({type:"event",buffered:true,durationThreshold:16});}catch{/* navegador sem suporte */}
   });
   await page.goto(origin+"/index.html",{waitUntil:"load",timeout:60000});
-  await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
+  await page.getByRole("heading",{level:1}).filter({hasText:"Meus Primeiros Passos"}).waitFor();
   await page.waitForTimeout(2500);
   const load=await page.evaluate(()=>{
    const navigation=performance.getEntriesByType("navigation")[0],resources=performance.getEntriesByType("resource");

@@ -25,11 +25,11 @@ try{
  const origin="http://127.0.0.1:"+server.address().port;
  const failed=[];page.on("response",res=>{if(res.url().startsWith(origin)&&res.status()>=400)failed.push(res.url());});
  const initial = await fetch(origin + '/index.html').then(response => response.text());
- if (!initial.includes('data-prerendered') || !initial.includes('Pequenos passos.')) {
+ if (!initial.includes('data-prerendered') || !initial.includes('Meus Primeiros')) {
   throw Error('HTML inicial sem o conteúdo institucional.');
  }
  await page.goto(origin+"/index.html");
- await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
+ await page.getByRole("heading",{level:1}).filter({hasText:"Meus Primeiros Passos"}).waitFor();
  await page.locator(".site-header .brand-logo").evaluate(img=>img.decode());
  if(await page.getByText(/Pausar movimento|Retomar movimento|O próximo passo é descobrir/).count())throw Error("Controle removido ainda aparece.");
  const captures=resolve("docs/apresentacao/ajustes-menu");
@@ -127,7 +127,7 @@ try{
  await page.getByRole("heading",{name:"Portal do Professor"}).waitFor();
  // A entrada interna também deve funcionar servida por HTTP.
  await page.goto(origin+"/offline/index.html");
- await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
+ await page.getByRole("heading",{level:1}).filter({hasText:"Meus Primeiros Passos"}).waitFor();
  await page.locator(".site-header .brand-logo").evaluate(img=>img.decode());
  if(errors.length||failed.length)throw Error([...errors,...failed].join("\n"));
  console.log("Live Server simulado: homepage, imagens, navegação, recarga e gestão aprovadas.");
