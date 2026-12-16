@@ -33,7 +33,7 @@ test("filtros de turmas no mobile",async({page})=>{
 
 test("buscas acadêmicas preservam alterações ocultas e ajudam a direção",async({page})=>{
  await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
- await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
+ await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
  const alice=page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true});await alice.fill("8.2");
  const search=page.getByRole("textbox",{name:"Pesquisar aluno nas notas"});await search.fill("arthur");
  await expect(page.locator(".grades-table tbody tr")).toHaveCount(1);await page.getByRole("button",{name:"Salvar nesta sessão"}).click();await search.fill("alice");await expect(alice).toHaveValue("8.2");

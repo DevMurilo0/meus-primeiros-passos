@@ -6,7 +6,7 @@ import {
   Check,
   CheckCheck,
   ClipboardCheck,
-  ArrowLeft, ArrowRight, GraduationCap,
+  ArrowLeft, ArrowRight, GraduationCap, BookOpen, Calculator, FlaskConical, Landmark, Globe, Palette, Dumbbell,
 } from "lucide-react";
 import { useDemo } from "./context";
 import {
@@ -16,7 +16,7 @@ import {
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
-import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter, SubjectSelect } from "./ui";
+import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter } from "./ui";
 import {AttendanceSummaryTable} from "./Reports";
 import {useSchoolToday} from "./birthdays";
 
@@ -57,6 +57,7 @@ function ClassRecords({classId}:{classId:string}) {
   const infant=isEarlyEducation(selected.grade_level);
   const [subject,setSubject]=useState<string>(initialSubject);
   const [dirty,setDirty]=useState(false);
+  const subjectIcons=[BookOpen,Calculator,FlaskConical,Landmark,Globe,Palette,Dumbbell];
   const switchFilter=(action:()=>void)=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))return;setDirty(false);action();};
   return (<>
     <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
@@ -72,7 +73,7 @@ function ClassRecords({classId}:{classId:string}) {
           role="tab"
           aria-selected={tab === "notas"}
           aria-controls="record-panel"
-          onClick={() => {if(tab!=="notas")switchFilter(()=>setTab("notas"));}}
+          onClick={() => {if(tab!=="notas")switchFilter(()=>{setSubject("");setTab("notas");});}}
         >
           <ChartNoAxesColumnIncreasing size={18} />
           Notas
@@ -89,8 +90,8 @@ function ClassRecords({classId}:{classId:string}) {
         </button>
       </div>
       <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab==="notas"&&!infant&&<div className="filter-bar record-context"><SubjectSelect value={subject} placeholder="Selecione uma disciplina" onChange={v=>switchFilter(()=>setSubject(v))}/>{subject&&<TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/>}</div>}
-        {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (!subject?<section className="white-panel management-panel record-subject-empty"><h2>Qual disciplina deseja consultar?</h2><p>Selecione o componente curricular para acessar as notas.</p></section>:
+        {tab==="notas"&&!infant&&subject&&<div className="filter-bar record-context"><button type="button" className="secondary-button" onClick={()=>switchFilter(()=>setSubject(""))}><ArrowLeft size={16}/> Escolher outra disciplina</button><TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/></div>}
+        {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (!subject?<section className="record-subject-picker" aria-labelledby="subject-picker-title"><h2 id="subject-picker-title">Escolha uma disciplina</h2><p>Abra o componente curricular para consultar ou lançar notas.</p><div className="record-subject-grid">{subjects.map((s,i)=>{const Icon=subjectIcons[i];return <button type="button" key={s.id} className="record-subject-card" aria-label={s.label} onClick={()=>setSubject(s.id)}><span className={`class-icon ${["lavender","sage","peach","yellow"][i%4]}`}><Icon size={25} aria-hidden="true"/></span><strong>{s.label}</strong><ArrowRight size={18} aria-hidden="true"/></button>;})}</div></section>:
           <Grades
             key={`${revision}-${classId}-${term}-${subject}`}
             classId={classId}
@@ -150,8 +151,8 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
     <div className="white-panel table-panel">
       <div className="panel-title">
         <div>
-          <h2>Registros de aprendizagem</h2>
-          <p>{subjectLabel(subject)} · {term}º bimestre · notas de 0 a 10</p>
+          <h2>{subjectLabel(subject)}</h2>
+          <p>{term}º bimestre · notas de 0 a 10</p>
         </div>
         <span className="status-pill neutral">{scores.filter(s=>s!==null).length}/{rows.length} completos</span>
       </div>
