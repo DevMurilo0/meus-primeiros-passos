@@ -138,7 +138,7 @@ export function StudentTable({
                 </td>
                 <td>{classes.find((c) => c.id === s.classId)?.name}</td>
                 <td>
-                  <span className="status-pill">{s.active?"Ativo":"Inativo"}</span>
+                  <span className={`status-pill ${s.active?"":"inactive"}`}>{s.active?"Ativo":"Inativo"}</span>
                 </td>
                 <td>
                   <button
@@ -192,7 +192,7 @@ export function StudentModal({
           <p>{classes.find((c) => c.id === current.classId)?.name}</p>
         </div>
       </div>
-      <p>Nascimento: {birthLabel(current.birth_date)} · {ageLabel(current.birth_date,today)} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
+      <p>Nascimento: {birthLabel(current.birth_date)} · {ageLabel(current.birth_date,today)} · <span className={`status-pill ${current.active?"":"inactive"}`}>{current.active?"Matrícula ativa":"Matrícula inativa"}</span></p>
       {current.active&&isBirthday(current.birth_date,today)&&<p className="birthday-chip"><Cake size={16} aria-hidden="true"/> Hoje é aniversário de {current.full_name.split(" ")[0]}!</p>}
       <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
       {isEarlyEducation(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />

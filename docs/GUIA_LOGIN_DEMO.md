@@ -24,3 +24,7 @@ Em Minhas turmas, o atalho Ver todos os meus alunos abre diretamente a lista pes
 Filtros de turno e série estão disponíveis na lista de turmas, escolha de turma em Alunos e consulta de todos os alunos. As opções incluem Jardim I–III e 1º–5º ano; são nomenclaturas de referência da lista de materiais. Os três cadastros fictícios existentes foram preservados. Jardim e Infantil são reconhecidos como Educação Infantil, sem notas numéricas.
 
 O filtro Turma aparece apenas na lista geral de alunos. Ao abrir uma turma, ficam disponíveis a busca por nome, situação e aniversários, além dos atalhos para escolher outra turma ou ver todos.
+
+Planejamento de aulas: tipo, duração, objetivos, materiais, etapas, avaliação, continuidade, adaptações e registro após a aula. Os detalhes ficam acessíveis por atividade e são pesquisáveis; duplicar cria um novo planejamento sem copiar o resultado da aula anterior. Cadastro de turmas usa seleção de série e turno, com nome automático opcional e possibilidade de identificação adicional. Matrículas inativas aparecem em vermelho. Os 54 sobrenomes fictícios são distintos.
+
+Criação de turma: oito opções visíveis de série, botões de turno e seleção obrigatória de professor ativo. O vínculo é gravado junto ao cadastro, permitindo que a turma apareça na conta do professor. O nome padrão é gerado automaticamente; personalização é opcional.
