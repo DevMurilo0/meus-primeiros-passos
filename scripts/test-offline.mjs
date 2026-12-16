@@ -93,7 +93,7 @@ try{
  await page.getByRole("link",{name:"Notas e frequência",exact:true}).click();
  await page.getByRole("combobox",{name:"Turma",exact:true}).waitFor();
  await page.getByRole("combobox",{name:"Turma",exact:true}).selectOption("c1");
- await page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true}).waitFor();
+ try{await page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true}).waitFor({timeout:10000});}catch(error){console.log("Registros após selecionar:",page.url(),await page.locator("main").innerText(),errors);throw error;}
  await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();
  await page.getByRole("link",{name:"Ver todos os meus alunos",exact:true}).click();
  await page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"}).fill("Alice");

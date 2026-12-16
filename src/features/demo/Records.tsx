@@ -1,6 +1,6 @@
 import {isEarlyEducation,normalizeSearch} from "./class-search";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ChartNoAxesColumnIncreasing,
   Check,
@@ -20,38 +20,39 @@ import { Avatar, PageHeading, TermSelect, ListSearch } from "./ui";
 
 
 export default function Records() {
-  const {classes}=useDemo();
-  const {search}=useLocation();
-  const params=new URLSearchParams(search);
-  const selected=classes.find(c=>c.id===params.get("turma"));
-  if(!selected)return <RecordClassPicker key={search} initialTab={params.get("aba")==="frequencia"?"frequencia":"notas"}/>;
-  return <ClassRecords key={search} classId={selected.id}/>;
+ const {search}=useLocation();
+ return <RecordsView key={search}/>;
 }
 
-function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"}){
+function RecordsView(){
  const {classes}=useDemo();
- const navigate=useNavigate();
+ const {search}=useLocation();
+ const params=new URLSearchParams(search);
+ const [classId,setClassId]=useState(()=>classes.find(c=>c.id===params.get("turma"))?.id??"");
+ const [initialTab,setInitialTab]=useState<"notas"|"frequencia">(()=>params.get("aba")==="frequencia"?"frequencia":"notas");
+ const selected=classes.find(c=>c.id===classId);
+ if(selected)return <ClassRecords key={selected.id} classId={selected.id} initialTab={initialTab} onChooseAnother={tab=>{setInitialTab(tab);setClassId("");}}/>;
  const activeClasses=classes.filter(c=>c.active);
  return <>
   <PageHeading title="Cada passo conta." description="Escolha a turma para consultar ou registrar notas e frequência."/>
   <div className="filter-bar record-class-picker">
-   <label className="filter-field"><span>Turma</span><select aria-label="Turma" value="" disabled={!activeClasses.length} onChange={e=>{if(e.target.value)navigate(`/portal/notas?turma=${encodeURIComponent(e.target.value)}&aba=${initialTab}`);}}><option value="" disabled>Selecione uma turma</option>{activeClasses.map(c=><option key={c.id} value={c.id}>{c.name} · {c.shift}</option>)}</select></label>
+   <label className="filter-field"><span>Turma</span><select aria-label="Turma" value="" disabled={!activeClasses.length} onChange={e=>setClassId(e.currentTarget.value)}><option value="" disabled>Selecione uma turma</option>{activeClasses.map(c=><option key={c.id} value={c.id}>{c.name} · {c.shift}</option>)}</select></label>
   </div>
   {!activeClasses.length&&<p className="list-search-empty">Nenhuma turma ativa disponível.</p>}
  </>;
 }
 
-function ClassRecords({classId}:{classId:string}) {
+function ClassRecords({classId,initialTab,onChooseAnother}:{classId:string;initialTab:"notas"|"frequencia";onChooseAnother:(tab:"notas"|"frequencia")=>void}) {
   const {revision,classes,activeTerm}=useDemo();
   const {search}=useLocation();
   const params=new URLSearchParams(search);
   const selected=classes.find(c=>c.id===classId)!;
   const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
-  const [tab,setTab]=useState(params.get("aba")==="frequencia"?"frequencia":"notas");
+  const [tab,setTab]=useState(initialTab);
   const infant=isEarlyEducation(selected.grade_level);
   return (<>
     <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
-    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`}><ArrowLeft size={16}/> Escolher outra turma</Link>
+    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`} onClick={()=>onChooseAnother(tab)}><ArrowLeft size={16}/> Escolher outra turma</Link>
     <div className="filter-bar record-context">
       {tab==="notas"&&!infant&&<TermSelect value={term} onChange={setTerm}/>}
       <span className="filter-hint">{infant?"Educação Infantil":"Ensino Fundamental"}{!selected.active?" · Turma arquivada":""}</span>
