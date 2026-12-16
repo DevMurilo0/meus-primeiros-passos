@@ -1,0 +1,45 @@
+name: Validar planejamento amplo e cadastro
+on:
+  push:
+    branches: [portal-planejamento-amplo]
+permissions:
+  contents: write
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:live
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:live
+      - run: npm run test:browser
+      - name: Publicar código e build juntos na main
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "db586078cf4319dfb34117b3051ba0fe214601c5"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html offline/
+          git rm .github/workflows/validar-planejamento-amplo-temporario.yml
+          git reset --soft db586078cf4319dfb34117b3051ba0fe214601c5
+          git commit -m "feat: planos de aula detalhados e cadastro de turmas"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-alunos
+          path: |
+            docs/apresentacao/atualizadas/
+            test-results/

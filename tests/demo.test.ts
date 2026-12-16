@@ -57,3 +57,5 @@ describe("Idade e aniversário no dia civil da escola",()=>{
 });
 import {canonicalGrade,matchesGrade,isEarlyEducation} from "../src/features/demo/class-search";
 it("reconhece Jardim e Infantil e preserva séries do fundamental",()=>{expect(canonicalGrade("Infantil II")).toBe("Jardim II");expect(matchesGrade("Infantil I","Jardim I")).toBe(true);expect(matchesGrade("Jardim III","infantil")).toBe(true);expect(isEarlyEducation("Jardim I")).toBe(true);expect(matchesGrade("1º ano","fundamental")).toBe(true);expect(matchesGrade("2º ano","1º ano")).toBe(false);});
+
+it("usa sobrenomes diferentes em todos os alunos fictícios",()=>{expect(new Set(students.map(s=>s.full_name.split(" ").at(-1))).size).toBe(students.length);});
