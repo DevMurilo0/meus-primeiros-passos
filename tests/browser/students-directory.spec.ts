@@ -32,3 +32,17 @@ for(const [profile,count,width] of [["Marina Oliveira",18,390],["Eridiana Maria"
   await page.getByRole("link",{name:"Voltar para Minhas turmas"}).click();await expect(page.getByRole("heading",{name:"Minhas turmas",exact:true})).toBeVisible();
  });
 }
+
+test("filtros por turno e série nas turmas, escolha de alunos e lista geral",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.getByLabel("Turno",{exact:true}).selectOption("Manhã");await expect(page.locator(".student-choice-card")).toHaveCount(2);
+ await page.getByLabel("Série / etapa",{exact:true}).selectOption("2º ano");await expect(page.locator(".student-choice-card")).toHaveCount(1);
+ await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(54);
+ await page.getByLabel("Turno",{exact:true}).selectOption("Tarde");await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(20);
+ await page.getByLabel("Série / etapa",{exact:true}).selectOption("Jardim I");await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.goto("/portal/turmas");await page.getByLabel("Série / etapa",{exact:true}).selectOption("2º ano");await expect(page.locator(".class-card")).toHaveCount(1);
+ await page.getByRole("button",{name:"Limpar filtros"}).click();await page.getByRole("button",{name:"Criar turma"}).click();await page.getByLabel("Nome da turma").fill("Jardim Teste");await page.getByLabel("Etapa / ano").fill("Jardim I");await page.getByRole("button",{name:"Salvar turma"}).click();
+ await page.getByLabel("Série / etapa",{exact:true}).selectOption("infantil");await expect(page.locator(".class-card")).toHaveCount(1);
+ await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"Abrir registros"}).click();await expect(page.getByText("Educação Infantil: avaliação descritiva a definir, sem notas numéricas.")).toBeVisible();
+});

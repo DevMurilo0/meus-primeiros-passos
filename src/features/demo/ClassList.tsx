@@ -5,8 +5,8 @@ import { Illustration } from "../../components/Illustration";
 import type {DemoStudent} from "./data";
 import {useDemo} from "./context";
 import {ClassForm,StudentForm} from "./ManageForms";
-import { PageHeading, StudentTable, StudentModal } from "./ui";
-import {matchesClass,normalizeSearch} from "./class-search";
+import { PageHeading, StudentTable, StudentModal, GradeFilter, ShiftFilter } from "./ui";
+import {matchesClass,normalizeSearch,matchesGrade} from "./class-search";
 
 export default function ClassList() {
   const {classes,students,teachers,links,setLinks,setNotice,manageStudents,setManageStudents,role}=useDemo();
@@ -15,9 +15,9 @@ export default function ClassList() {
   const id = pathname.split("/")[3];
   const selected = classes.find((c) => c.id === id);
   const [student, setStudent] = useState<DemoStudent | null>(null);
-  const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[year,setYear]=useState("all"),[status,setStatus]=useState("all"),[studentQuery,setStudentQuery]=useState("");
-  const filtered=classes.filter(c=>matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name))&&(shift==="all"||shift===c.shift)&&(year==="all"||year===String(c.school_year))&&(status==="all"||(status==="active"?c.active:!c.active)));
-  const clear=()=>{setQuery("");setShift("all");setYear("all");setStatus("all");};
+  const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all"),[year,setYear]=useState("all"),[status,setStatus]=useState("all"),[studentQuery,setStudentQuery]=useState("");
+  const filtered=classes.filter(c=>matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name))&&(shift==="all"||shift===c.shift)&&matchesGrade(c.grade_level,grade)&&(year==="all"||year===String(c.school_year))&&(status==="all"||(status==="active"?c.active:!c.active)));
+  const clear=()=>{setQuery("");setShift("all");setGrade("all");setYear("all");setStatus("all");};
   return (
     <>
       <PageHeading
@@ -64,10 +64,10 @@ export default function ClassList() {
         <>
         <div className="filter-bar class-filters">
           <label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar turmas" placeholder="Nome, ano, turno ou professora" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-          <label className="filter-field"><span>Turno</span><select aria-label="Turno" value={shift} onChange={e=>setShift(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.shift))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
+          <ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/>
           <label className="filter-field"><span>Ano letivo</span><select aria-label="Ano letivo" value={year} onChange={e=>setYear(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.school_year))].sort((a,b)=>b-a).map(y=><option key={y} value={y}>{y}</option>)}</select></label>
           <label className="filter-field"><span>Situação</span><select aria-label="Situação" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todas</option><option value="active">Ativas</option><option value="archived">Arquivadas</option></select></label>
-          {(query||shift!=="all"||year!=="all"||status!=="all")&&<button className="secondary-button" onClick={clear}>Limpar filtros</button>}
+          {(query||shift!=="all"||grade!=="all"||year!=="all"||status!=="all")&&<button className="secondary-button" onClick={clear}>Limpar filtros</button>}
         </div>
         <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.length} turmas</p>
         {filtered.length===0?<div className="white-panel empty-state"><Search size={28}/><h3>Nenhuma turma encontrada</h3><p>Tente outro nome ou limpe os filtros.</p><button className="secondary-button" onClick={clear}>Mostrar todas</button></div>:<div className="class-cards">

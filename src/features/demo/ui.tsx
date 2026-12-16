@@ -4,6 +4,7 @@ import { Modal } from "../../components/Modal";
 import {Link} from "react-router-dom";
 import {ageLabel,birthLabel,isBirthday,useSchoolToday} from "./birthdays";
 import { useDemo } from "./context";
+import {gradeOptions,isEarlyEducation} from "./class-search";
 import { gradeKey, initials, type DemoStudent } from "./data";
 import {StudentForm} from "./ManageForms";
 import { average, parseScore } from "../../shared/academic/utils";
@@ -38,6 +39,14 @@ export function Avatar({ student }: { student: DemoStudent }) {
   );
 }
 
+export function GradeFilter({value,onChange}:{value:string;onChange:(value:string)=>void}){
+ const {classes}=useDemo();const options=gradeOptions(classes);
+ return <label className="filter-field"><span>Série / etapa</span><select aria-label="Série / etapa" value={value} onChange={e=>onChange(e.target.value)}><option value="all">Todas</option><option value="infantil">Educação Infantil</option><option value="fundamental">Ensino Fundamental</option>{options.map(g=><option key={g} value={g}>{g}</option>)}</select></label>;
+}
+export function ShiftFilter({value,onChange}:{value:string;onChange:(value:string)=>void}){
+ const {classes}=useDemo();const options=[...new Set(["Manhã","Tarde",...classes.map(c=>c.shift)])];
+ return <label className="filter-field"><span>Turno</span><select aria-label="Turno" value={value} onChange={e=>onChange(e.target.value)}><option value="all">Todos</option>{options.map(s=><option key={s}>{s}</option>)}</select></label>;
+}
 export function ClassSelect({
   value,
   onChange,
@@ -186,7 +195,7 @@ export function StudentModal({
       <p>Nascimento: {birthLabel(current.birth_date)} · {ageLabel(current.birth_date,today)} · {current.active?"Matrícula ativa":"Matrícula inativa"}</p>
       {current.active&&isBirthday(current.birth_date,today)&&<p className="birthday-chip"><Cake size={16} aria-hidden="true"/> Hoje é aniversário de {current.full_name.split(" ")[0]}!</p>}
       <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
-      {/infantil|maternal|creche|pré.escola/i.test(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />
+      {isEarlyEducation(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />
       <div className="student-summary">
         <div>
           <span>Atividade</span>

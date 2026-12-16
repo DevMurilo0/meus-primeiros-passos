@@ -1,3 +1,4 @@
+import {isEarlyEducation} from "./class-search";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -67,7 +68,7 @@ export default function Records() {
         </button>
       </div>
       <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "notas" && /infantil|maternal|creche|pré.escola/i.test(classes.find(c=>c.id===classId)?.grade_level??"") ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
+        {tab === "notas" && isEarlyEducation(classes.find(c=>c.id===classId)?.grade_level??"") ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
           <Grades
             key={`${revision}-${classId}-${term}`}
             classId={classId}

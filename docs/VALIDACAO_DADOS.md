@@ -59,3 +59,8 @@ O original versionado tem 130 × 107 px e entrou no commit `53bbf95445165aa29362
 
 ### Referência de direção para a demonstração
 Eridiana Maria da Silva consta como sócia-administradora do Instituto Educacional Alfredo Ricardo do Nascimento LTDA (CNPJ 08.465.026/0001-17), no mesmo endereço institucional (Rua São Sebastião, 59, Boa Vista, Gravatá), conforme https://casadosdados.com.br/solucao/cnpj/instituto-educacional-alfredo-ricardo-do-nascimento-ltda-08465026000117 e https://cnpj.biz/08465026000117. O cargo pedagógico de diretora não foi confirmado diretamente; o nome é usado como referência de perfil demonstrativo, não como conta real. E-mails e senhas de teste não pertencem à pessoa.
+
+### Nomenclatura de séries (16/12/2026)
+- Lista de materiais da unidade Boa Vista, https://www.varejao.com.br/ListaEscolas.aspx?argumento=Escola : Jardim I, II, III e 1º ao 5º ano. A listagem do anexo https://varejao.com.br/escola.aspx?esc_id=11353 utiliza os mesmos nomes.
+- Portaria SEE nº 5247, de 10/10/2014, publicada em 11/10/2014: autorização do 1º ao 5º ano, mesmo endereço; https://www.escavador.com/diarios/550139/DOEPE/poder-executivo/2014-10-11?page=14 . Cadastro https://www.escol.as/328187-instituto-educacional-alfredo-ricardo-do-nascimento indica pré-escola e anos iniciais.
+- O inventário anterior registra publicação institucional com a expressão Infantil I. Não foi possível reabrir o Instagram nesta consulta. Jardim I–III é a nomenclatura de referência no cadastro e filtros, aceitando Infantil I–III como variação. Confirmar nomenclatura interna atual, turnos, quantidade de turmas e eventual creche com a direção. Não foram criados novos registros fictícios nesta revisão.
