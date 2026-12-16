@@ -29,4 +29,4 @@ Planejamento de aulas: tipo, duração, objetivos, materiais, etapas, avaliaçã
 
 Criação de turma: oito opções visíveis de série, botões de turno e seleção obrigatória de professor ativo. O vínculo é gravado junto ao cadastro, permitindo que a turma apareça na conta do professor. O nome padrão é gerado automaticamente; personalização é opcional.
 
-Notas e frequência começa com a seleção de uma turma ativa, com busca por nome/professor e filtros de turno e série. Após escolher, o nome da turma aparece no cabeçalho, com abas Notas e Frequência e atalho Escolher outra turma. Links de média, calendário e gestão que já incluem turma continuam abrindo os registros diretamente; links gerais de chamada abrem a seleção e depois a aba Frequência.
+Notas e frequência começa com uma única barra de seleção de turma ativa, sem cartões ou filtros extras. Após escolher, o nome da turma aparece no cabeçalho, com abas Notas e Frequência e atalho Escolher outra turma. Links de média, calendário e gestão que já incluem turma continuam abrindo os registros diretamente; links gerais de chamada abrem a seleção e depois a aba Frequência.

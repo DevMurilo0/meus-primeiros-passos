@@ -1,12 +1,12 @@
-import {isEarlyEducation,matchesClass,matchesGrade,normalizeSearch} from "./class-search";
+import {isEarlyEducation,normalizeSearch} from "./class-search";
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ChartNoAxesColumnIncreasing,
   Check,
   CheckCheck,
   ClipboardCheck,
-  ArrowLeft, ArrowRight, GraduationCap,
+  ArrowLeft,
 } from "lucide-react";
 import { useDemo } from "./context";
 import {
@@ -16,7 +16,7 @@ import {
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
-import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter } from "./ui";
+import { Avatar, PageHeading, TermSelect, ListSearch } from "./ui";
 
 
 export default function Records() {
@@ -29,18 +29,15 @@ export default function Records() {
 }
 
 function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"}){
- const {classes,students,teachers,links}=useDemo();
- const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all");
- const filtered=classes.filter(c=>c.active&&(shift==="all"||c.shift===shift)&&matchesGrade(c.grade_level,grade)&&matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name)));
+ const {classes}=useDemo();
+ const navigate=useNavigate();
+ const activeClasses=classes.filter(c=>c.active);
  return <>
   <PageHeading title="Cada passo conta." description="Escolha a turma para consultar ou registrar notas e frequência."/>
-  <section className="white-panel management-panel record-class-picker" aria-label="Escolher turma para registros">
-   <h2>Escolha uma turma</h2>
-   <div className="student-stage-filters"><ListSearch label="Pesquisar turma" value={query} onChange={setQuery}/><ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/>{(query||shift!=="all"||grade!=="all")&&<button className="secondary-button" onClick={()=>{setQuery("");setShift("all");setGrade("all");}}>Limpar filtros</button>}</div>
-   <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.filter(c=>c.active).length} turmas</p>
-   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}&aba=${initialTab}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
-   {!filtered.length&&<p className="list-search-empty">Nenhuma turma ativa encontrada.</p>}
-  </section>
+  <div className="filter-bar record-class-picker">
+   <label className="filter-field"><span>Turma</span><select aria-label="Turma" value="" disabled={!activeClasses.length} onChange={e=>{if(e.target.value)navigate(`/portal/notas?turma=${encodeURIComponent(e.target.value)}&aba=${initialTab}`);}}><option value="" disabled>Selecione uma turma</option>{activeClasses.map(c=><option key={c.id} value={c.id}>{c.name} · {c.shift}</option>)}</select></label>
+  </div>
+  {!activeClasses.length&&<p className="list-search-empty">Nenhuma turma ativa disponível.</p>}
  </>;
 }
 

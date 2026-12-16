@@ -20,4 +20,4 @@
 
 .lesson-filters{flex-wrap:wrap;gap:12px}.lesson-filters .search-field{flex:2 1 190px;min-width:0}.lesson-filters .filter-field{flex:1 1 110px;min-width:0;max-width:100%}.lesson-filters select{width:100%;max-width:100%;min-width:0}.lesson-plan-form select{max-width:100%;min-width:0}.lesson-plan-form .form-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-plan-form .form-columns label{min-width:0}@media(max-width:600px){.lesson-plan-form .form-columns{grid-template-columns:1fr}.lesson-filters .search-field{flex-basis:100%}}
 
-.record-class-picker .student-choice-grid{margin-top:10px}.record-context{margin-top:14px}.record-context .filter-hint{white-space:normal}.record-class-picker .student-choice-card{min-height:80px}
+.record-context{margin-top:14px}.record-context .filter-hint{white-space:normal}.record-class-picker .filter-field{flex:0 1 390px;min-width:0;max-width:100%}.record-class-picker select{width:100%;min-width:0;max-width:100%}

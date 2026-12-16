@@ -91,8 +91,8 @@ try{
  await page.getByRole("heading",{level:1}).filter({hasText:"Marina"}).waitFor();
  if(!page.url().includes("/index.html#/portal/painel"))throw Error("Rota não usa hash: "+page.url());
  await page.getByRole("link",{name:"Notas e frequência",exact:true}).click();
- await page.getByRole("heading",{name:"Escolha uma turma"}).waitFor();
- await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+ await page.getByRole("combobox",{name:"Turma",exact:true}).waitFor();
+ await page.getByRole("combobox",{name:"Turma",exact:true}).selectOption("c1");
  await page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true}).waitFor();
  await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();
  await page.getByRole("link",{name:"Ver todos os meus alunos",exact:true}).click();
