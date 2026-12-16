@@ -46,3 +46,18 @@ test("filtros por turno e série nas turmas, escolha de alunos e lista geral",as
  await page.getByLabel("Série / etapa",{exact:true}).selectOption("infantil");await expect(page.locator(".class-card")).toHaveCount(1);
  await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"Abrir registros"}).click();await expect(page.getByText("Educação Infantil: avaliação descritiva a definir, sem notas numéricas.")).toBeVisible();
 });
+
+test("filtro Turma aparece somente na lista geral de alunos",async({page})=>{
+ await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.getByRole("link",{name:/Ver alunos de.*Girassol/}).click();
+ await expect(page.getByRole("combobox",{name:"Turma",exact:true})).toHaveCount(0);
+ await expect(page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"})).toBeVisible();
+ await expect(page.getByRole("combobox",{name:"Situação",exact:true})).toBeVisible();
+ await expect(page.getByRole("combobox",{name:"Aniversários",exact:true})).toBeVisible();
+ await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(18);
+ await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();
+ await expect(page.getByRole("combobox",{name:"Turma",exact:true})).toBeVisible();
+ await page.getByRole("combobox",{name:"Turma",exact:true}).selectOption("c2");
+ await expect(page.getByRole("combobox",{name:"Turma",exact:true})).toHaveCount(0);
+ await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(16);
+});

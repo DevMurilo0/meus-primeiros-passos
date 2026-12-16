@@ -22,3 +22,5 @@ Na área Alunos, a tela inicial permite escolher uma turma ou ver todos os aluno
 Em Minhas turmas, o atalho Ver todos os meus alunos abre diretamente a lista pesquisável de todas as turmas vinculadas ao perfil, com retorno para Minhas turmas. A busca de turmas e a busca individual dentro da turma continuam disponíveis.
 
 Filtros de turno e série estão disponíveis na lista de turmas, escolha de turma em Alunos e consulta de todos os alunos. As opções incluem Jardim I–III e 1º–5º ano; são nomenclaturas de referência da lista de materiais. Os três cadastros fictícios existentes foram preservados. Jardim e Infantil são reconhecidos como Educação Infantil, sem notas numéricas.
+
+O filtro Turma aparece apenas na lista geral de alunos. Ao abrir uma turma, ficam disponíveis a busca por nome, situação e aniversários, além dos atalhos para escolher outra turma ou ver todos.

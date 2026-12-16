@@ -24,7 +24,7 @@ export default function Students(){
  const setBirthday=(value:string)=>{const next=new URLSearchParams(params);if(value==="all")next.delete("aniversarios");else next.set("aniversarios",value);setParams(next);};
  const scoped=students.filter(s=>classId==="all"||classId===null||s.classId===classId);
  const matchesFilters=(id:string)=>classes.some(c=>c.id===id&&(shift==="all"||c.shift===shift)&&matchesGrade(c.grade_level,grade));
- const rows=scoped.filter(s=>matchesFilters(s.classId)&&(status==="all"||(status==="active"?s.active:!s.active))&&normalizeSearch(s.full_name).includes(normalizeSearch(search))&&(birthdayFilter==="all"||(s.active&&(birthdayFilter==="hoje"?isBirthday(s.birth_date,today):isBirthdayMonth(s.birth_date,today)))));
+ const rows=scoped.filter(s=>(classId!=="all"||matchesFilters(s.classId))&&(status==="all"||(status==="active"?s.active:!s.active))&&normalizeSearch(s.full_name).includes(normalizeSearch(search))&&(birthdayFilter==="all"||(s.active&&(birthdayFilter==="hoje"?isBirthday(s.birth_date,today):isBirthdayMonth(s.birth_date,today)))));
  const visibleClasses=classes.filter(c=>matchesFilters(c.id)&&matchesClass(c,classQuery,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name)));
  return <>
   <PageHeading title="Cada aluno, uma história." description={classId===null?"Escolha uma turma ou consulte todos os alunos.":selected?selected.name:"Consulte os alunos de todas as suas turmas."}>
@@ -48,7 +48,7 @@ export default function Students(){
    <div className="student-view-nav"><div className="student-back-links">{fromClasses&&<Link to="/portal/turmas" className="text-link"><ArrowLeft size={16}/> Voltar para Minhas turmas</Link>}<Link to="/portal/alunos" className="text-link" onClick={clearClassFilters}>{!fromClasses&&<ArrowLeft size={16}/>} Escolher outra turma</Link></div>{classId!=="all"&&<Link to={`/portal/alunos?turma=all${fromClasses?"&origem=turmas":""}`} className="secondary-button" onClick={clearClassFilters}>Ver todos os alunos</Link>}</div>
    <div className="filter-bar student-list-filters">
     <ListSearch label="Pesquisar aluno pelo nome" value={search} onChange={setSearch}/>
-    <label className="filter-field"><span>Turma</span><select aria-label="Turma" value={classId} onChange={e=>choose(e.target.value)}><option value="all">Todas as turmas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    {classId==="all"&&<label className="filter-field"><span>Turma</span><select aria-label="Turma" value={classId} onChange={e=>choose(e.target.value)}><option value="all">Todas as turmas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     {classId==="all"&&<><ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/></>}
     <label className="filter-field"><span>Situação</span><select aria-label="Situação" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todas</option><option value="active">Ativos</option><option value="inactive">Inativos</option></select></label>
     <label className="filter-field"><span>Aniversários</span><select aria-label="Aniversários" value={birthdayFilter} onChange={e=>setBirthday(e.target.value)}><option value="all">Todos</option><option value="hoje">Hoje</option><option value="mes">Neste mês</option></select></label>
