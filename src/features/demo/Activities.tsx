@@ -260,7 +260,7 @@ function ActivityForm({
             />
           </label>
         </div>
-        <div className="form-columns"><label>Tipo de atividade<select name="kind" defaultValue={initial?.kind??"Aula"}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label><label>Duração (minutos)<input name="duration" type="number" min="1" max="600" defaultValue={initial?.duration} placeholder="Ex.: 50"/></label></div>
+        <div className="form-columns"><label>Tipo de atividade<select name="kind" aria-label="Tipo de atividade" defaultValue={initial?.kind??"Aula"}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label><label>Duração (minutos)<input name="duration" type="number" min="1" max="600" defaultValue={initial?.duration} placeholder="Ex.: 50"/></label></div>
         <label>
           Descrição
           <textarea

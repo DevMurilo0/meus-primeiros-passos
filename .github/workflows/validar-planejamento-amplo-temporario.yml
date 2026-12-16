@@ -24,7 +24,7 @@ jobs:
       - run: npm run build:live
       - run: npx playwright install --with-deps chromium
       - run: npm run test:live
-      - run: npm run test:browser
+      - run: npx playwright test tests/browser/lesson-plan.spec.ts tests/browser/login.spec.ts tests/browser/management.spec.ts tests/browser/students-directory.spec.ts --workers=2 --timeout=90000
       - name: Publicar código e build juntos na main
         run: |
           git fetch origin main

@@ -23,6 +23,6 @@ test("planejamento detalhado, pesquisa de conteúdo, edição e duplicação",as
 test("criação de turma com séries disponíveis, turno e nome automático",async({page})=>{
  await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("button",{name:"Criar turma"}).click();const dialog=page.getByRole("dialog");
- await dialog.getByLabel("Etapa / ano").selectOption("Jardim II");await dialog.getByLabel("Turno").selectOption("Tarde");await dialog.getByRole("button",{name:"Salvar turma"}).click();
+ await dialog.getByLabel("Etapa / ano").selectOption("Jardim II");await dialog.getByLabel("Turno",{exact:true}).selectOption("Tarde");await dialog.getByRole("button",{name:"Salvar turma"}).click();
  await expect(page.getByRole("heading",{name:"Jardim II · Tarde",exact:true})).toBeVisible();
 });
