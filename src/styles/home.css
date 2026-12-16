@@ -662,6 +662,3 @@
     opacity: 1 !important;
   }
 }
-
-/* Corações ilustrativos, sem alterar a composição original do hero. */
-.hero-hearts{position:absolute;inset:0;pointer-events:none;z-index:4}.hero-heart{position:absolute;overflow:visible}.hero-heart-outline{width:56px;top:0;left:1%;color:var(--coral);rotate:-19deg}.hero-heart-filled{width:35px;top:65%;right:2%;color:var(--coral);rotate:16deg}.hero-heart-small{width:28px;top:9%;left:13%;color:var(--violet);rotate:13deg}@media(max-width:1100px){.hero-heart-outline{width:42px}.hero-heart-filled{width:29px}.hero-heart-small{width:22px}}@media(max-width:600px){.hero-heart-outline{width:43px;top:3%;left:2%}.hero-heart-small{width:22px;top:17%;left:7%}.hero-heart-filled{width:27px;top:62%;right:1%}}

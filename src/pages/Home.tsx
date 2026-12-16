@@ -25,7 +25,7 @@ export default function Home() {
         <div className="hero-copy">
           <h1><span className="hero-small">Pequenos passos.</span><span className="hero-word">Grandes</span><span className="hero-word hero-last">descobertas<span className="title-dot">.</span></span></h1>
           <p className="hero-description">A infância tem pressa de descobrir.<br/>Aqui, cada passo vira uma história.</p>
-          <div className="hero-actions"><a className="button" href="#escola">Conheça a escola</a><a className="text-link" href={school.whatsappUrl ?? school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
+          <div className="hero-actions"><a className="button" href="#escola">Conheça a escola</a><a className="text-link" href={school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
           <p className="hero-location">{school.stages[0]} ao 5º ano <span>·</span> {school.location}</p>
         </div>
         <div className="hero-scene">
@@ -33,7 +33,6 @@ export default function Home() {
           <figure className="hero-main-photo"><SchoolPhoto id="corrida-em-familia" alt="Criança e adulto em movimento na Corrida do Dia dos Pais da escola." priority/><figcaption>Corrida do Dia dos Pais</figcaption></figure>
           <figure className="hero-small-photo"><SchoolPhoto id="semana-maluca-amizade" alt="Duas crianças com cabelos criativos na Semana Maluca da escola." eager/><figcaption>Imaginar sem tamanho.</figcaption></figure>
           <PlaySticker/>
-          <div className="hero-hearts" aria-hidden="true"><svg className="hero-heart hero-heart-outline" viewBox="0 0 80 80" fill="none"><path d="M40 68C32 58 6 43 7 25 8 8 28 5 40 24 52 5 72 8 73 25 74 43 48 58 40 68Z" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg><svg className="hero-heart hero-heart-filled" viewBox="0 0 80 80"><path d="M40 68C32 58 6 43 7 25 8 8 28 5 40 24 52 5 72 8 73 25 74 43 48 58 40 68Z" fill="currentColor"/></svg><svg className="hero-heart hero-heart-small" viewBox="0 0 80 80" fill="none"><path d="M40 68C32 58 6 43 7 25 8 8 28 5 40 24 52 5 72 8 73 25 74 43 48 58 40 68Z" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
           <Trail className="hero-trail"/>
           <span className="hero-photo-note">Registros reais da nossa comunidade</span>
         </div>
