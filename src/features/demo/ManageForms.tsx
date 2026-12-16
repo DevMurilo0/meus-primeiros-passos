@@ -3,7 +3,7 @@ import {Modal} from "../../components/Modal";
 import {useDemo,demoId} from "./context";
 import type {DemoStudent} from "./data";
 import {schoolToday,ageOn} from "./birthdays";
-import {canonicalGrade,gradeOptions} from "./class-search";
+import {canonicalGrade,schoolGrades} from "./class-search";
 import type {SchoolClass} from "../../shared/academic/types";
 export function StudentForm({student,classId,onClose,onSaved,embedded=false}:{student?:DemoStudent;classId?:string;onClose:()=>void;onSaved?:(classId:string)=>void;embedded?:boolean}){
  const {classes,saveStudent}=useDemo();const [error,setError]=useState("");
@@ -13,18 +13,32 @@ export function StudentForm({student,classId,onClose,onSaved,embedded=false}:{st
  return embedded?form:<Modal title="Cadastrar aluno" onClose={onClose}>{form}</Modal>;
 }
 export function ClassForm({schoolClass,onClose}:{schoolClass?:SchoolClass;onClose:()=>void}){
- const {classes,saveClass,schoolYear}=useDemo();
+ const {classes,saveClass,schoolYear,teachers,links}=useDemo();
  const [error,setError]=useState("");
  const [grade,setGrade]=useState(schoolClass?canonicalGrade(schoolClass.grade_level):"");
  const [shift,setShift]=useState(schoolClass?.shift??"Manhã");
  const [name,setName]=useState(schoolClass?.name??"");
+ const [teacherId,setTeacherId]=useState("");
  const generated=grade?`${grade} · ${shift}`:"";
- const options=gradeOptions(classes);
+ const activeTeachers=teachers.filter(t=>t.active).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+ const extraGrade=schoolClass&&!schoolGrades.some(g=>g===canonicalGrade(schoolClass.grade_level))?canonicalGrade(schoolClass.grade_level):null;
  return <Modal title={schoolClass?"Editar turma":"Criar turma"} onClose={onClose}>
- <form className="activity-form" onSubmit={e=>{e.preventDefault();const d=new FormData(e.currentTarget);const finalName=name.trim()||generated;const year=Number(d.get("year"));if(!finalName||!grade||classes.some(c=>c.id!==schoolClass?.id&&c.school_year===year&&c.name.toLowerCase()===finalName.toLowerCase())){setError("Selecione uma série e use um nome único por ano letivo.");return;}saveClass({id:schoolClass?.id??demoId(),name:finalName,grade_level:grade,shift,school_year:year,active:d.get("active")==="on"});onClose();}}>
- <label>Etapa / ano<select name="grade" aria-label="Etapa / ano" required value={grade} onChange={e=>setGrade(e.target.value)}><option value="" disabled>Selecione uma série</option><optgroup label="Educação Infantil">{options.filter(g=>/^Jardim|Infantil|Maternal|Creche/i.test(g)).map(g=><option key={g}>{g}</option>)}</optgroup><optgroup label="Ensino Fundamental">{options.filter(g=>!/^Jardim|Infantil|Maternal|Creche/i.test(g)).map(g=><option key={g}>{g}</option>)}</optgroup></select></label>
- <div className="form-columns"><label>Turno<select name="shift" aria-label="Turno" value={shift} onChange={e=>setShift(e.target.value)}>{[...new Set(["Manhã","Tarde",...(schoolClass?.shift?[schoolClass.shift]:[])])].map(s=><option key={s}>{s}</option>)}</select></label><label>Ano letivo<input type="number" name="year" min="2020" max="2100" required defaultValue={schoolClass?.school_year??schoolYear}/></label></div>
- <label>Nome da turma<input name="name" aria-label="Nome da turma" maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder={generated||"Gerado ao selecionar a série"}/><small className="form-help">Opcional. Se deixar em branco, será usado o nome da série e o turno. Acrescente uma letra ou identificação para turmas paralelas.</small></label>
+ <form className="activity-form class-create-form" onSubmit={e=>{
+  e.preventDefault();const d=new FormData(e.currentTarget);const finalName=name.trim()||generated;const year=Number(d.get("year"));
+  if(!grade||!finalName||(!schoolClass&&!activeTeachers.some(t=>t.id===teacherId))){setError("Selecione a série e o professor responsável.");return;}
+  if(classes.some(c=>c.id!==schoolClass?.id&&c.school_year===year&&c.name.toLowerCase()===finalName.toLowerCase())){setError("Já existe uma turma com esse nome no ano letivo. Adicione uma identificação, como A ou B.");return;}
+  saveClass({id:schoolClass?.id??demoId(),name:finalName,grade_level:grade,shift,school_year:year,active:d.get("active")==="on"},schoolClass?undefined:teacherId);onClose();
+ }}>
+ <fieldset className="class-choice-fieldset"><legend>1. Selecione a série</legend><p className="form-help">Clique em uma das opções abaixo.</p>
+ <h3>Educação Infantil</h3><div className="grade-choice-grid">{schoolGrades.slice(0,3).map(g=><label key={g} className={grade===g?"class-choice selected":"class-choice"}><input type="radio" name="grade" aria-label={g} required checked={grade===g} value={g} onChange={()=>setGrade(g)}/><span>{g}</span></label>)}</div>
+ <h3>Ensino Fundamental</h3><div className="grade-choice-grid">{schoolGrades.slice(3).map(g=><label key={g} className={grade===g?"class-choice selected":"class-choice"}><input type="radio" name="grade" aria-label={g} required checked={grade===g} value={g} onChange={()=>setGrade(g)}/><span>{g}</span></label>)}{extraGrade&&<label className={grade===extraGrade?"class-choice selected":"class-choice"}><input type="radio" name="grade" aria-label={extraGrade} checked={grade===extraGrade} value={extraGrade} onChange={()=>setGrade(extraGrade)}/><span>{extraGrade}</span></label>}</div>
+ </fieldset>
+ <fieldset className="class-choice-fieldset"><legend>2. Escolha o turno</legend><div className="shift-choice-grid">{[...new Set(["Manhã","Tarde",...(schoolClass?.shift?[schoolClass.shift]:[])])].map(s=><label key={s} className={shift===s?"class-choice selected":"class-choice"}><input type="radio" name="shift" aria-label={s} checked={shift===s} value={s} onChange={()=>setShift(s)}/><span>{s}</span></label>)}</div></fieldset>
+ {!schoolClass&&<label>3. Professor responsável<select name="teacher" aria-label="Professor responsável" required value={teacherId} onChange={e=>setTeacherId(e.target.value)}><option value="" disabled>Selecione o professor responsável</option>{activeTeachers.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select><small className="form-help">{activeTeachers.length?"O professor terá acesso à turma assim que ela for criada.":"Cadastre ou reative um professor na Administração antes de criar a turma."}</small></label>}
+ {schoolClass&&<p className="form-help">Professores vinculados: {teachers.filter(t=>(links[schoolClass.id]??[]).includes(t.id)).map(t=>t.name).join(", ")||"Nenhum"}. Os vínculos podem ser alterados na gestão da turma.</p>}
+ <label>Ano letivo<input type="number" name="year" min="2020" max="2100" required defaultValue={schoolClass?.school_year??schoolYear}/></label>
+ <section className="class-name-preview" aria-label="Resumo da nova turma"><span>Nome da turma</span><strong>{name.trim()||generated||"Selecione uma série"}</strong>{!schoolClass&&teacherId&&<small>Responsável: {activeTeachers.find(t=>t.id===teacherId)?.name}</small>}</section>
+ <details className="class-custom-name" open={schoolClass?true:undefined}><summary>Personalizar nome (opcional)</summary><label>Nome da turma<input name="name" aria-label="Nome da turma" maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder={generated||"Ex.: 2º ano A · Manhã"}/><small className="form-help">Use apenas se quiser identificar turmas paralelas, como A ou B.</small></label></details>
  <label className="manage-check"><input type="checkbox" name="active" defaultChecked={schoolClass?.active??true}/> Turma ativa (desmarcar arquiva sem excluir)</label>
- {error&&<p role="alert">{error}</p>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button type="submit" className="button" disabled={!grade}>Salvar turma</button></div></form></Modal>;
+ {error&&<p role="alert">{error}</p>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button type="submit" className="button" disabled={!grade||(!schoolClass&&!teacherId)}>Salvar turma</button></div></form></Modal>;
 }

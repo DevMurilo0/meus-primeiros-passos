@@ -50,8 +50,9 @@ function useDemoState() {
     setGrades(old=>{const next={...old};for(const term of [1,2,3,4])next[gradeKey(student.id,term)]??={activity:"",exam:""};return next;});
     setRevision(v=>v+1);setNotice("Aluno atualizado nesta sessão.");
   }
-  function saveClass(schoolClass:SchoolClass){
-    if(role!=="master")return;
+  function saveClass(schoolClass:SchoolClass,responsibleId?:string){
+    if(role!=="master"||(responsibleId&&!teachers.some(t=>t.id===responsibleId&&t.active)))return;
+    if(responsibleId){setLinks(old=>({...old,[schoolClass.id]:[responsibleId,...(old[schoolClass.id]??[]).filter(id=>id!==responsibleId)]}));setManageStudents(old=>({...old,[`${schoolClass.id}:${responsibleId}`]:old[`${schoolClass.id}:${responsibleId}`]??false}));}
     setClasses(rows=>rows.some(c=>c.id===schoolClass.id)?rows.map(c=>c.id===schoolClass.id?schoolClass:c):[...rows,schoolClass]);
     setRevision(v=>v+1);setNotice("Turma atualizada nesta sessão.");
   }

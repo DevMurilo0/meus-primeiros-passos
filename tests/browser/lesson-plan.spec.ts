@@ -22,7 +22,9 @@ test("planejamento detalhado, pesquisa de conteúdo, edição e duplicação",as
 });
 test("criação de turma com séries disponíveis, turno e nome automático",async({page})=>{
  await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
- await page.getByRole("button",{name:"Criar turma"}).click();const dialog=page.getByRole("dialog");
- await dialog.getByLabel("Etapa / ano").selectOption("Jardim II");await dialog.getByLabel("Turno",{exact:true}).selectOption("Tarde");await dialog.getByRole("button",{name:"Salvar turma"}).click();
+ await page.getByRole("button",{name:"Criar turma"}).click();const dialog=page.getByRole("dialog");await expect(dialog.locator("input[name=grade]")).toHaveCount(8);await expect(dialog.getByRole("button",{name:"Salvar turma"})).toBeDisabled();
+ await dialog.getByRole("radio",{name:"Jardim II",exact:true}).check();await dialog.getByRole("radio",{name:"Tarde",exact:true}).check();await dialog.getByLabel("Professor responsável",{exact:true}).selectOption("t2");await dialog.getByRole("button",{name:"Salvar turma"}).click();
  await expect(page.getByRole("heading",{name:"Jardim II · Tarde",exact:true})).toBeVisible();
+ await expect(page.locator(".class-card").filter({hasText:"Jardim II · Tarde"})).toContainText("Camila Santos");
+ await page.getByRole("button",{name:"Sair da conta"}).click();await page.getByRole("button",{name:/Camila Santos/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();await expect(page.locator(".class-card")).toHaveCount(2);await expect(page.getByRole("heading",{name:"Jardim II · Tarde",exact:true})).toBeVisible();
 });

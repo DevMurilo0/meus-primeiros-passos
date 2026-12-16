@@ -58,7 +58,7 @@ export default function Activities() {
       <div className="planning-summary" aria-label="Resumo do planejamento">
         {[{id:"all",label:"Total de atividades",count:scoped.length},{id:"Planejada",label:"A realizar",count:planned.length},{id:"Concluída",label:"Realizadas",count:completed.length}].map(s=><button key={s.id} type="button" aria-pressed={status===s.id} onClick={()=>setStatus(s.id)}><span>{s.label}</span><strong>{s.count}</strong></button>)}
       </div>
-      <div className="filter-bar">
+      <div className="filter-bar lesson-filters">
         <label className="search-field"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar atividades" placeholder="Pesquisar atividades" value={query} onChange={e=>setQuery(e.target.value)}/></label>
         <ClassSelect all value={classId} onChange={setClassId} />
         <TermSelect value={term} onChange={setTerm} />

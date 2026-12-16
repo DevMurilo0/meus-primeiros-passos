@@ -26,3 +26,5 @@ Filtros de turno e série estão disponíveis na lista de turmas, escolha de tur
 O filtro Turma aparece apenas na lista geral de alunos. Ao abrir uma turma, ficam disponíveis a busca por nome, situação e aniversários, além dos atalhos para escolher outra turma ou ver todos.
 
 Planejamento de aulas: tipo, duração, objetivos, materiais, etapas, avaliação, continuidade, adaptações e registro após a aula. Os detalhes ficam acessíveis por atividade e são pesquisáveis; duplicar cria um novo planejamento sem copiar o resultado da aula anterior. Cadastro de turmas usa seleção de série e turno, com nome automático opcional e possibilidade de identificação adicional. Matrículas inativas aparecem em vermelho. Os 54 sobrenomes fictícios são distintos.
+
+Criação de turma: oito opções visíveis de série, botões de turno e seleção obrigatória de professor ativo. O vínculo é gravado junto ao cadastro, permitindo que a turma apareça na conta do professor. O nome padrão é gerado automaticamente; personalização é opcional.
