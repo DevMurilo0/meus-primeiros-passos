@@ -1,11 +1,12 @@
-import {isEarlyEducation} from "./class-search";
+import {isEarlyEducation,matchesClass,matchesGrade,normalizeSearch} from "./class-search";
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ChartNoAxesColumnIncreasing,
   Check,
   CheckCheck,
   ClipboardCheck,
+  ArrowLeft, ArrowRight, GraduationCap,
 } from "lucide-react";
 import { useDemo } from "./context";
 import {
@@ -15,36 +16,49 @@ import {
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
-import { Avatar, ClassSelect, PageHeading, TermSelect, ListSearch } from "./ui";
+import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter } from "./ui";
 
-import {normalizeSearch} from "./class-search";
 
 export default function Records() {
-  const { revision,classes,activeTerm } = useDemo();
-  const { search } = useLocation();
-  const params = new URLSearchParams(search);
-  const [classId, setClassId] = useState(
-      classes.some((c) => c.id === params.get("turma"))
-        ? params.get("turma")!
-        : classes.find(c=>c.active)?.id??classes[0]?.id??"",
-    ),
-    [term, setTerm] = useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm),
-    [tab, setTab] = useState(
-      params.get("aba") === "frequencia" ? "frequencia" : "notas",
-    );
-  return (
-    <>
-      <PageHeading
-        title="Cada passo conta."
-        description="Notas e frequência, com atenção a cada aluno."
-      />
-      <div className="filter-bar">
-        <ClassSelect value={classId} onChange={setClassId} />
-        {tab === "notas" && <TermSelect value={term} onChange={setTerm} />}
-        <span className="filter-hint">
-          Ensino Fundamental
-        </span>
-      </div>
+  const {classes}=useDemo();
+  const {search}=useLocation();
+  const params=new URLSearchParams(search);
+  const selected=classes.find(c=>c.id===params.get("turma"));
+  if(!selected)return <RecordClassPicker key={search} initialTab={params.get("aba")==="frequencia"?"frequencia":"notas"}/>;
+  return <ClassRecords key={search} classId={selected.id}/>;
+}
+
+function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"}){
+ const {classes,students,teachers,links}=useDemo();
+ const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all");
+ const filtered=classes.filter(c=>c.active&&(shift==="all"||c.shift===shift)&&matchesGrade(c.grade_level,grade)&&matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name)));
+ return <>
+  <PageHeading title="Cada passo conta." description="Escolha a turma para consultar ou registrar notas e frequência."/>
+  <section className="white-panel management-panel record-class-picker" aria-label="Escolher turma para registros">
+   <h2>Escolha uma turma</h2>
+   <div className="student-stage-filters"><ListSearch label="Pesquisar turma" value={query} onChange={setQuery}/><ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/>{(query||shift!=="all"||grade!=="all")&&<button className="secondary-button" onClick={()=>{setQuery("");setShift("all");setGrade("all");}}>Limpar filtros</button>}</div>
+   <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.filter(c=>c.active).length} turmas</p>
+   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}&aba=${initialTab}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
+   {!filtered.length&&<p className="list-search-empty">Nenhuma turma ativa encontrada.</p>}
+  </section>
+ </>;
+}
+
+function ClassRecords({classId}:{classId:string}) {
+  const {revision,classes,activeTerm}=useDemo();
+  const {search}=useLocation();
+  const params=new URLSearchParams(search);
+  const selected=classes.find(c=>c.id===classId)!;
+  const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
+  const [tab,setTab]=useState(params.get("aba")==="frequencia"?"frequencia":"notas");
+  const infant=isEarlyEducation(selected.grade_level);
+  return (<>
+    <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
+    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`}><ArrowLeft size={16}/> Escolher outra turma</Link>
+    <div className="filter-bar record-context">
+      {tab==="notas"&&!infant&&<TermSelect value={term} onChange={setTerm}/>}
+      <span className="filter-hint">{infant?"Educação Infantil":"Ensino Fundamental"}{!selected.active?" · Turma arquivada":""}</span>
+    </div>
       <div className="record-tabs" role="tablist" aria-label="Tipo de registro">
         <button
           id="tab-notas"
@@ -68,7 +82,7 @@ export default function Records() {
         </button>
       </div>
       <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "notas" && isEarlyEducation(classes.find(c=>c.id===classId)?.grade_level??"") ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
+        {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
           <Grades
             key={`${revision}-${classId}-${term}`}
             classId={classId}
