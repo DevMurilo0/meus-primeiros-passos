@@ -34,6 +34,9 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
     await expect(page.locator(".student-directory-table")).toBeVisible();
     await page.screenshot({path:`docs/apresentacao/atualizadas/alunos-lista-${width}.png`,fullPage:true});
     await page.goto('http://localhost:5173/portal/notas');
+    await page.getByRole('heading',{name:'Escolha uma turma'}).waitFor();
+    await page.screenshot({path:`docs/apresentacao/atualizadas/registros-turmas-${width}.png`,fullPage:true});
+    await page.getByRole('link',{name:/Abrir registros de.*Girassol/}).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/notas-${width}.png`, fullPage: true });
     await page.close();

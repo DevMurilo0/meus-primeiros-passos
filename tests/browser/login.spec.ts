@@ -53,7 +53,7 @@ test("seleção preenche campos, aguarda Entrar e abre cenário do primeiro bime
  await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.locator(".teacher-button")).toContainText("1º bimestre");
- await page.getByRole("link",{name:"Notas e frequência"}).click();
+ await page.getByRole("link",{name:"Notas e frequência"}).click();await page.getByRole("link",{name:/Abrir registros de.*Horizonte/}).click();
  const period=page.getByRole("combobox",{name:"Período"});await expect(period).toHaveValue("1");
  const grade=page.getByRole("textbox",{name:"Atividade de Alice Costa",exact:true});await expect(grade).not.toHaveValue("");
  for(const term of ["2","3","4"]){await period.selectOption(term);await expect(grade).toHaveValue("");}

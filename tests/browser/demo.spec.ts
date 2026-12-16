@@ -52,6 +52,7 @@ test("pesquisa alunos e modal acessível", async ({ page }) => {
 test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
   const activity = page.getByRole("textbox", {
     name: "Atividade de Alice Almeida",
     exact: true,
@@ -67,6 +68,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
     "Olá, professora Marina",
   );
   await page.getByRole("link", { name: "Notas e frequência" }).click();
+  await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
   await expect(activity).toHaveValue("9.5");
   await page
     .getByRole("combobox", { name: "Período", exact: true })
@@ -90,6 +92,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
 test("chamada, troca de data e salvamento local", async ({ page }) => {
   await page.goto("/portal/notas?aba=frequencia");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
   await page.getByRole("button", { name: "Todos presentes" }).click();
   await page.getByRole("button", { name: "Salvar nesta sessão" }).click();
   await expect(page.getByRole("status")).toContainText("Frequência salva");
@@ -201,6 +204,7 @@ test("portal não envia dados a serviços externos", async ({ page }) => {
   });
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
   await page
     .getByRole("textbox", { name: "Atividade de Alice Almeida", exact: true })
     .fill("9.3");
