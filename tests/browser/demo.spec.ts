@@ -167,7 +167,7 @@ for (const width of [360, 390, 768, 1366, 1440])
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
-      ).toBe(true);
+      `Largura excedida em ${route}`).toBe(true);
     }
     if (width < 760) {
       await page.getByRole("button", { name: "Abrir navegação" }).click();

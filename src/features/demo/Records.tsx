@@ -14,7 +14,9 @@ import {
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
-import { Avatar, ClassSelect, PageHeading, TermSelect } from "./ui";
+import { Avatar, ClassSelect, PageHeading, TermSelect, ListSearch } from "./ui";
+
+import {normalizeSearch} from "./class-search";
 
 export default function Records() {
   const { revision,classes,activeTerm } = useDemo();
@@ -25,7 +27,7 @@ export default function Records() {
         ? params.get("turma")!
         : classes.find(c=>c.active)?.id??classes[0]?.id??"",
     ),
-    [term, setTerm] = useState(activeTerm),
+    [term, setTerm] = useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm),
     [tab, setTab] = useState(
       params.get("aba") === "frequencia" ? "frequencia" : "notas",
     );
@@ -89,6 +91,8 @@ function Grades({ classId, term }: { classId: string; term: number }) {
     ),
     [dirty, setDirty] = useState(false),
     [error, setError] = useState("");
+  const [studentQuery,setStudentQuery]=useState("");
+  const [gradeStatus,setGradeStatus]=useState("all");
   const scores = rows.map((s) => {
     try {
       return average(
@@ -99,6 +103,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
       return null;
     }
   });
+  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s,i})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(gradeStatus==="all"||(gradeStatus==="pending"?scores[i]===null:scores[i]!==null)));
   function save() {
     try {
       const next = { ...grades };
@@ -126,6 +131,8 @@ function Grades({ classId, term }: { classId: string; term: number }) {
         </div>
         <span className="status-pill neutral">{rows.length} alunos</span>
       </div>
+      <div className="record-search-tools"><ListSearch label="Pesquisar aluno nas notas" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Registro</span><select aria-label="Filtrar registro de notas" value={gradeStatus} onChange={e=>setGradeStatus(e.target.value)}><option value="all">Todos</option><option value="pending">Incompletos</option><option value="complete">Completos</option></select></label></div>
+      {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
       <p className="table-swipe-hint">Deslize para ver avaliação, média e registro <span aria-hidden="true">→</span></p>
       <div className="table-scroll" role="region" aria-label="Tabela de notas com rolagem horizontal" tabIndex={0}>
         <table className="grades-table">
@@ -139,7 +146,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((s, i) => (
+            {visibleRows.map(({s,i}) => (
               <tr key={s.id}>
                 <td>
                   <div className="student-name">
@@ -222,6 +229,9 @@ function Attendance({ classId }: { classId: string }) {
     absent: "Falta",
     justified: "Justificada",
   };
+  const [studentQuery,setStudentQuery]=useState("");
+  const [presenceFilter,setPresenceFilter]=useState("all");
+  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(presenceFilter==="all"||(presenceFilter==="pending"?!status(s.id):status(s.id)===presenceFilter)));
   const count = rows.filter((s) => status(s.id) === "present").length;
   return (
     <div className="white-panel table-panel">
@@ -249,7 +259,7 @@ function Attendance({ classId }: { classId: string }) {
         </label>
       </div>
       <div className="attendance-toolbar">
-        <span>{rows.length} alunos</span>
+        <span>{rows.length} alunos · ação para toda a turma</span>
         <button
           className="text-link"
           onClick={() =>
@@ -260,8 +270,10 @@ function Attendance({ classId }: { classId: string }) {
           Todos presentes
         </button>
       </div>
+      <div className="record-search-tools"><ListSearch label="Pesquisar aluno na frequência" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Situação</span><select aria-label="Filtrar frequência" value={presenceFilter} onChange={e=>setPresenceFilter(e.target.value)}><option value="all">Todos</option><option value="pending">Sem registro</option><option value="present">Presentes</option><option value="absent">Faltas</option><option value="justified">Justificadas</option></select></label></div>
+      {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
       <div className="attendance-list">
-        {rows.map((s, i) => (
+        {visibleRows.map(({s,i}) => (
           <div className="attendance-row" key={s.id}>
             <div className="student-name">
               <span className="call-number">{callNumber(i)}</span>

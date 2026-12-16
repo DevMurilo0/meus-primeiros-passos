@@ -1,6 +1,6 @@
 # Guia de acesso demonstrativo
 
-Selecione um perfil para preencher o e-mail e a senha automaticamente; depois clique em Entrar. Também é possível preencher manualmente com a senha pública `demo123`.
+Selecione um perfil para preencher o e-mail e a senha automaticamente; depois clique em Entrar. Também é possível preencher manualmente com a senha pública `senha123`.
 
 | Perfil | E-mail | Escopo inicial |
 |---|---|---|
@@ -12,3 +12,7 @@ Selecione um perfil para preencher o e-mail e a senha automaticamente; depois cl
 A direção tem acesso aos cadastros e vínculos, e as professoras veem as turmas vinculadas. O perfil ativo é mantido em sessionStorage durante a aba; sair limpa a seleção. As alterações acadêmicas continuam em memória, reiniciadas ao recarregar. Não existem contas reais, autenticação de servidor ou autorização segura: os dados e credenciais são públicos e fictícios. Os e-mails das contas de teste são fixos, separados dos cadastros editáveis. O nome da referência de direção foi associado por registro de sócia-administradora no mesmo endereço da escola; a função pedagógica não foi confirmada. Não usar dados de estudantes reais.
 
 Conteúdos e atividades funciona como planejamento de aulas: descreva objetivo, materiais e conteúdo por turma, componente, data e bimestre; filtre e pesquise as tarefas, acompanhe o total, o que falta realizar e o que foi concluído. É possível concluir/reabrir diretamente na lista. Não substitui notas e frequência, nem gera notas automaticamente. Os dados iniciais de Beatriz têm notas do 1º bimestre, e os demais períodos ficam em branco; resultados finais permanecem pendentes até preencher os períodos restantes. A data de referência dessa professora é 27/03/2026. Os outros perfis mantêm o cenário de outubro.
+
+A página Minhas turmas permite buscar por nome, etapa, ano, turno ou professora vinculada, além de filtrar por turno, ano letivo e situação. Dentro da turma, há pesquisa por nome de aluno. No painel, a média é consultada por turma e bimestre, considerando somente alunos ativos com atividade e avaliação preenchidas; não mistura turmas e não interpreta notas ausentes como zero.
+
+A busca por aluno também está disponível nas notas, frequência e resultados finais; filtros não descartam rascunhos nem alteram o escopo de salvamento. A ação Todos presentes continua abrangendo a turma inteira. Na administração, há busca de professores por nome/e-mail, situação e histórico de ações.

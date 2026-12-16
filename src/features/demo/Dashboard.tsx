@@ -1,3 +1,4 @@
+import {useState} from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,11 +10,13 @@ import {
   GraduationCap,
   Plus,
   Users,
+  Search,
 } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import { useDemo } from "./context";
 import { attendanceKey, gradeKey, dateLabel } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
+import {matchesClass} from "./class-search";
 
 export default function Dashboard() {
   const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role,activeTerm,referenceDate } = useDemo();
@@ -23,11 +26,15 @@ export default function Dashboard() {
   const present = students.filter(
     (s) => attendance[attendanceKey(s.id, referenceDate)] === "present",
   ).length;
-  const avg =
-    students
-      .map((s) => grades[gradeKey(s.id, activeTerm)])
-      .map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
-  const mean=avg.length?avg.reduce((a,b)=>a+b,0)/avg.length:null;
+  const [classQuery,setClassQuery]=useState("");
+  const [chosenClass,setChosenClass]=useState("");
+  const [term,setTerm]=useState(activeTerm);
+  const selectedClass=classes.find(c=>c.id===(classes.length===1?classes[0].id:chosenClass));
+  const classStudents=students.filter(s=>s.classId===selectedClass?.id);
+  const descriptive=/infantil|maternal|creche|pré.escola/i.test(selectedClass?.grade_level??"");
+  const scores=descriptive?[]:classStudents.map(s=>grades[gradeKey(s.id,term)]).map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
+  const mean=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
+  const visibleClasses=classes.filter(c=>matchesClass(c,classQuery));
   return (
     <>
       <div className="dashboard-date">
@@ -73,13 +80,7 @@ export default function Dashboard() {
             icon: CheckCheck,
             color: "yellow",
           },
-          {
-            label: "Média das turmas",
-            value: mean?.toFixed(1).replace(".", ",")??"—",
-            detail: `${activeTerm}º bimestre`,
-            icon: ChartNoAxesColumnIncreasing,
-            color: "lavender",
-          },
+
         ].map((stat) => (
           <article className="stat" key={stat.label}>
             <span className={`stat-icon ${stat.color}`}>
@@ -90,6 +91,15 @@ export default function Dashboard() {
             <small>{stat.detail}</small>
           </article>
         ))}
+        <article className="stat class-average-stat">
+          <span className="stat-icon lavender"><ChartNoAxesColumnIncreasing size={19}/></span>
+          <span className="stat-label">Média por turma</span>
+          <label className="filter-field"><span>Turma</span><select aria-label="Turma" value={selectedClass?.id??""} onChange={e=>setChosenClass(e.target.value)}><option value="" disabled>Selecione uma turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label className="filter-field"><span>Bimestre</span><select aria-label="Bimestre" value={term} onChange={e=>setTerm(Number(e.target.value))}>{[1,2,3,4].map(t=><option key={t} value={t}>{t}º bimestre</option>)}</select></label>
+          <strong aria-live="polite">{mean?.toFixed(1).replace(".",",")??"—"}</strong>
+          <small>{!selectedClass?"Selecione uma turma para consultar":descriptive?"Avaliação descritiva":scores.length?`${scores.length} de ${classStudents.length} alunos com notas completas`:"Nenhuma nota completa neste bimestre"}</small>
+          {selectedClass&&!descriptive&&<Link className="text-link" to={`/portal/notas?turma=${selectedClass.id}&bimestre=${term}`}>Ver notas <ArrowRight size={14}/></Link>}
+        </article>
       </div>
       <div className="dashboard-grid">
         <section className="white-panel">
@@ -99,7 +109,9 @@ export default function Dashboard() {
               Ver todas <ArrowRight size={15} />
             </Link>
           </div>
-          {classes.map((c, i) => (
+          <label className="search-field dashboard-class-search"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar minhas turmas" placeholder="Buscar turma" value={classQuery} onChange={e=>setClassQuery(e.target.value)}/></label>
+          {!visibleClasses.length&&<p className="class-filter-count">Nenhuma turma encontrada.</p>}
+          {visibleClasses.map((c) => {const i=classes.indexOf(c);return (
             <Link
               key={c.id}
               className="class-row"
@@ -119,7 +131,7 @@ export default function Dashboard() {
               </span>
               <ChevronRight size={18} />
             </Link>
-          ))}
+          );})}
         </section>
         <section className="white-panel agenda-panel">
           <div className="panel-title">

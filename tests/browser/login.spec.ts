@@ -7,7 +7,7 @@ test("login manual, rota protegida, sessão e logout",async({page})=>{
  await page.getByLabel("Senha",{exact:true}).fill("errada");
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.getByRole("alert")).toBeVisible();
- await page.getByLabel("Senha",{exact:true}).fill("demo123");
+ await page.getByLabel("Senha",{exact:true}).fill("senha123");
  await page.getByRole("button",{name:"Mostrar senha"}).click();
  await expect(page.getByLabel("Senha",{exact:true})).toHaveAttribute("type","text");
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
@@ -49,7 +49,7 @@ test("seleção preenche campos, aguarda Entrar e abre cenário do primeiro bime
  const profile=page.getByRole("button",{name:/Beatriz Lima.*1º bimestre/});await profile.click();
  await expect(profile).toHaveAttribute("aria-pressed","true");
  await expect(page.getByLabel("E-mail",{exact:true})).toHaveValue("beatriz@email.exemplo");
- await expect(page.getByLabel("Senha",{exact:true})).toHaveValue("demo123");
+ await expect(page.getByLabel("Senha",{exact:true})).toHaveValue("senha123");
  await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.locator(".teacher-button")).toContainText("1º bimestre");
