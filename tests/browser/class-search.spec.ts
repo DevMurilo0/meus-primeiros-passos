@@ -30,3 +30,15 @@ test("busca do painel e média da professora no primeiro bimestre",async({page})
 test("filtros de turmas no mobile",async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("textbox",{name:"Pesquisar turmas"}).fill("horizonte");await expect(page.locator(".class-card")).toHaveCount(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test("buscas acadêmicas preservam alterações ocultas e ajudam a direção",async({page})=>{
+ await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ const alice=page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true});await alice.fill("8.2");
+ const search=page.getByRole("textbox",{name:"Pesquisar aluno nas notas"});await search.fill("arthur");
+ await expect(page.locator(".grades-table tbody tr")).toHaveCount(1);await page.getByRole("button",{name:"Salvar nesta sessão"}).click();await search.fill("alice");await expect(alice).toHaveValue("8.2");
+ await page.getByRole("tab",{name:"Frequência"}).click();await page.getByRole("textbox",{name:"Pesquisar aluno na frequência"}).fill("alice");await expect(page.locator(".attendance-row")).toHaveCount(1);
+ await page.getByRole("button",{name:"Todos presentes"}).click();await page.getByRole("button",{name:"Salvar nesta sessão"}).click();await page.getByRole("textbox",{name:"Pesquisar aluno na frequência"}).fill("");await expect(page.locator("input[type=radio]:checked")).toHaveCount(18);
+ await page.getByRole("link",{name:"Resultados finais"}).click();await page.getByRole("textbox",{name:"Pesquisar aluno nos resultados"}).fill("alice");await expect(page.locator("tbody tr")).toHaveCount(1);
+ await page.getByRole("button",{name:"Sair da conta"}).click();await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.getByRole("link",{name:"Administração",exact:true}).click();await page.getByRole("textbox",{name:"Pesquisar professores"}).fill("camila");await expect(page.getByText("Camila Santos",{exact:true})).toBeVisible();await expect(page.getByText("Marina Oliveira",{exact:true})).toHaveCount(0);
+});

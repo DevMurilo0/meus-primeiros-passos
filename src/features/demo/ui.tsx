@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { Modal } from "../../components/Modal";
 import { useDemo } from "./context";
 import { gradeKey, initials, type DemoStudent } from "./data";
@@ -25,6 +25,9 @@ export function PageHeading({
   );
 }
 
+export function ListSearch({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
+ return <div className="list-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label={label} placeholder={label} value={value} onChange={e=>onChange(e.target.value)}/>{value&&<button type="button" className="icon-btn" aria-label={`Limpar: ${label}`} onClick={()=>onChange("")}><X size={16}/></button>}</label></div>;
+}
 export function Avatar({ student }: { student: DemoStudent }) {
   return (
     <span className={`avatar ${student.color}`} aria-hidden="true">

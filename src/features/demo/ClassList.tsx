@@ -64,9 +64,9 @@ export default function ClassList() {
         <>
         <div className="filter-bar class-filters">
           <label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar turmas" placeholder="Nome, ano, turno ou professora" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-          <label className="filter-field"><span>Turno</span><select value={shift} onChange={e=>setShift(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.shift))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
-          <label className="filter-field"><span>Ano letivo</span><select value={year} onChange={e=>setYear(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.school_year))].sort((a,b)=>b-a).map(y=><option key={y} value={y}>{y}</option>)}</select></label>
-          <label className="filter-field"><span>Situação</span><select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todas</option><option value="active">Ativas</option><option value="archived">Arquivadas</option></select></label>
+          <label className="filter-field"><span>Turno</span><select aria-label="Turno" value={shift} onChange={e=>setShift(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.shift))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
+          <label className="filter-field"><span>Ano letivo</span><select aria-label="Ano letivo" value={year} onChange={e=>setYear(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.school_year))].sort((a,b)=>b-a).map(y=><option key={y} value={y}>{y}</option>)}</select></label>
+          <label className="filter-field"><span>Situação</span><select aria-label="Situação" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todas</option><option value="active">Ativas</option><option value="archived">Arquivadas</option></select></label>
           {(query||shift!=="all"||year!=="all"||status!=="all")&&<button className="secondary-button" onClick={clear}>Limpar filtros</button>}
         </div>
         <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.length} turmas</p>
@@ -81,7 +81,7 @@ export default function ClassList() {
               </div>
               <div className="class-card-body">
                 <span className="subtle-label">{c.grade_level} · {c.school_year}</span>
-                <h2>{c.name}</h2>
+                <h2>{c.name}</h2><span className="class-teacher-label">{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")||"Sem professora vinculada"}</span>
                 <p>
                   <Users size={16} />
                   {

@@ -94,8 +94,8 @@ export default function Dashboard() {
         <article className="stat class-average-stat">
           <span className="stat-icon lavender"><ChartNoAxesColumnIncreasing size={19}/></span>
           <span className="stat-label">Média por turma</span>
-          <label className="filter-field"><span>Turma</span><select value={selectedClass?.id??""} onChange={e=>setChosenClass(e.target.value)}><option value="" disabled>Selecione uma turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label className="filter-field"><span>Bimestre</span><select value={term} onChange={e=>setTerm(Number(e.target.value))}>{[1,2,3,4].map(t=><option key={t} value={t}>{t}º bimestre</option>)}</select></label>
+          <label className="filter-field"><span>Turma</span><select aria-label="Turma" value={selectedClass?.id??""} onChange={e=>setChosenClass(e.target.value)}><option value="" disabled>Selecione uma turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label className="filter-field"><span>Bimestre</span><select aria-label="Bimestre" value={term} onChange={e=>setTerm(Number(e.target.value))}>{[1,2,3,4].map(t=><option key={t} value={t}>{t}º bimestre</option>)}</select></label>
           <strong aria-live="polite">{mean?.toFixed(1).replace(".",",")??"—"}</strong>
           <small>{!selectedClass?"Selecione uma turma para consultar":descriptive?"Avaliação descritiva":scores.length?`${scores.length} de ${classStudents.length} alunos com notas completas`:"Nenhuma nota completa neste bimestre"}</small>
           {selectedClass&&!descriptive&&<Link className="text-link" to={`/portal/notas?turma=${selectedClass.id}&bimestre=${term}`}>Ver notas <ArrowRight size={14}/></Link>}
