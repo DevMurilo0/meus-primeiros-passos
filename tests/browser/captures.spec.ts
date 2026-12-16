@@ -39,7 +39,7 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
     await page.getByRole('link',{name:/Abrir registros de.*Girassol/}).click();
     await page.getByRole('button',{name:'Notas',exact:true}).waitFor();
     await page.screenshot({path:`docs/apresentacao/atualizadas/registros-escolha-${width}.png`,fullPage:true});
-    await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
+    await page.getByRole("button",{name:"Notas",exact:true}).click();await expect(page.locator(".record-subject-card")).toHaveCount(7);await page.screenshot({path:`docs/apresentacao/atualizadas/registros-disciplinas-${width}.png`,fullPage:true});await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/notas-${width}.png`, fullPage: true });
     await page.close();

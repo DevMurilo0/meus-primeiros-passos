@@ -53,7 +53,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
-  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
   const activity = page.getByRole("textbox", {
     name: "Atividade de Alice Almeida",
     exact: true,
@@ -70,7 +70,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   );
   await page.getByRole("link", { name: "Notas e frequência" }).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
-  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
   await expect(activity).toHaveValue("9.5");
   await page
     .getByRole("combobox", { name: "Período", exact: true })
@@ -208,7 +208,7 @@ test("portal não envia dados a serviços externos", async ({ page }) => {
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
-  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
   await page
     .getByRole("textbox", { name: "Atividade de Alice Almeida", exact: true })
     .fill("9.3");
