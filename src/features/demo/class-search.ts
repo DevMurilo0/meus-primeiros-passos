@@ -10,7 +10,7 @@ export const schoolGrades=["Jardim I","Jardim II","Jardim III","1º ano","2º an
 export function canonicalGrade(value:string){
  const text=normalizeSearch(value);
  const garden=text.match(/^(?:jardim|infantil)\s+(iii|ii|i|[123])$/);
- if(garden)return "Jardim "+({"1":"I","2":"II","3":"III","i":"I","ii":"II","iii":"III"}[garden[1]]??garden[1]);
+ if(garden)return "Jardim "+(({ "1":"I","2":"II","3":"III","i":"I","ii":"II","iii":"III"} as Record<string,string>)[garden[1]]??garden[1]);
  const year=text.match(/^([1-5])\s*[º°o]?\s*ano(?:\b|$)/);
  return year?year[1]+"º ano":value.trim();
 }
