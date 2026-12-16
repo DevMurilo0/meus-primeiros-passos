@@ -29,7 +29,7 @@ for(const width of [320,390,600,768,1024,1440]){
  });
 }
 test("direção: cadastros e gestão no celular de 320px",async({page})=>{
- await page.setViewportSize({width:320,height:640});await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.setViewportSize({width:320,height:640});await page.goto("/portal/turmas");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("button",{name:"Criar turma",exact:true}).click();await inside(page,"dialog.modal");await noOverflow(page,"criar turma");await page.getByRole("dialog").getByRole("combobox",{name:"Série / etapa",exact:true}).selectOption("2º ano");await page.keyboard.press("Escape");
  await page.goto("/portal/admin");await noOverflow(page,"administração");await page.getByRole("button",{name:"Cadastrar professor",exact:true}).click();await inside(page,"dialog.modal");await page.keyboard.press("Escape");
  await page.goto("/portal/conteudos");await page.getByRole("button",{name:"Nova atividade",exact:true}).click();await inside(page,"dialog.modal");await noOverflow(page,"planejamento");await page.keyboard.press("Escape");

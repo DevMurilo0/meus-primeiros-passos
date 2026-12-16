@@ -5,7 +5,7 @@ export const demoAccounts = [
   { id: "t1", name: "Marina Oliveira", email: "marina@email.exemplo", role: "teacher", classLabel: "1º ano · Girassol" },
   { id: "t2", name: "Camila Santos", email: "camila@email.exemplo", role: "teacher", classLabel: "2º ano · Semente" },
   { id: "t3", name: "Beatriz Lima", email: "beatriz@email.exemplo", role: "teacher", classLabel: "3º ano · Horizonte" },
-  { id: "direction", name: "Eridiana Maria da Silva", email: "direcao@email.exemplo", role: "master", classLabel: "Gestão geral · perfil demonstrativo" },
+  { id: "direction", name: "Direção", email: "direcao@email.exemplo", role: "master", classLabel: "Perfil de demonstração" },
 ] as const;
 export type DemoAccount = typeof demoAccounts[number];
 export function getDemoAccount(id: string | null) {

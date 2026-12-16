@@ -107,7 +107,7 @@ try{
  await page.reload();
  await page.getByRole("heading",{name:"Cada aluno, uma história."}).waitFor();
  await page.getByRole("button",{name:"Sair da conta"}).click();
- await page.getByRole("button",{name:/Eridiana Maria/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("link",{name:"Administração",exact:true}).click();
  await page.getByRole("heading",{name:"Administração"}).waitFor();
  await page.getByRole("button",{name:"Sair da conta"}).click();

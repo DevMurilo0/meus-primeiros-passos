@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("direção escolhe turma, tipo de registro e disciplina explicitamente",async({page})=>{
  await page.clock.setFixedTime(new Date("2026-12-16T12:00:00-03:00"));
- await page.goto("/portal/notas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.goto("/portal/notas");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Escolha uma turma",exact:true})).toBeVisible();await expect(page.locator(".student-choice-card")).toHaveCount(3);
  await page.getByLabel("Turno",{exact:true}).selectOption("Tarde");await expect(page.locator(".student-choice-card")).toHaveCount(1);
  await page.getByLabel("Série / etapa",{exact:true}).selectOption("1º ano");await expect(page.locator(".student-choice-card")).toHaveCount(0);

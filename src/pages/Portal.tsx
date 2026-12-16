@@ -109,9 +109,9 @@ function PortalEntry() {
           <div className="login-separator"><span/>ou escolha um perfil<span/></div>
           <p className="login-hint">Selecione um perfil para preencher os campos e depois clique em Entrar.</p>
           <div className="login-profiles">
-            {demoAccounts.map(a=>{const teacher=teachers.find(t=>t.id===a.id);return <button className={`login-profile ${a.role==="master"?"login-direction":""}`} key={a.id} type="button" disabled={a.role==="teacher"&&!teacher?.active} aria-pressed={selectedId===a.id} onClick={()=>{setEmail(a.email);setPassword(demoPassword);setVisible(false);setError("");setSelectedId(a.id);}}><span className="login-avatar">{initials(teacher?.name??a.name)}</span><span><strong>{teacher?.name??a.name}{a.id==="t3"?" — 1º bimestre":""}</strong><small>{a.role==="master"?"Direção":"Professora · "+a.classLabel}</small>{a.id==="t3"&&<small className="login-term">Notas apenas do 1º bimestre</small>}</span>{selectedId===a.id?<Check size={16} aria-hidden="true"/>:<ChevronRight size={16} aria-hidden="true"/>}</button>})}
+            {demoAccounts.map(a=>{const teacher=teachers.find(t=>t.id===a.id);return <button className={`login-profile ${a.role==="master"?"login-direction":""}`} key={a.id} type="button" disabled={a.role==="teacher"&&!teacher?.active} aria-pressed={selectedId===a.id} onClick={()=>{setEmail(a.email);setPassword(demoPassword);setVisible(false);setError("");setSelectedId(a.id);}}><span className="login-avatar">{initials(teacher?.name??a.name)}</span><span><strong>{teacher?.name??a.name}{a.id==="t3"?" — 1º bimestre":""}</strong><small>{a.role==="master"?"Perfil de demonstração":"Professora · "+a.classLabel}</small>{a.id==="t3"&&<small className="login-term">Notas apenas do 1º bimestre</small>}</span>{selectedId===a.id?<Check size={16} aria-hidden="true"/>:<ChevronRight size={16} aria-hidden="true"/>}</button>})}
           </div>
-          <p className="entry-footnote">Ambiente de demonstração · senha de teste: <strong>{demoPassword}</strong>. Não use dados reais. Nome de referência da direção, cargo a confirmar.</p>
+          <p className="entry-footnote">Ambiente de demonstração · senha de teste: <strong>{demoPassword}</strong>. Não use dados reais.</p>
         </div>
         <span className="entry-school">{school.name}</span>
       </div>
@@ -304,7 +304,7 @@ function PortalShell() {
                 <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
                 <span>
                   <b>{teacher.name}</b>
-                  <small>{role==="master"?"Diretora":teacher.id==="t3"?"Professora · 1º bimestre":"Professora"}</small>
+                  <small>{role==="master"?"Perfil de demonstração":teacher.id==="t3"?"Professora · 1º bimestre":"Professora"}</small>
                 </span>
                 <ChevronDown size={15} />
               </button>
@@ -352,7 +352,7 @@ function PortalShell() {
           <div className="profile-detail">
             <span className="avatar teacher-avatar">{initials(teacher.name)}</span>
             <h3>{teacher.name}</h3>
-            <p>{role==="master"?"Direção":"Professora"}</p>
+            <p>{role==="master"?"Perfil de demonstração":"Professora"}</p>
 
           </div>{role==="teacher"&&<form className="activity-form" onSubmit={e=>{e.preventDefault();const name=String(new FormData(e.currentTarget).get("name")).trim();if(!name)return;setTeachers(teachers.map(t=>t.id===teacher.id?{...t,name}:t));setNotice("Perfil atualizado.");setProfile(false);}}><label>Nome de exibição<input name="name" defaultValue={teacher.name} required maxLength={100}/></label><button type="submit" className="button">Salvar perfil</button></form>}<button className="secondary-button" onClick={logout}>Sair e trocar de perfil</button>
         </Modal>

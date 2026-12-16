@@ -24,7 +24,7 @@ test("site, descobertas, dúvidas e entrada do portal", async ({ page }) => {
 });
 test("pesquisa alunos e modal acessível", async ({ page }) => {
   await page.goto("/portal/alunos");
-  await page.getByRole("button",{name:/Eridiana Maria/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();
   await page
     .getByRole("textbox", { name: "Pesquisar aluno pelo nome" })

@@ -50,7 +50,7 @@ export default function Dashboard() {
       <section className="welcome-panel">
         <div>
           <h1>
-            Olá, {role==="master"?"diretora":"professora"} {teacherName}<span>Vamos fazer um bom dia?</span>
+            Olá{role==="master"?"!":", professora "+teacherName}<span>Vamos fazer um bom dia?</span>
           </h1>
           <p>
             Cada descoberta merece um olhar atento.

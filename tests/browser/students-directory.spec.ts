@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("direção escolhe turma ou todos os alunos e consulta aniversários",async({page})=>{
  await page.clock.setFixedTime(new Date("2026-12-16T12:00:00-03:00"));
- await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.goto("/portal/alunos");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();await expect(page.locator(".student-directory-table")).toHaveCount(0);
  await page.getByRole("textbox",{name:"Pesquisar turma"}).fill("semente");await expect(page.locator(".student-choice-card")).toHaveCount(1);await page.getByRole("link",{name:/Ver alunos de.*Semente/}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(16);
  await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(54);
@@ -19,7 +19,7 @@ test("aniversários no painel e sino, apenas turmas vinculadas, com lista mobile
  await page.goto("/portal/alunos?turma=c2");await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();await expect(page.locator(".student-choice-card")).toHaveCount(1);
 });
 
-for(const [profile,count,width] of [["Marina Oliveira",18,390],["Eridiana Maria",54,1366]] as const){
+for(const [profile,count,width] of [["Marina Oliveira",18,390],["Direção",54,1366]] as const){
  test(`atalho de Minhas turmas abre todos os alunos pesquisáveis: ${profile}`,async({page})=>{
   await page.setViewportSize({width,height:844});await page.goto("/portal/turmas");await page.getByRole("button",{name:new RegExp(profile)}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await expect(page.getByRole("textbox",{name:"Pesquisar turmas"})).toBeVisible();
@@ -34,7 +34,7 @@ for(const [profile,count,width] of [["Marina Oliveira",18,390],["Eridiana Maria"
 }
 
 test("filtros por turno e série nas turmas, escolha de alunos e lista geral",async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.setViewportSize({width:390,height:844});await page.goto("/portal/alunos");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByLabel("Turno",{exact:true}).selectOption("Manhã");await expect(page.locator(".student-choice-card")).toHaveCount(2);
  await page.getByLabel("Série / etapa",{exact:true}).selectOption("2º ano");await expect(page.locator(".student-choice-card")).toHaveCount(1);
  await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(54);
@@ -48,7 +48,7 @@ test("filtros por turno e série nas turmas, escolha de alunos e lista geral",as
 });
 
 test("filtro Turma aparece somente na lista geral de alunos",async({page})=>{
- await page.goto("/portal/alunos");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.goto("/portal/alunos");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("link",{name:/Ver alunos de.*Girassol/}).click();
  await expect(page.getByRole("combobox",{name:"Turma",exact:true})).toHaveCount(0);
  await expect(page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"})).toBeVisible();

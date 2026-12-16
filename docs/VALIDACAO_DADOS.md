@@ -57,8 +57,8 @@ Para qualquer imagem adicional, registrar fonte, autoria, autorização e escopo
 ### Revisão de nitidez da marca
 O original versionado tem 130 × 107 px e entrou no commit `53bbf95445165aa2936233e81221e749615eed7a`. A comparação incluiu o PNG, o WebP bicúbico de 390 × 321 px e ampliações de 260 × 214 px com filtros Mitchell e Lanczos. No tamanho exibido no rodapé, a leitura dos pequenos dizeres apresentou diferenças discretas. A página usa o PNG fornecido. A versão institucional vetorial ou de alta resolução continua pendente.
 
-### Referência de direção para a demonstração
-Eridiana Maria da Silva consta como sócia-administradora do Instituto Educacional Alfredo Ricardo do Nascimento LTDA (CNPJ 08.465.026/0001-17), no mesmo endereço institucional (Rua São Sebastião, 59, Boa Vista, Gravatá), conforme https://casadosdados.com.br/solucao/cnpj/instituto-educacional-alfredo-ricardo-do-nascimento-ltda-08465026000117 e https://cnpj.biz/08465026000117. O cargo pedagógico de diretora não foi confirmado diretamente; o nome é usado como referência de perfil demonstrativo, não como conta real. E-mails e senhas de teste não pertencem à pessoa.
+### Perfil da direção na demonstração
+O portal usa “Direção · perfil de demonstração”, sem nome real ou atribuição de cargo pedagógico. O perfil e suas credenciais são fictícios.
 
 ### Nomenclatura de séries (16/12/2026)
 - Lista de materiais da unidade Boa Vista, https://www.varejao.com.br/ListaEscolas.aspx?argumento=Escola : Jardim I, II, III e 1º ao 5º ano. A listagem do anexo https://varejao.com.br/escola.aspx?esc_id=11353 utiliza os mesmos nomes.

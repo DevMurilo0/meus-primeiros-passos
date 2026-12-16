@@ -21,7 +21,7 @@ test("planejamento detalhado, pesquisa de conteúdo, edição e duplicação",as
  await expect(page.getByRole("heading",{name:"Somar com jogos (cópia)",exact:true})).toBeVisible();
 });
 test("criação de turma com séries disponíveis, turno e nome automático",async({page})=>{
- await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await page.goto("/portal/turmas");await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("button",{name:"Criar turma"}).click();const dialog=page.getByRole("dialog");await expect(dialog.locator("select[name=grade] optgroup option")).toHaveCount(8);await expect(dialog.locator("select[name=grade]")).toHaveValue("");await expect(dialog.locator("input[name=grade]")).toHaveCount(0);await expect(dialog.getByRole("button",{name:"Salvar turma"})).toBeDisabled();
  await dialog.getByRole("combobox",{name:"Série / etapa",exact:true}).selectOption("Jardim II");await dialog.getByRole("combobox",{name:"Turno",exact:true}).selectOption("Tarde");await dialog.getByLabel("Professor responsável",{exact:true}).selectOption("t2");await dialog.getByRole("button",{name:"Salvar turma"}).click();
  await expect(page.getByRole("heading",{name:"Jardim II · Tarde",exact:true})).toBeVisible();

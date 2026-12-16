@@ -28,8 +28,9 @@ test("quatro perfis rápidos e escopo demonstrativo das turmas",async({page})=>{
   await expect(page.getByRole("link",{name:"Administração"})).toHaveCount(0);
   await page.getByRole("button",{name:"Sair da conta"}).click();
  }
- await page.getByRole("button",{name:/Eridiana Maria/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
- await expect(page.locator(".teacher-button")).toContainText("Diretora");
+ await page.getByRole("button",{name:/Direção.*Perfil de demonstração/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ await expect(page.locator(".teacher-button")).toContainText("Direção");
+ await expect(page.locator(".teacher-button")).toContainText("Perfil de demonstração");
  await page.getByRole("link",{name:"Minhas turmas"}).click();
  await expect(page.locator(".class-card")).toHaveCount(3);
  await page.getByRole("link",{name:"Administração"}).click();
@@ -38,7 +39,7 @@ test("quatro perfis rápidos e escopo demonstrativo das turmas",async({page})=>{
 test("login responsivo e acessível",async({page})=>{
  for(const width of [320,390,768,1366]){
   await page.setViewportSize({width,height:844});await page.goto("/portal");
-  await expect(page.getByRole("button",{name:/Eridiana Maria/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Direção.*Perfil de demonstração/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);
