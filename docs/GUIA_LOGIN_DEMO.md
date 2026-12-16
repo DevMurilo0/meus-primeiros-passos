@@ -18,3 +18,5 @@ A página Minhas turmas permite buscar por nome, etapa, ano, turno ou professora
 A busca por aluno também está disponível nas notas, frequência e resultados finais; filtros não descartam rascunhos nem alteram o escopo de salvamento. A ação Todos presentes continua abrangendo a turma inteira. Na administração, há busca de professores por nome/e-mail, situação e histórico de ações.
 
 Na área Alunos, a tela inicial permite escolher uma turma ou ver todos os alunos. A consulta mantém pesquisa, matrícula e filtros de aniversários (hoje/neste mês). Datas de nascimento e idade em anos completos aparecem na lista e no perfil. O aniversário é calculado pelo dia civil de Recife, independente das datas acadêmicas simuladas, com destaque no painel e notificações. A data de nascimento fictícia de Alice Almeida é 16/12/2019 para facilitar o teste. Não são enviados avisos externos.
+
+Em Minhas turmas, o atalho Ver todos os meus alunos abre diretamente a lista pesquisável de todas as turmas vinculadas ao perfil, com retorno para Minhas turmas. A busca de turmas e a busca individual dentro da turma continuam disponíveis.

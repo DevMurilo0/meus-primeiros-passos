@@ -18,3 +18,17 @@ test("aniversários no painel e sino, apenas turmas vinculadas, com lista mobile
  await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(1);await expect(page.locator(".student-directory-table")).toContainText("Alice Almeida");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.goto("/portal/alunos?turma=c2");await expect(page.getByRole("heading",{name:"Escolha uma turma"})).toBeVisible();await expect(page.locator(".student-choice-card")).toHaveCount(1);
 });
+
+for(const [profile,count,width] of [["Marina Oliveira",18,390],["Eridiana Maria",54,1366]] as const){
+ test(`atalho de Minhas turmas abre todos os alunos pesquisáveis: ${profile}`,async({page})=>{
+  await page.setViewportSize({width,height:844});await page.goto("/portal/turmas");await page.getByRole("button",{name:new RegExp(profile)}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await expect(page.getByRole("textbox",{name:"Pesquisar turmas"})).toBeVisible();
+  await page.getByRole("link",{name:"Ver todos os meus alunos",exact:true}).click();
+  await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(count);
+  await page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"}).fill("alice");
+  await expect(page.locator(".student-directory-table tbody tr")).toHaveCount(count===18?1:3);
+  await expect(page.locator(".student-directory-table")).toContainText("Alice Almeida");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole("link",{name:"Voltar para Minhas turmas"}).click();await expect(page.getByRole("heading",{name:"Minhas turmas",exact:true})).toBeVisible();
+ });
+}

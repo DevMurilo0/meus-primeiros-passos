@@ -27,7 +27,7 @@ export default function ClassList() {
             ? "Um espaço para acompanhar cada descoberta."
             : "Organize e acompanhe as suas turmas."
         }
-      >{role==="master"&&<button className="button" onClick={()=>setClassForm(true)}>{selected?"Editar turma":"Criar turma"}</button>}</PageHeading>
+      ><div className="class-heading-actions"><Link className="secondary-button" to="/portal/alunos?turma=all&origem=turmas"><Users size={17} aria-hidden="true"/> Ver todos os meus alunos</Link>{role==="master"&&<button className="button" onClick={()=>setClassForm(true)}>{selected?"Editar turma":"Criar turma"}</button>}</div></PageHeading>
       {classForm&&<ClassForm schoolClass={selected} onClose={()=>setClassForm(false)}/>}
       {studentForm&&<StudentForm classId={selected?.id} onClose={()=>setStudentForm(false)}/>}
       {selected ? (

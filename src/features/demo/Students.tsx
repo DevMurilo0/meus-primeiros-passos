@@ -11,13 +11,14 @@ import {isBirthday,isBirthdayMonth,useSchoolToday} from "./birthdays";
 export default function Students(){
  const {students,classes,teachers,links}=useDemo();
  const [params,setParams]=useSearchParams();
+ const fromClasses=params.get("origem")==="turmas";
  const requested=params.get("turma");
  const classId=requested==="all"||classes.some(c=>c.id===requested)?requested:null;
  const selected=classes.find(c=>c.id===classId);
  const [newOpen,setNewOpen]=useState(false),[status,setStatus]=useState("all"),[search,setSearch]=useState(""),[classQuery,setClassQuery]=useState(""),[student,setStudent]=useState<DemoStudent|null>(null);
  const today=useSchoolToday();
  const birthdayFilter=params.get("aniversarios")==="hoje"?"hoje":params.get("aniversarios")==="mes"?"mes":"all";
- const choose=(id:string)=>{setSearch("");setStatus("all");setParams(id?{turma:id}:{});};
+ const choose=(id:string)=>{setSearch("");setStatus("all");setParams(id?{turma:id,...(fromClasses?{origem:"turmas"}:{})}:{});};
  const setBirthday=(value:string)=>{const next=new URLSearchParams(params);if(value==="all")next.delete("aniversarios");else next.set("aniversarios",value);setParams(next);};
  const scoped=students.filter(s=>classId==="all"||classId===null||s.classId===classId);
  const rows=scoped.filter(s=>(status==="all"||(status==="active"?s.active:!s.active))&&normalizeSearch(s.full_name).includes(normalizeSearch(search))&&(birthdayFilter==="all"||(s.active&&(birthdayFilter==="hoje"?isBirthday(s.birth_date,today):isBirthdayMonth(s.birth_date,today)))));
@@ -41,7 +42,7 @@ export default function Students(){
     {!visibleClasses.length&&<p className="list-search-empty">Nenhuma turma encontrada.</p>}
    </div>
   </section>:<>
-   <div className="student-view-nav"><Link to="/portal/alunos" className="text-link"><ArrowLeft size={16}/> Escolher outra turma</Link>{classId!=="all"&&<Link to="/portal/alunos?turma=all" className="secondary-button">Ver todos os alunos</Link>}</div>
+   <div className="student-view-nav"><div className="student-back-links">{fromClasses&&<Link to="/portal/turmas" className="text-link"><ArrowLeft size={16}/> Voltar para Minhas turmas</Link>}<Link to="/portal/alunos" className="text-link">{!fromClasses&&<ArrowLeft size={16}/>} Escolher outra turma</Link></div>{classId!=="all"&&<Link to={`/portal/alunos?turma=all${fromClasses?"&origem=turmas":""}`} className="secondary-button">Ver todos os alunos</Link>}</div>
    <div className="filter-bar student-list-filters">
     <ListSearch label="Pesquisar aluno pelo nome" value={search} onChange={setSearch}/>
     <label className="filter-field"><span>Turma</span><select aria-label="Turma" value={classId} onChange={e=>choose(e.target.value)}><option value="all">Todas as turmas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>

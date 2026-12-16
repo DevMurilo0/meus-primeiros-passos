@@ -90,9 +90,11 @@ try{
  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("heading",{level:1}).filter({hasText:"Marina"}).waitFor();
  if(!page.url().includes("/index.html#/portal/painel"))throw Error("Rota não usa hash: "+page.url());
- await page.getByRole("link",{name:"Alunos",exact:true}).click();
- await page.getByRole("heading",{name:"Escolha uma turma"}).waitFor();
- await page.getByRole("link",{name:"Ver todos os alunos",exact:true}).click();
+ await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();
+ await page.getByRole("link",{name:"Ver todos os meus alunos",exact:true}).click();
+ await page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"}).fill("Alice");
+ await page.getByRole("button",{name:"Alice Almeida",exact:true}).waitFor();
+ await page.getByRole("textbox",{name:"Pesquisar aluno pelo nome"}).fill("");
  await page.getByRole("button",{name:"Cadastrar aluno"}).click();
  await page.getByLabel("Nome completo").fill("Aluno Teste Live Server");
  await page.getByRole("button",{name:"Salvar aluno"}).click();
