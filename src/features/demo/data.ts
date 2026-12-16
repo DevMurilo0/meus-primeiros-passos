@@ -63,7 +63,7 @@ export const students: DemoStudent[] = classes.flatMap((c, ci) =>
   Array.from({ length: [18, 16, 20][ci] }, (_, i) => ({
     id: `s${ci}-${i}`,
     full_name: `${first[i]} ${last[ci]}`,
-    birth_date: `${2019 - ci}-05-${String((i % 20) + 1).padStart(2, "0")}`,
+    birth_date: ci===0&&i===0?"2019-12-16":`${2019 - ci}-${String((i%12)+1).padStart(2,"0")}-${String((i % 20) + 1).padStart(2, "0")}`,
     active: true,
     classId: c.id,
     color: ["sage", "peach", "lavender", "yellow"][i % 4],

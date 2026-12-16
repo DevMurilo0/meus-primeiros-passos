@@ -17,11 +17,14 @@ import { useDemo } from "./context";
 import { attendanceKey, gradeKey, dateLabel } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
 import {matchesClass} from "./class-search";
+import {BirthdayNotice} from "./ui";
+import {useSchoolToday} from "./birthdays";
 
 export default function Dashboard() {
   const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role,activeTerm,referenceDate } = useDemo();
   const classes=allClasses.filter(c=>c.active);
   const students=allStudents.filter(s=>s.active&&classes.some(c=>c.id===s.classId));
+  const today=useSchoolToday();
   const teacherName=currentProfile?.name.split(" ")[0]??"";
   const present = students.filter(
     (s) => attendance[attendanceKey(s.id, referenceDate)] === "present",
@@ -57,6 +60,7 @@ export default function Dashboard() {
         </div>
         <Illustration kind="plant" />
       </section>
+      <BirthdayNotice students={students} today={today} to="/portal/alunos?turma=all&aniversarios=hoje"/>
       <div className="stats-grid">
         {[
           {

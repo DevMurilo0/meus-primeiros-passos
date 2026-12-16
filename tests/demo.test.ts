@@ -1,3 +1,4 @@
+import {ageOn,isBirthday,isBirthdayMonth,schoolToday} from "../src/features/demo/birthdays";
 import { describe, expect, it } from "vitest";
 import { average, parseScore } from "../src/shared/academic/utils";
 import {
@@ -47,4 +48,10 @@ describe("Registros acadêmicos demonstrativos", () => {
     copy[gradeKey(students[0].id, 4)].activity = "0";
     expect(makeGrades()[gradeKey(students[0].id, 4)].activity).not.toBe("0");
   });
+});
+
+describe("Idade e aniversário no dia civil da escola",()=>{
+ it("calcula idade antes, no dia e depois do aniversário",()=>{expect(ageOn("2019-12-16","2026-12-15")).toBe(6);expect(ageOn("2019-12-16","2026-12-16")).toBe(7);expect(ageOn("2019-12-16","2026-12-17")).toBe(7);});
+ it("distingue aniversários de hoje e do mês, ignora datas futuras e inválidas",()=>{expect(isBirthday("2019-12-16","2026-12-16")).toBe(true);expect(isBirthday("2019-12-17","2026-12-16")).toBe(false);expect(isBirthdayMonth("2019-12-17","2026-12-16")).toBe(true);expect(ageOn("2027-01-01","2026-12-16")).toBeNull();expect(ageOn("2019-02-30","2026-12-16")).toBeNull();});
+ it("usa o horário de Recife sem antecipar a data na virada UTC",()=>{expect(schoolToday(new Date("2026-12-16T02:59:00Z"))).toBe("2026-12-15");expect(schoolToday(new Date("2026-12-16T03:00:00Z"))).toBe("2026-12-16");});
 });
