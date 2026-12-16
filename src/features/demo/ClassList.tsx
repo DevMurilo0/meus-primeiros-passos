@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight, GraduationCap, Users, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, Users, Search, ClipboardCheck } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import type {DemoStudent} from "./data";
 import {useDemo} from "./context";
@@ -46,19 +46,21 @@ export default function ClassList() {
                 alunos
               </p>
             </div>
-            <Link className="button" to={`/portal/notas?turma=${selected.id}`}>
-              Abrir registros <ArrowRight size={17} />
-            </Link>
+            <div className="class-record-entry"><p>Para consultar ou lançar notas e frequência, abra os registros da turma.</p><Link className="button class-record-button" to={`/portal/notas?turma=${selected.id}`}><ClipboardCheck size={22} aria-hidden="true"/><span>Abrir registros</span><ArrowRight size={21} aria-hidden="true"/></Link></div>
           </section>
-          {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
-          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
-          <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
-          <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>}
+          <section className="class-student-section" aria-label="Lista de alunos da turma">
+            <div className="class-student-intro"><p className="class-student-kicker">Lista de alunos</p><p>Consulte os alunos desta turma e abra seus perfis. Para lançar notas ou frequência, use Abrir registros acima.</p></div>
           <div className="filter-bar class-student-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar aluno nesta turma" placeholder="Pesquisar aluno pelo nome" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/></label>{studentQuery&&<button className="secondary-button" onClick={()=>setStudentQuery("")}>Limpar busca</button>}</div>
           <StudentTable
             rows={students.filter((s) => s.classId === selected.id && normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery)))}
             onSelect={setStudent}
           />
+          </section>
+          {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
+          {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
+          <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
+          <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>}
+
         </>
       ) : (
         <>
