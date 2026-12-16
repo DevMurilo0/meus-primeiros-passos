@@ -160,20 +160,20 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
       {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
       <p className="table-swipe-hint">Deslize para ver avaliação, média e registro <span aria-hidden="true">→</span></p>
       <div className="table-scroll" role="region" aria-label="Tabela de notas com rolagem horizontal" tabIndex={0}>
-        <table className="grades-table">
-          <thead>
-            <tr>
-              <th scope="col">Aluno</th>
-              <th scope="col">Atividade</th>
-              <th scope="col">Avaliação</th>
-              <th scope="col">Média</th>
-              <th scope="col">Registro</th>
+        <table className="grades-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Aluno</th>
+              <th scope="col" role="columnheader">Atividade</th>
+              <th scope="col" role="columnheader">Avaliação</th>
+              <th scope="col" role="columnheader">Média</th>
+              <th scope="col" role="columnheader">Registro</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {visibleRows.map(({s,i}) => (
-              <tr key={s.id}>
-                <td>
+              <tr key={s.id} role="row">
+                <td role="cell">
                   <div className="student-name">
                     <span className="call-number">{callNumber(i)}</span>
                     <Avatar student={s} />
@@ -181,7 +181,8 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
                   </div>
                 </td>
                 {(["activity", "exam"] as const).map((field, fi) => (
-                  <td key={field}>
+                  <td key={field} role="cell">
+                    <span className="mobile-grade-label" aria-hidden="true">{fi?"Avaliação":"Atividade"}</span>
                     <input
                       className="score-input"
                       inputMode="decimal"
@@ -197,13 +198,13 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
                     />
                   </td>
                 ))}
-                <td>
-                  <strong className="grade-average">
+                <td role="cell">
+                  <span className="mobile-grade-label" aria-hidden="true">Média</span><strong className="grade-average">
                     {scores[i]?.toFixed(1).replace(".", ",") ?? "—"}
                   </strong>
                 </td>
-                <td>
-                  <span
+                <td role="cell">
+                  <span className="mobile-grade-label" aria-hidden="true">Registro</span><span
                     className={`status-pill ${scores[i] === null ? "neutral" : scores[i]! < minimum ? "attention" : ""}`}
                   >
                     {scores[i] === null

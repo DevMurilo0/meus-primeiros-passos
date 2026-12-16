@@ -213,3 +213,6 @@
 [data-motion-idle] { animation-play-state: paused !important; }
 .discovery-chevron-open { rotate: 180deg; transition: rotate .2s ease; }
 .site .text-link:focus-visible, .site .footer-links a:focus-visible { outline-offset: 4px; }
+
+@media screen and (max-width:420px){.site-header{height:78px;gap:12px}.site-header .site-menu-trigger{min-height:44px;padding:9px 12px}.school-menu-top{padding:18px 16px}.school-menu-panel{border-radius:20px}.school-menu-links{padding:10px 12px}.school-menu-links a{min-height:48px;line-height:1.35}}
+@media screen and (max-height:480px){.school-menu-dialog[open]{align-items:center}.school-menu-panel{max-height:100%;overscroll-behavior:contain}.school-menu-top{padding:14px 16px}.school-menu-links{padding:8px 12px}}

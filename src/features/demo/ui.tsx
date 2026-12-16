@@ -119,32 +119,32 @@ export function StudentTable({
         <span>{rows.length} alunos</span>
       </div>
       <div className="table-scroll">
-        <table className="student-directory-table">
-          <thead>
-            <tr>
-              <th scope="col">Aluno</th>
-              <th scope="col">Turma</th>
-              <th scope="col">Situação</th>
-              <th scope="col">
+        <table className="student-directory-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Aluno</th>
+              <th scope="col" role="columnheader">Turma</th>
+              <th scope="col" role="columnheader">Situação</th>
+              <th scope="col" role="columnheader">
                 <span className="sr-only">Detalhes</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {rows.map((s) => (
-              <tr key={s.id}>
-                <td>
+              <tr key={s.id} role="row">
+                <td role="cell">
                   <button className="student-name" onClick={() => onSelect(s)}>
                     <Avatar student={s} />
                     <strong>{s.full_name}</strong>
                   </button>
                   <div className="student-birth-info"><span>{ageLabel(s.birth_date,today)} · {birthLabel(s.birth_date)}</span>{s.active&&isBirthday(s.birth_date,today)&&<span className="birthday-chip"><Cake size={14} aria-hidden="true"/> Aniversário hoje</span>}</div>
                 </td>
-                <td>{classes.find((c) => c.id === s.classId)?.name}</td>
-                <td>
+                <td role="cell">{classes.find((c) => c.id === s.classId)?.name}</td>
+                <td role="cell">
                   <span className={`status-pill ${s.active?"":"inactive"}`}>{s.active?"Ativo":"Inativo"}</span>
                 </td>
-                <td>
+                <td role="cell">
                   <button
                     className="icon-btn"
                     aria-label={`Ver ${s.full_name}`}
