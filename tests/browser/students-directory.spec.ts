@@ -44,7 +44,7 @@ test("filtros por turno e série nas turmas, escolha de alunos e lista geral",as
  await page.goto("/portal/turmas");await page.getByLabel("Série / etapa",{exact:true}).selectOption("2º ano");await expect(page.locator(".class-card")).toHaveCount(1);
  await page.getByRole("button",{name:"Limpar filtros"}).click();await page.getByRole("button",{name:"Criar turma"}).click();await page.getByText("Personalizar nome (opcional)",{exact:true}).click();await page.getByLabel("Nome da turma",{exact:true}).fill("Jardim Teste");await page.getByRole("dialog",{name:"Criar turma"}).getByRole("combobox",{name:"Série / etapa",exact:true}).selectOption("Jardim I");await page.getByLabel("Professor responsável",{exact:true}).selectOption("t1");await page.getByRole("button",{name:"Salvar turma"}).click();
  await page.getByLabel("Série / etapa",{exact:true}).selectOption("infantil");await expect(page.locator(".class-card")).toHaveCount(1);
- await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"Abrir registros"}).click();await expect(page.getByText("Educação Infantil: avaliação descritiva a definir, sem notas numéricas.")).toBeVisible();
+ await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"Abrir registros"}).click();await page.getByRole("button",{name:"Notas",exact:true}).click();await expect(page.getByText("Educação Infantil: avaliação descritiva a definir, sem notas numéricas.")).toBeVisible();
 });
 
 test("filtro Turma aparece somente na lista geral de alunos",async({page})=>{

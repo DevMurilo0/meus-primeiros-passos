@@ -11,13 +11,14 @@ import {
 import { useDemo } from "./context";
 import {
   attendanceKey,
-  gradeKey, defaultSubject, subjects, subjectLabel,
+  gradeKey, subjects, subjectLabel,
   type Scores,
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
 import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter, SubjectSelect } from "./ui";
 import {AttendanceSummaryTable} from "./Reports";
+import {useSchoolToday} from "./birthdays";
 
 
 export default function Records() {
@@ -25,11 +26,11 @@ export default function Records() {
   const {search}=useLocation();
   const params=new URLSearchParams(search);
   const selected=classes.find(c=>c.id===params.get("turma"));
-  if(!selected)return <RecordClassPicker key={search} initialTab={params.get("aba")==="frequencia"?"frequencia":"notas"}/>;
+  if(!selected)return <RecordClassPicker key={search} initialTab={params.get("aba")==="frequencia"?"frequencia":params.get("aba")==="notas"?"notas":""}/>;
   return <ClassRecords key={search} classId={selected.id}/>;
 }
 
-function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"}){
+function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"|""}){
  const {classes,students,teachers,links}=useDemo();
  const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all");
  const filtered=classes.filter(c=>c.active&&(shift==="all"||c.shift===shift)&&matchesGrade(c.grade_level,grade)&&matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name)));
@@ -39,7 +40,7 @@ function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"}){
    <h2>Escolha uma turma</h2>
    <div className="student-stage-filters"><ListSearch label="Pesquisar turma" value={query} onChange={setQuery}/><ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/>{(query||shift!=="all"||grade!=="all")&&<button className="secondary-button" onClick={()=>{setQuery("");setShift("all");setGrade("all");}}>Limpar filtros</button>}</div>
    <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.filter(c=>c.active).length} turmas</p>
-   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}&aba=${initialTab}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
+   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}${initialTab?`&aba=${initialTab}`:""}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
    {!filtered.length&&<p className="list-search-empty">Nenhuma turma ativa encontrada.</p>}
   </section>
  </>;
@@ -51,18 +52,20 @@ function ClassRecords({classId}:{classId:string}) {
   const params=new URLSearchParams(search);
   const selected=classes.find(c=>c.id===classId)!;
   const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
-  const [tab,setTab]=useState(params.get("aba")==="frequencia"?"frequencia":"notas");
+  const initialSubject=subjects.some(s=>s.id===params.get("disciplina"))?params.get("disciplina")!:"";
+  const [tab,setTab]=useState<""|"notas"|"frequencia">(params.get("aba")==="frequencia"?"frequencia":params.get("aba")==="notas"||initialSubject||params.has("bimestre")?"notas":"");
   const infant=isEarlyEducation(selected.grade_level);
-  const [subject,setSubject]=useState<string>(subjects.some(s=>s.id===params.get("disciplina"))?params.get("disciplina")!:defaultSubject);
+  const [subject,setSubject]=useState<string>(initialSubject);
   const [dirty,setDirty]=useState(false);
-  const switchFilter=(action:()=>void)=>{if(dirty&&!window.confirm("Há notas não salvas. Deseja descartar as alterações?"))return;setDirty(false);action();};
+  const switchFilter=(action:()=>void)=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))return;setDirty(false);action();};
   return (<>
     <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
-    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`} onClick={e=>{if(dirty&&!window.confirm("Há notas não salvas. Deseja descartar as alterações?"))e.preventDefault();}}><ArrowLeft size={16}/> Escolher outra turma</Link>
-    <div className="filter-bar record-context">
-      {tab==="notas"&&!infant&&<><SubjectSelect value={subject} onChange={v=>switchFilter(()=>setSubject(v))}/><TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/></>}
-      <span className="filter-hint">{infant?"Educação Infantil":"Ensino Fundamental"}{!selected.active?" · Turma arquivada":""}</span>
-    </div>
+    <Link className="text-link back-link" to="/portal/notas" onClick={e=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))e.preventDefault();}}><ArrowLeft size={16}/> Escolher outra turma</Link>
+    {!tab?<section className="record-mode-picker" aria-label="Escolha o tipo de registro">
+      <button type="button" className="record-mode-card" aria-label="Notas" onClick={()=>setTab("notas")}><span className="class-icon lavender"><ChartNoAxesColumnIncreasing size={29} aria-hidden="true"/></span><strong>Notas</strong><span>Consultar e lançar notas por disciplina e bimestre.</span><ArrowRight size={20} aria-hidden="true"/></button>
+      <button type="button" className="record-mode-card" aria-label="Frequência" onClick={()=>setTab("frequencia")}><span className="class-icon sage"><ClipboardCheck size={29} aria-hidden="true"/></span><strong>Frequência</strong><span>Realizar a chamada de hoje e consultar registros anteriores.</span><ArrowRight size={20} aria-hidden="true"/></button>
+    </section>:<>
+    <div className="record-context-nav"><button className="text-link" onClick={()=>switchFilter(()=>{setTab("");setSubject("");})}><ArrowLeft size={15}/> Escolher tipo de registro</button></div>
       <div className="record-tabs" role="tablist" aria-label="Tipo de registro">
         <button
           id="tab-notas"
@@ -86,16 +89,18 @@ function ClassRecords({classId}:{classId:string}) {
         </button>
       </div>
       <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
+        {tab==="notas"&&!infant&&<div className="filter-bar record-context"><SubjectSelect value={subject} placeholder="Selecione uma disciplina" onChange={v=>switchFilter(()=>setSubject(v))}/>{subject&&<TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/>}</div>}
+        {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (!subject?<section className="white-panel management-panel record-subject-empty"><h2>Qual disciplina deseja consultar?</h2><p>Selecione o componente curricular para acessar as notas.</p></section>:
           <Grades
             key={`${revision}-${classId}-${term}-${subject}`}
             classId={classId}
             term={term} subject={subject} onDirty={setDirty}
           />
         ) : (
-          <><Attendance key={`${revision}-${classId}`} classId={classId}/><details className="white-panel management-panel attendance-accumulated"><summary>Frequência acumulada da turma</summary><AttendanceSummaryTable classId={classId}/></details></>
+          <><Attendance key={`${revision}-${classId}`} classId={classId} onDirty={setDirty}/><details className="white-panel management-panel attendance-accumulated"><summary>Frequência acumulada da turma</summary><AttendanceSummaryTable classId={classId}/></details></>
         )}
       </section>
+    </>}
     </>
   );
 }
@@ -202,7 +207,7 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
                   >
                     {scores[i] === null
                       ? "Incompleto"
-                      : scores[i]! < 7
+                      : scores[i]! < minimum
                         ? "Acompanhar"
                         : "Registrado"}
                   </span>
@@ -232,11 +237,16 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
   );
 }
 
-function Attendance({ classId }: { classId: string }) {
-  const { attendance, setAttendance, setNotice,students,classes,referenceDate } = useDemo();
+function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>void}) {
+  const { attendance, setAttendance, setNotice,students,classes } = useDemo();
+  const today=useSchoolToday();
+  const year=classes.find(c=>c.id===classId)?.school_year??Number(today.slice(0,4));
+  const firstDay=`${year}-01-01`,lastDay=`${year}-12-31`;
+  const latest=today<lastDay?today:lastDay;
+  const defaultDate=today<firstDay?"":latest;
   const {search}=useLocation();
   const requestedDate=new URLSearchParams(search).get("data");
-  const [date, setDate] = useState(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?requestedDate:referenceDate),
+  const [date, setDate] = useState(requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)&&requestedDate>=firstDay&&requestedDate<=latest?requestedDate:defaultDate),
     [draft, setDraft] = useState<Record<string, AttendanceRecord["status"]>>(
       {},
     );
@@ -265,25 +275,24 @@ function Attendance({ classId }: { classId: string }) {
           <span>Data da chamada</span>
           <input
             type="date"
-            min="2026-01-01"
-            max={referenceDate}
+            min={firstDay}
+            max={latest}
             value={date}
             onChange={(e) => {
-              if (e.target.value) {
-                setDate(e.target.value);
-                setDraft({});
+              if (e.target.value>=firstDay&&e.target.value<=latest&&(!Object.keys(draft).length||window.confirm("Há registros não salvos. Deseja descartar as alterações?"))) {
+                setDate(e.target.value);setDraft({});onDirty(false);
               }
             }}
           />
         </label>
       </div>
       <div className="attendance-toolbar">
-        <span>{rows.length} alunos · ação para toda a turma</span>
+        <span>{rows.length} alunos · {date===today?"Chamada de hoje":"Chamada selecionada"}</span>
+        {date!==today&&today>=firstDay&&today<=latest&&<button className="text-link" onClick={()=>{if(!Object.keys(draft).length||window.confirm("Há registros não salvos. Deseja descartar as alterações?")){setDate(today);setDraft({});onDirty(false);}}}>Hoje</button>}
         <button
           className="text-link"
-          onClick={() =>
-            setDraft(Object.fromEntries(rows.map((s) => [s.id, "present"])))
-          }
+          disabled={!date||!rows.length}
+          onClick={() => {setDraft(Object.fromEntries(rows.map((s) => [s.id, "present"])));onDirty(true);}}
         >
           <CheckCheck size={16} />
           Todos presentes
@@ -315,7 +324,8 @@ function Attendance({ classId }: { classId: string }) {
                       type="radio"
                       name={`presence-${s.id}`}
                       checked={status(s.id) === v}
-                      onChange={() => setDraft({ ...draft, [s.id]: v })}
+                      disabled={!date}
+                      onChange={() => {setDraft({ ...draft, [s.id]: v });onDirty(true);}}
                     />
                     {labels[v]}
                   </label>
@@ -327,11 +337,11 @@ function Attendance({ classId }: { classId: string }) {
       </div>
       <div className="save-bar">
         <p>
-          Chamada de {date.split("-").reverse().join("/")}
+          {date?`Chamada de ${date.split("-").reverse().join("/")}`:"O ano letivo desta turma ainda não começou."}
         </p>
         <button
           className="button"
-          disabled={!Object.keys(draft).length}
+          disabled={!date||!Object.keys(draft).length}
           onClick={() => {
             if (rows.some((s) => !status(s.id))) {
               setNotice(
@@ -345,7 +355,7 @@ function Attendance({ classId }: { classId: string }) {
                 rows.map((s) => [attendanceKey(s.id, date), status(s.id)]),
               ),
             });
-            setDraft({});
+            setDraft({});onDirty(false);
             setNotice("Frequência salva.");
           }}
         >

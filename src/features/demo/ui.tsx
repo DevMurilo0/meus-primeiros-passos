@@ -74,7 +74,7 @@ export function ClassSelect({
   );
 }
 
-export function SubjectSelect({value,onChange}:{value:string;onChange:(value:string)=>void}){return <label className="filter-field"><span>Componente curricular</span><select aria-label="Componente curricular" value={value} onChange={e=>onChange(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>;}
+export function SubjectSelect({value,onChange,placeholder}:{value:string;onChange:(value:string)=>void;placeholder?:string}){return <label className="filter-field"><span>Componente curricular</span><select aria-label="Componente curricular" value={value} onChange={e=>onChange(e.target.value)}>{placeholder&&<option value="" disabled>{placeholder}</option>}{subjects.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>;}
 
 export function TermSelect({
   value,

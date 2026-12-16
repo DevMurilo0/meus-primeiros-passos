@@ -1,0 +1,45 @@
+name: Validar escolha de registro e chamada de hoje
+on:
+  push:
+    branches: [portal-escolha-registro]
+permissions:
+  contents: write
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:live
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:live
+      - run: npx playwright test --workers=2 --timeout=60000
+      - name: Publicar código e build juntos na main
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "cc43a4d172495799a573eb673da129936c3771d6"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html offline/ docs/apresentacao/atualizadas/registros-escolha-*.png docs/apresentacao/atualizadas/notas-*.png
+          git rm .github/workflows/validar-escolha-registro-temporario.yml
+          git reset --soft cc43a4d172495799a573eb673da129936c3771d6
+          git commit -m "feat: escolha de notas e frequência antes de abrir registros"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-alunos
+          path: |
+            docs/apresentacao/atualizadas/
+            test-results/

@@ -53,6 +53,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
   const activity = page.getByRole("textbox", {
     name: "Atividade de Alice Almeida",
     exact: true,
@@ -69,6 +70,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   );
   await page.getByRole("link", { name: "Notas e frequência" }).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
   await expect(activity).toHaveValue("9.5");
   await page
     .getByRole("combobox", { name: "Período", exact: true })
@@ -90,6 +92,7 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   ).toBeDisabled();
 });
 test("chamada, troca de data e salvamento local", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-21T12:00:00-03:00"));
   await page.goto("/portal/notas?aba=frequencia");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
@@ -205,6 +208,7 @@ test("portal não envia dados a serviços externos", async ({ page }) => {
   await page.goto("/portal/notas");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("combobox",{name:"Componente curricular",exact:true}).selectOption("portugues");
   await page
     .getByRole("textbox", { name: "Atividade de Alice Almeida", exact: true })
     .fill("9.3");

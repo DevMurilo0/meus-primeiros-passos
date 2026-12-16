@@ -22,14 +22,15 @@ import {BirthdayNotice,SubjectSelect} from "./ui";
 import {useSchoolToday} from "./birthdays";
 
 export default function Dashboard() {
-  const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role,activeTerm,referenceDate } = useDemo();
+  const { activities, attendance, grades,classes:allClasses,students:allStudents,currentProfile,role,activeTerm } = useDemo();
   const classes=allClasses.filter(c=>c.active);
   const students=allStudents.filter(s=>s.active&&classes.some(c=>c.id===s.classId));
   const today=useSchoolToday();
   const teacherName=currentProfile?.name.split(" ")[0]??"";
   const present = students.filter(
-    (s) => attendance[attendanceKey(s.id, referenceDate)] === "present",
+    (s) => attendance[attendanceKey(s.id, today)] === "present",
   ).length;
+  const recorded=students.filter(s=>attendance[attendanceKey(s.id,today)]!==undefined).length;
   const [classQuery,setClassQuery]=useState("");
   const [chosenClass,setChosenClass]=useState("");
   const [term,setTerm]=useState(activeTerm);
@@ -44,7 +45,7 @@ export default function Dashboard() {
     <>
       <div className="dashboard-date">
         <CalendarDays size={15} />
-        {new Intl.DateTimeFormat("pt-BR",{dateStyle:"full",timeZone:"UTC"}).format(new Date(referenceDate+"T12:00:00Z"))}<span>{activeTerm}º bimestre</span>
+        {new Intl.DateTimeFormat("pt-BR",{dateStyle:"full",timeZone:"UTC"}).format(new Date(today+"T12:00:00Z"))}<span>{activeTerm}º bimestre</span>
       </div>
       <section className="welcome-panel">
         <div>
@@ -81,8 +82,8 @@ export default function Dashboard() {
           },
           {
             label: "Frequência do dia",
-            value: `${Math.round((present / Math.max(1,students.length)) * 100)}%`,
-            detail: `${present} de ${students.length} presentes`,
+            value: recorded?`${Math.round(present/recorded*100)}%`:"—",
+            detail: recorded?`${present} presentes · ${students.length-recorded} sem registro`:"Nenhuma chamada registrada hoje",
             icon: CheckCheck,
             color: "yellow",
           },
