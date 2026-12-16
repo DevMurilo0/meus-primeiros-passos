@@ -1,5 +1,5 @@
 // Credenciais públicas para demonstração; NÃO são autenticação real.
-export const demoPassword = "demo123";
+export const demoPassword = "senha123";
 export const demoSessionKey = "mpp-demo-account-v1";
 export const demoAccounts = [
   { id: "t1", name: "Marina Oliveira", email: "marina@email.exemplo", role: "teacher", classLabel: "1º ano · Girassol" },

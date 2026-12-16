@@ -25,7 +25,7 @@ export default function Records() {
         ? params.get("turma")!
         : classes.find(c=>c.active)?.id??classes[0]?.id??"",
     ),
-    [term, setTerm] = useState(activeTerm),
+    [term, setTerm] = useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm),
     [tab, setTab] = useState(
       params.get("aba") === "frequencia" ? "frequencia" : "notas",
     );

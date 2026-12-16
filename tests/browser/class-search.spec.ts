@@ -1,0 +1,32 @@
+import {test,expect} from "@playwright/test";
+test("direção pesquisa turmas e alunos, filtra e consulta média individual",async({page})=>{
+ await page.goto("/portal");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ const stat=page.locator(".class-average-stat");
+ await expect(stat).toContainText("Selecione uma turma para consultar");
+ await stat.getByLabel("Turma",{exact:true}).selectOption("c3");
+ await stat.getByLabel("Bimestre",{exact:true}).selectOption("4");
+ await expect(stat).toContainText("Nenhuma nota completa neste bimestre");
+ await stat.getByLabel("Bimestre",{exact:true}).selectOption("1");
+ await expect(stat).toContainText("20 de 20 alunos com notas completas");
+ await stat.getByRole("link",{name:"Ver notas"}).click();
+ await expect(page.getByRole("combobox",{name:"Período"})).toHaveValue("1");
+ await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();
+ const search=page.getByRole("textbox",{name:"Pesquisar turmas"});
+ await search.fill("camila");await expect(page.locator(".class-card")).toHaveCount(1);await expect(page.locator(".class-card")).toContainText("Semente");
+ await search.fill("girassol");await page.getByLabel("Turno",{exact:true}).selectOption("Tarde");await expect(page.getByRole("heading",{name:"Nenhuma turma encontrada"})).toBeVisible();
+ await page.getByRole("button",{name:"Limpar filtros"}).click();await expect(page.locator(".class-card")).toHaveCount(3);
+ await page.getByLabel("Turno",{exact:true}).selectOption("Manhã");await expect(page.locator(".class-card")).toHaveCount(2);
+ await page.getByLabel("Situação",{exact:true}).selectOption("archived");await expect(page.locator(".class-card")).toHaveCount(0);
+ await page.getByRole("button",{name:"Mostrar todas"}).click();await search.fill("girassol");await page.getByRole("link",{name:"Acompanhar turma"}).click();
+ await page.getByRole("textbox",{name:"Pesquisar aluno nesta turma"}).fill("alice");await expect(page.locator("tbody tr")).toHaveCount(1);
+});
+test("busca do painel e média da professora no primeiro bimestre",async({page})=>{
+ await page.goto("/portal");await page.getByRole("button",{name:/Beatriz Lima/}).click();await expect(page.getByLabel("Senha",{exact:true})).toHaveValue("senha123");await page.getByRole("button",{name:"Entrar",exact:true}).click();
+ const stat=page.locator(".class-average-stat");await expect(stat.getByLabel("Turma",{exact:true})).toHaveValue("c3");await expect(stat.getByLabel("Bimestre",{exact:true})).toHaveValue("1");
+ await expect(stat).toContainText("20 de 20 alunos com notas completas");
+ await page.getByRole("textbox",{name:"Pesquisar minhas turmas"}).fill("semente");await expect(page.locator(".class-row")).toHaveCount(0);
+ await page.getByRole("textbox",{name:"Pesquisar minhas turmas"}).fill("horizonte");await expect(page.locator(".class-row")).toHaveCount(1);
+});
+test("filtros de turmas no mobile",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto("/portal/turmas");await page.getByRole("button",{name:/Eridiana Maria/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("textbox",{name:"Pesquisar turmas"}).fill("horizonte");await expect(page.locator(".class-card")).toHaveCount(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight, GraduationCap, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, Users, Search } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import type {DemoStudent} from "./data";
 import {useDemo} from "./context";
 import {ClassForm,StudentForm} from "./ManageForms";
 import { PageHeading, StudentTable, StudentModal } from "./ui";
+import {matchesClass,normalizeSearch} from "./class-search";
 
 export default function ClassList() {
   const {classes,students,teachers,links,setLinks,setNotice,manageStudents,setManageStudents,role}=useDemo();
@@ -14,6 +15,9 @@ export default function ClassList() {
   const id = pathname.split("/")[3];
   const selected = classes.find((c) => c.id === id);
   const [student, setStudent] = useState<DemoStudent | null>(null);
+  const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[year,setYear]=useState("all"),[status,setStatus]=useState("all"),[studentQuery,setStudentQuery]=useState("");
+  const filtered=classes.filter(c=>matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name))&&(shift==="all"||shift===c.shift)&&(year==="all"||year===String(c.school_year))&&(status==="all"||(status==="active"?c.active:!c.active)));
+  const clear=()=>{setQuery("");setShift("all");setYear("all");setStatus("all");};
   return (
     <>
       <PageHeading
@@ -50,14 +54,24 @@ export default function ClassList() {
           {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
           <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
           <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>}
+          <div className="filter-bar class-student-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar aluno nesta turma" placeholder="Pesquisar aluno pelo nome" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/></label>{studentQuery&&<button className="secondary-button" onClick={()=>setStudentQuery("")}>Limpar busca</button>}</div>
           <StudentTable
-            rows={students.filter((s) => s.classId === selected.id)}
+            rows={students.filter((s) => s.classId === selected.id && normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery)))}
             onSelect={setStudent}
           />
         </>
       ) : (
-        <div className="class-cards">
-          {classes.map((c, i) => (
+        <>
+        <div className="filter-bar class-filters">
+          <label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar turmas" placeholder="Nome, ano, turno ou professora" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+          <label className="filter-field"><span>Turno</span><select value={shift} onChange={e=>setShift(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.shift))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
+          <label className="filter-field"><span>Ano letivo</span><select value={year} onChange={e=>setYear(e.target.value)}><option value="all">Todos</option>{[...new Set(classes.map(c=>c.school_year))].sort((a,b)=>b-a).map(y=><option key={y} value={y}>{y}</option>)}</select></label>
+          <label className="filter-field"><span>Situação</span><select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todas</option><option value="active">Ativas</option><option value="archived">Arquivadas</option></select></label>
+          {(query||shift!=="all"||year!=="all"||status!=="all")&&<button className="secondary-button" onClick={clear}>Limpar filtros</button>}
+        </div>
+        <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.length} turmas</p>
+        {filtered.length===0?<div className="white-panel empty-state"><Search size={28}/><h3>Nenhuma turma encontrada</h3><p>Tente outro nome ou limpe os filtros.</p><button className="secondary-button" onClick={clear}>Mostrar todas</button></div>:<div className="class-cards">
+          {filtered.map((c) => {const i=classes.indexOf(c);return (
             <article className="class-card" key={c.id}>
               <div
                 className={`class-card-art ${["sage", "peach", "lavender"][i%3]}`}
@@ -79,8 +93,9 @@ export default function ClassList() {
                 </Link>
               </div>
             </article>
-          ))}
-        </div>
+          );})}
+        </div>}
+        </>
       )}
       {student && (
         <StudentModal student={student} onClose={() => setStudent(null)} />
