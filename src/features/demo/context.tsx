@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import {
   initialActivities, DEMO_DATE, FIRST_TERM_DATE,
-  classes as initialClasses, students as initialStudents, gradeKey, type DemoStudent,
+  classes as initialClasses, students as initialStudents, gradeKey, subjects, type DemoStudent,
   makeAttendance,
   makeGrades,
   type AttendanceBook,
@@ -47,7 +47,7 @@ function useDemoState() {
   function saveStudent(student:DemoStudent){
     if(!allowedClass(student.classId)|| (students.some(s=>s.id===student.id&&!allowedClass(s.classId))))return;
     setStudents(rows=>rows.some(s=>s.id===student.id)?rows.map(s=>s.id===student.id?student:s):[...rows,student]);
-    setGrades(old=>{const next={...old};for(const term of [1,2,3,4])next[gradeKey(student.id,term)]??={activity:"",exam:""};return next;});
+    setGrades(old=>{const next={...old};for(const subject of subjects)for(const term of [1,2,3,4])next[gradeKey(student.id,term,subject.id)]??={activity:"",exam:""};return next;});
     setRevision(v=>v+1);setNotice("Aluno atualizado nesta sessão.");
   }
   function saveClass(schoolClass:SchoolClass,responsibleId?:string){

@@ -5,7 +5,9 @@ import {Link} from "react-router-dom";
 import {ageLabel,birthLabel,isBirthday,useSchoolToday} from "./birthdays";
 import { useDemo } from "./context";
 import {gradeOptions,isEarlyEducation} from "./class-search";
-import { gradeKey, initials, type DemoStudent } from "./data";
+import { gradeKey, initials, subjects,defaultSubject,type DemoStudent } from "./data";
+import {ReportContent} from "./Reports";
+import {attendanceSummary,formatPercent} from "./academic";
 import {StudentForm} from "./ManageForms";
 import { average, parseScore } from "../../shared/academic/utils";
 export function PageHeading({
@@ -71,6 +73,8 @@ export function ClassSelect({
     </label>
   );
 }
+
+export function SubjectSelect({value,onChange}:{value:string;onChange:(value:string)=>void}){return <label className="filter-field"><span>Componente curricular</span><select aria-label="Componente curricular" value={value} onChange={e=>onChange(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>;}
 
 export function TermSelect({
   value,
@@ -177,14 +181,18 @@ export function StudentModal({
   const today=useSchoolToday();
   const [editing,setEditing]=useState(false);
   const [term, setTerm] = useState(activeTerm);
-  const grade=grades[gradeKey(current.id,term)]??{activity:"",exam:""};
+  const [subject,setSubject]=useState<string>(defaultSubject);
+  const [report,setReport]=useState(false);
+  const schoolClass=classes.find(c=>c.id===current.classId);
+  const summary=attendanceSummary(attendance,current.id,schoolClass?.school_year);
+  const grade=grades[gradeKey(current.id,term,subject)]??{activity:"",exam:""};
   const score = average(parseScore(grade.activity), parseScore(grade.exam));
   const records = Object.entries(attendance).filter(([key]) =>
     key.startsWith(`${student.id}:`),
   );
   return (
-    <Modal title="Acompanhamento do aluno" onClose={onClose}>
-      {editing?<StudentForm student={current} embedded onClose={()=>setEditing(false)}/>:<>
+    <Modal title={report?"Boletim individual":"Acompanhamento do aluno"} onClose={onClose}>
+      {report?<><button className="text-link report-back" onClick={()=>setReport(false)}>Voltar ao perfil</button><ReportContent student={current}/></>:editing?<StudentForm student={current} embedded onClose={()=>setEditing(false)}/>:<>
       <div className="student-modal-title">
         <Avatar student={current} />
         <div>
@@ -194,8 +202,8 @@ export function StudentModal({
       </div>
       <p>Nascimento: {birthLabel(current.birth_date)} · {ageLabel(current.birth_date,today)} · <span className={`status-pill ${current.active?"":"inactive"}`}>{current.active?"Matrícula ativa":"Matrícula inativa"}</span></p>
       {current.active&&isBirthday(current.birth_date,today)&&<p className="birthday-chip"><Cake size={16} aria-hidden="true"/> Hoje é aniversário de {current.full_name.split(" ")[0]}!</p>}
-      <button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button>
-      {isEarlyEducation(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><TermSelect value={term} onChange={setTerm} />
+      <div className="student-profile-actions"><button className="secondary-button" onClick={()=>setEditing(true)}>Editar aluno / matrícula</button><button className="button" onClick={()=>setReport(true)}>Boletim individual</button></div>
+      {isEarlyEducation(classes.find(c=>c.id===current.classId)?.grade_level??"") ? <p>Educação Infantil: avaliação descritiva a definir.</p> : <><div className="form-columns student-record-filters"><SubjectSelect value={subject} onChange={setSubject}/><TermSelect value={term} onChange={setTerm}/></div>
       <div className="student-summary">
         <div>
           <span>Atividade</span>
@@ -210,7 +218,8 @@ export function StudentModal({
           <strong>{score?.toFixed(1).replace(".", ",") ?? "—"}</strong>
         </div>
       </div></>}
-      <h3>Frequência registrada na sessão</h3>
+      <h3>Frequência acumulada</h3>
+      <p className="student-frequency-highlight">Presença registrada: <strong>{formatPercent(summary.percent)}</strong> · {summary.total} chamadas registradas</p>
       <p>
         {records.filter(([, v]) => v === "present").length} presenças ·{" "}
         {records.filter(([, v]) => v === "absent").length} faltas ·{" "}

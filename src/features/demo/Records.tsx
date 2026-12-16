@@ -11,12 +11,13 @@ import {
 import { useDemo } from "./context";
 import {
   attendanceKey,
-  gradeKey,
+  gradeKey, defaultSubject, subjects, subjectLabel,
   type Scores,
 } from "./data";
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
-import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter } from "./ui";
+import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter, SubjectSelect } from "./ui";
+import {AttendanceSummaryTable} from "./Reports";
 
 
 export default function Records() {
@@ -52,11 +53,14 @@ function ClassRecords({classId}:{classId:string}) {
   const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
   const [tab,setTab]=useState(params.get("aba")==="frequencia"?"frequencia":"notas");
   const infant=isEarlyEducation(selected.grade_level);
+  const [subject,setSubject]=useState<string>(subjects.some(s=>s.id===params.get("disciplina"))?params.get("disciplina")!:defaultSubject);
+  const [dirty,setDirty]=useState(false);
+  const switchFilter=(action:()=>void)=>{if(dirty&&!window.confirm("Há notas não salvas. Deseja descartar as alterações?"))return;setDirty(false);action();};
   return (<>
     <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
-    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`}><ArrowLeft size={16}/> Escolher outra turma</Link>
+    <Link className="text-link back-link" to={`/portal/notas?aba=${tab}`} onClick={e=>{if(dirty&&!window.confirm("Há notas não salvas. Deseja descartar as alterações?"))e.preventDefault();}}><ArrowLeft size={16}/> Escolher outra turma</Link>
     <div className="filter-bar record-context">
-      {tab==="notas"&&!infant&&<TermSelect value={term} onChange={setTerm}/>}
+      {tab==="notas"&&!infant&&<><SubjectSelect value={subject} onChange={v=>switchFilter(()=>setSubject(v))}/><TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/></>}
       <span className="filter-hint">{infant?"Educação Infantil":"Ensino Fundamental"}{!selected.active?" · Turma arquivada":""}</span>
     </div>
       <div className="record-tabs" role="tablist" aria-label="Tipo de registro">
@@ -65,7 +69,7 @@ function ClassRecords({classId}:{classId:string}) {
           role="tab"
           aria-selected={tab === "notas"}
           aria-controls="record-panel"
-          onClick={() => setTab("notas")}
+          onClick={() => {if(tab!=="notas")switchFilter(()=>setTab("notas"));}}
         >
           <ChartNoAxesColumnIncreasing size={18} />
           Notas
@@ -75,7 +79,7 @@ function ClassRecords({classId}:{classId:string}) {
           role="tab"
           aria-selected={tab === "frequencia"}
           aria-controls="record-panel"
-          onClick={() => setTab("frequencia")}
+          onClick={() => {if(tab!=="frequencia")switchFilter(()=>setTab("frequencia"));}}
         >
           <ClipboardCheck size={18} />
           Frequência
@@ -84,24 +88,24 @@ function ClassRecords({classId}:{classId:string}) {
       <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (
           <Grades
-            key={`${revision}-${classId}-${term}`}
+            key={`${revision}-${classId}-${term}-${subject}`}
             classId={classId}
-            term={term}
+            term={term} subject={subject} onDirty={setDirty}
           />
         ) : (
-          <Attendance key={`${revision}-${classId}`} classId={classId} />
+          <><Attendance key={`${revision}-${classId}`} classId={classId}/><details className="white-panel management-panel attendance-accumulated"><summary>Frequência acumulada da turma</summary><AttendanceSummaryTable classId={classId}/></details></>
         )}
       </section>
     </>
   );
 }
 
-function Grades({ classId, term }: { classId: string; term: number }) {
-  const { grades, setGrades, setNotice,students,classes } = useDemo();
+function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subject:string;onDirty:(dirty:boolean)=>void}){
+  const { grades, setGrades, setNotice,students,classes,minimum } = useDemo();
   const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const [draft, setDraft] = useState<Record<string, Scores>>(() =>
       Object.fromEntries(
-        rows.map((s) => [s.id, { ...(grades[gradeKey(s.id, term)]??{activity:"",exam:""}) }]),
+        rows.map((s) => [s.id, { ...(grades[gradeKey(s.id, term,subject)]??{activity:"",exam:""}) }]),
       ),
     ),
     [dirty, setDirty] = useState(false),
@@ -124,13 +128,13 @@ function Grades({ classId, term }: { classId: string; term: number }) {
       const next = { ...grades };
       rows.forEach((s) => {
         const g = draft[s.id];
-        next[gradeKey(s.id, term)] = {
+        next[gradeKey(s.id, term,subject)] = {
           activity: parseScore(g.activity)?.toString() ?? "",
           exam: parseScore(g.exam)?.toString() ?? "",
         };
       });
       setGrades(next);
-      setDirty(false);
+      setDirty(false);onDirty(false);
       setError("");
       setNotice("Notas salvas.");
     } catch (e) {
@@ -142,9 +146,9 @@ function Grades({ classId, term }: { classId: string; term: number }) {
       <div className="panel-title">
         <div>
           <h2>Registros de aprendizagem</h2>
-          <p>{term}º bimestre · notas de 0 a 10</p>
+          <p>{subjectLabel(subject)} · {term}º bimestre · notas de 0 a 10</p>
         </div>
-        <span className="status-pill neutral">{rows.length} alunos</span>
+        <span className="status-pill neutral">{scores.filter(s=>s!==null).length}/{rows.length} completos</span>
       </div>
       <div className="record-search-tools"><ListSearch label="Pesquisar aluno nas notas" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Registro</span><select aria-label="Filtrar registro de notas" value={gradeStatus} onChange={e=>setGradeStatus(e.target.value)}><option value="all">Todos</option><option value="pending">Incompletos</option><option value="complete">Completos</option></select></label></div>
       {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
@@ -182,7 +186,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
                           ...draft,
                           [s.id]: { ...draft[s.id], [field]: e.target.value },
                         });
-                        setDirty(true);
+                        setDirty(true);onDirty(true);
                       }}
                     />
                   </td>
@@ -194,7 +198,7 @@ function Grades({ classId, term }: { classId: string; term: number }) {
                 </td>
                 <td>
                   <span
-                    className={`status-pill ${scores[i] === null ? "neutral" : scores[i]! < 7 ? "attention" : ""}`}
+                    className={`status-pill ${scores[i] === null ? "neutral" : scores[i]! < minimum ? "attention" : ""}`}
                   >
                     {scores[i] === null
                       ? "Incompleto"

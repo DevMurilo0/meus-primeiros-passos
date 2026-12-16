@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import { useDemo } from "./context";
-import { attendanceKey, gradeKey, dateLabel } from "./data";
+import { attendanceKey, gradeKey, dateLabel, defaultSubject } from "./data";
 import { average, parseScore } from "../../shared/academic/utils";
 import {matchesClass} from "./class-search";
-import {BirthdayNotice} from "./ui";
+import {BirthdayNotice,SubjectSelect} from "./ui";
 import {useSchoolToday} from "./birthdays";
 
 export default function Dashboard() {
@@ -33,10 +33,11 @@ export default function Dashboard() {
   const [classQuery,setClassQuery]=useState("");
   const [chosenClass,setChosenClass]=useState("");
   const [term,setTerm]=useState(activeTerm);
+  const [subject,setSubject]=useState<string>(defaultSubject);
   const selectedClass=classes.find(c=>c.id===(classes.length===1?classes[0].id:chosenClass));
   const classStudents=students.filter(s=>s.classId===selectedClass?.id);
   const descriptive=isEarlyEducation(selectedClass?.grade_level??"");
-  const scores=descriptive?[]:classStudents.map(s=>grades[gradeKey(s.id,term)]).map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
+  const scores=descriptive?[]:classStudents.map(s=>grades[gradeKey(s.id,term,subject)]).map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
   const mean=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const visibleClasses=classes.filter(c=>matchesClass(c,classQuery));
   return (
@@ -101,9 +102,10 @@ export default function Dashboard() {
           <span className="stat-label">Média por turma</span>
           <label className="filter-field"><span>Turma</span><select aria-label="Turma" value={selectedClass?.id??""} onChange={e=>setChosenClass(e.target.value)}><option value="" disabled>Selecione uma turma</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="filter-field"><span>Bimestre</span><select aria-label="Bimestre" value={term} onChange={e=>setTerm(Number(e.target.value))}>{[1,2,3,4].map(t=><option key={t} value={t}>{t}º bimestre</option>)}</select></label>
+          <SubjectSelect value={subject} onChange={setSubject}/>
           <strong aria-live="polite">{mean?.toFixed(1).replace(".",",")??"—"}</strong>
           <small>{!selectedClass?"Selecione uma turma para consultar":descriptive?"Avaliação descritiva":scores.length?`${scores.length} de ${classStudents.length} alunos com notas completas`:"Nenhuma nota completa neste bimestre"}</small>
-          {selectedClass&&!descriptive&&<Link className="text-link" to={`/portal/notas?turma=${selectedClass.id}&bimestre=${term}`}>Ver notas <ArrowRight size={14}/></Link>}
+          {selectedClass&&!descriptive&&<Link className="text-link" to={`/portal/notas?turma=${selectedClass.id}&bimestre=${term}&disciplina=${subject}`}>Ver notas <ArrowRight size={14}/></Link>}
         </article>
       </div>
       <div className="dashboard-grid">
