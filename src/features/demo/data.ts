@@ -97,28 +97,24 @@ export type DemoActivity = {
 };
 export type GradeBook = Record<string, Scores>;
 export type AttendanceBook = Record<string, AttendanceRecord["status"]>;
-export const gradeKey = (id: string, term: number) => `${id}:${term}`;
+// Componentes ilustrativos dos anos iniciais; a matriz oficial deverá ser confirmada.
+export const subjects=[
+ {id:"portugues",label:"Língua Portuguesa"},{id:"matematica",label:"Matemática"},{id:"ciencias",label:"Ciências"},{id:"historia",label:"História"},{id:"geografia",label:"Geografia"},{id:"arte",label:"Arte"},{id:"educacao-fisica",label:"Educação Física"}
+] as const;
+export const defaultSubject=subjects[0].id;
+export const gradeKey = (id:string,term:number,subject:string=defaultSubject) => `${id}:${term}:${subject}`;
+export const subjectLabel=(id:string)=>subjects.find(s=>s.id===id)?.label??"Língua Portuguesa";
 export const attendanceKey = (id: string, date: string) => `${id}:${date}`;
-export function makeGrades(): GradeBook {
-  return Object.fromEntries(
-    students.flatMap((s, i) =>
-      [1, 2, 3, 4].map((term) => [
-        gradeKey(s.id, term),
-        {
-          activity: s.classId==="c3"&&term>1 ? "" : String(7 + ((i + term) % 7) * 0.5),
-          exam: s.classId==="c3"&&term>1 ? "" : String(6 + ((i * 2 + term) % 9) * 0.5),
-        },
-      ]),
-    ),
-  );
+export function makeGrades():GradeBook{
+ return Object.fromEntries(students.flatMap((s,i)=>subjects.flatMap((subject,si)=>[1,2,3,4].map(term=>[
+ gradeKey(s.id,term,subject.id),{activity:s.classId==="c3"&&term>1?"":String(7+((i+term+si*2)%7)*.5),exam:s.classId==="c3"&&term>1?"":String(6+((i*2+term+si*3)%9)*.5)}
+ ]))));
 }
-export function makeAttendance(): AttendanceBook {
-  return Object.fromEntries(
-    students.map((s, i) => [
-      attendanceKey(s.id, s.classId==="c3"?FIRST_TERM_DATE:DEMO_DATE),
-      i % 13 === 0 ? "absent" : i % 19 === 0 ? "justified" : "present",
-    ]),
-  );
+export function makeAttendance():AttendanceBook{
+ const dates=["2026-02-10","2026-02-11","2026-03-10","2026-03-11","2026-03-26","2026-05-12","2026-06-10","2026-08-12","2026-09-15","2026-10-19"];
+ return Object.fromEntries(students.flatMap((s,i)=>[...dates.filter(d=>s.classId!=="c3"||d<FIRST_TERM_DATE),s.classId==="c3"?FIRST_TERM_DATE:DEMO_DATE].map((date,di,all)=>[
+ attendanceKey(s.id,date),di===all.length-1?(i%13===0?"absent":i%19===0?"justified":"present"):(i+di*3)%13===0?"absent":(i+di*2)%17===0?"justified":"present"
+ ])));
 }
 export const initialActivities: DemoActivity[] = [
   {
