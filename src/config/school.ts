@@ -33,6 +33,41 @@ export const school = {
   whatsapp: "https://wa.me/5581994219573",
   email: null,
 };
+export const explorePaths = [
+  {
+    name: 'Conhecer a escola',
+    eyebrow: '01 · Nossas unidades',
+    title: 'Estamos mais perto de você.',
+    description: 'Conheça a localização das duas unidades da escola em Gravatá e encontre o caminho para uma visita.',
+    photo: 'abraco-em-familia',
+    alt: 'Família abraçada em um momento da comunidade escolar.',
+    to: '#localizacao',
+    action: 'Conhecer a escola',
+    icon: 'map',
+  },
+  {
+    name: 'Ver momentos reais',
+    eyebrow: '02 · Nosso dia a dia',
+    title: 'Memórias que merecem ser vistas.',
+    description: 'Acompanhe as atividades, os encontros e as descobertas das crianças no Instagram da escola.',
+    photo: 'semana-maluca-sorrisos',
+    alt: 'Fotografias coloridas da Semana Maluca, publicadas pela escola.',
+    to: school.instagram,
+    action: 'Ver no Instagram',
+    icon: 'camera',
+  },
+  {
+    name: 'Informações sobre matrículas',
+    eyebrow: '03 · Seu próximo passo',
+    title: 'Uma nova história começa aqui.',
+    description: 'Converse com a equipe para tirar dúvidas sobre vagas, turmas, matrículas e conhecer melhor a escola.',
+    photo: 'comunidade-reunida',
+    alt: 'Comunidade da Escola Meus Primeiros Passos reunida em um evento.',
+    to: school.whatsapp,
+    action: 'Conversar pelo WhatsApp',
+    icon: 'message',
+  },
+] as const;
 export const discoveries = [
   {
     id: "imaginar",
@@ -73,10 +108,10 @@ export const questions = [
     contact: true,
   },
   {
-    question: "O que posso explorar no Portal do Professor?",
+    question: "Como saber mais sobre matrículas?",
     answer:
-      "Esta proposta inclui um ambiente de demonstração com turmas, alunos, notas, frequência e atividades fictícias. Você pode experimentar os recursos selecionando um perfil e confirmando em Entrar, ou usando e-mail e senha de teste, sem criar uma conta real.",
-    contact: false,
+      "Entre em contato com a escola pelo WhatsApp para consultar a disponibilidade de vagas, os documentos necessários e as informações sobre matrículas.",
+    contact: true,
   },
 ];
 
