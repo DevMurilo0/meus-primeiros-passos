@@ -1,44 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BookOpen, Camera, GraduationCap, Sparkles } from 'lucide-react';
+import { MapPin, Camera, MessageCircle, Sparkles } from 'lucide-react';
+import { explorePaths as paths } from '../config/school';
 import { SchoolPhoto } from './SchoolPhoto';
 import { Flower } from './PlayfulArt';
 
-const paths = [
-  {
-    name: 'Conhecer a escola',
-    eyebrow: '01 · Nossa escola',
-    title: 'Tudo começa com acolhimento.',
-    description: 'Conheça a proposta, as descobertas e o jeito como a escola apresenta sua história.',
-    photo: 'abraco-em-familia',
-    alt: 'Família abraçada em um momento da comunidade escolar.',
-    to: '#escola',
-    action: 'Conhecer a escola',
-    icon: BookOpen
-  },
-  {
-    name: 'Ver momentos reais',
-    eyebrow: '02 · Nosso álbum',
-    title: 'Memórias que merecem ser vistas.',
-    description: 'Uma coleção de encontros e atividades reais compartilhadas pela instituição.',
-    photo: 'semana-maluca-sorrisos',
-    alt: 'Fotografias coloridas da Semana Maluca, publicadas pela escola.',
-    to: '#momentos',
-    action: 'Abrir o álbum',
-    icon: Camera
-  },
-  {
-    name: 'Explorar o portal',
-    eyebrow: '03 · Nossa proposta',
-    title: 'Um olhar atento a cada passo.',
-    description: 'Navegue pela demonstração do Portal do Professor com informações inteiramente fictícias.',
-    photo: 'comunidade-reunida',
-    alt: 'Comunidade da Escola Meus Primeiros Passos reunida em um evento.',
-    to: '/portal',
-    action: 'Experimentar o portal',
-    icon: GraduationCap
-  }
-] as const;
+const icons = { map: MapPin, camera: Camera, message: MessageCircle };
 
 export function ExplorePaths() {
   const [selected, setSelected] = useState(0);
@@ -50,9 +16,12 @@ export function ExplorePaths() {
         <h2 id="explore-title">Qual vai ser<br/><em>seu próximo passo?</em></h2>
         <p>Escolha por onde começar. Cada caminho revela um pouquinho mais dessa história.</p>
         <div className="explore-options" role="group" aria-label="Escolher caminho para explorar">
-          {paths.map((path,index) => <button key={path.name} type="button" aria-pressed={selected === index} className={selected === index ? 'explore-option selected' : 'explore-option'} onClick={() => setSelected(index)}>
-            <path.icon size={20}/><span>{path.name}</span><span className="explore-option-marker" aria-hidden="true"/>
-          </button>)}
+          {paths.map((path,index) => {
+            const Icon = icons[path.icon];
+            return <button key={path.name} type="button" aria-pressed={selected === index} className={selected === index ? 'explore-option selected' : 'explore-option'} onClick={() => setSelected(index)}>
+            <Icon size={20}/><span>{path.name}</span><span className="explore-option-marker" aria-hidden="true"/>
+          </button>;
+          })}
         </div>
       </div>
       <div className="explore-card" data-photo-motion="lift">
@@ -64,7 +33,7 @@ export function ExplorePaths() {
           <p>{active.description}</p>
           {active.to.startsWith('#')
             ? <a href={active.to} className="explore-card-link">{active.action}</a>
-            : <Link to={active.to} className="explore-card-link">{active.action}</Link>}
+            : <a href={active.to} target="_blank" rel="noopener noreferrer" className="explore-card-link">{active.action}</a>}
         </div>
       </div>
     </div>
