@@ -52,3 +52,39 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.hero-main-photo')).toHaveCSS('opacity', '1');
   });
 }
+
+const firstScreenSizes = [
+  [320, 568], [360, 640], [390, 740], [390, 844], [412, 915],
+  [600, 800], [768, 800], [768, 1024], [1024, 768],
+  [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [667, 375], [844, 390],
+];
+
+for (const [width, height] of firstScreenSizes) {
+  test(`hero inteiro na primeira tela em ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const outside = await page.locator('.hero, .hero [data-hero-motion], .hero figcaption').evaluateAll(nodes => {
+      return nodes.flatMap(node => {
+        const box = node.getBoundingClientRect();
+        return box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1
+          ? [`${node.getAttribute("class")}: ${Math.round(box.left)}, ${Math.round(box.top)}, ${Math.round(box.right)}, ${Math.round(box.bottom)}`]
+          : [];
+      });
+    });
+    expect(outside).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('todos os elementos do hero concluem a entrada sem rolar a página', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const elements = page.locator('.hero [data-hero-motion]');
+  await expect(elements.first()).toHaveAttribute('data-hero-seen', 'true');
+  await expect(page.locator('.hero [data-hero-motion][data-motion-pending]')).toHaveCount(0);
+  await expect.poll(() => elements.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '1'))).toBe(true);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

@@ -89,3 +89,7 @@ Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. At
 
 - O recorte circular da foto menor preserva o registro original; quatro adesivos de papel colorido decoram as bordas da composição, sem sobrepor texto ou controles.
 - Entradas escalonadas por elemento no hero, com movimentos curtos e amortecidos. Fotos fora do viewport são preparadas antes da pintura e reveladas a partir da opacidade zero apenas na interseção; o HTML estático usa um boot com fallback de segurança. Teclado e movimento reduzido continuam acessíveis. Não há novas animações contínuas.
+
+## Hero na primeira dobra
+
+A composição passa a usar a altura útil da janela (`svh`), descontando o cabeçalho e ajustando título, espaçamentos, colagem, adesivos e legendas por largura e altura. Em paisagem de celular, o conteúdo pode usar duas colunas. Telas extremamente baixas e ajustes de ampliação do texto continuam com rolagem natural, para que não haja corte de conteúdo.
