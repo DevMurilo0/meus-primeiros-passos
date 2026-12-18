@@ -24,17 +24,27 @@ test('rodapé informa autoria, localização, mapa e rota real', async ({ page }
   await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Onde estamos' })).toBeVisible();
 });
 
-test('seletor muda conteúdo e destino, permitindo explorar o portal', async ({ page }) => {
+test('seletor mantém navegação no cartão e direciona famílias para mapa, Instagram e matrículas', async ({ page }) => {
   await page.goto('/');
   const options = page.getByRole('group', { name: 'Escolher caminho para explorar' });
+  const card = page.locator('.explore-card');
+  const initialUrl = page.url();
   await expect(options.getByRole('button', { name: 'Conhecer a escola' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.getByRole('link', { name: 'Conhecer a escola' })).toHaveAttribute('href', '#localizacao');
   await options.getByRole('button', { name: 'Ver momentos reais' }).click();
-  await expect(page.getByRole('heading', { name: 'Memórias que merecem ser vistas.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Abrir o álbum' })).toHaveAttribute('href', '#momentos');
-  await options.getByRole('button', { name: 'Explorar o portal' }).click();
-  await expect(page.getByRole('heading', { name: 'Um olhar atento a cada passo.' })).toBeVisible();
-  await page.getByRole('link', { name: 'Experimentar o portal' }).click();
-  await expect(page.getByRole('heading', { name: 'Portal do Professor' })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Memórias que merecem ser vistas.' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Ver no Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/escola_meus_primeiros_passos/');
+  await expect(card.getByRole('link', { name: 'Ver no Instagram' })).toHaveAttribute('target', '_blank');
+  await options.getByRole('button', { name: 'Informações sobre matrículas' }).click();
+  await expect(card.getByRole('link', { name: 'Conversar pelo WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5581994219573');
+  await expect(options.getByRole('button', { name: 'Explorar o portal' })).toHaveCount(0);
+  await options.getByRole('button', { name: 'Conhecer a escola' }).click();
+  expect(page.url()).toBe(initialUrl);
+  await card.getByRole('link', { name: 'Conhecer a escola' }).click();
+  await expect(page.locator('#localizacao')).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'O que posso explorar no Portal do Professor?' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Como saber mais sobre matrículas?' }).click();
+  await expect(page.locator('#faq-2').getByRole('link', { name: 'Fale com a escola pelo WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5581994219573');
 });
 
 test('menu principal mantém destinos e hover visível', async ({ page }) => {
