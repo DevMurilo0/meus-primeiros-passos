@@ -1130,7 +1130,7 @@
   .site .brand-sticker:hover .brand-sticker-paper { filter: drop-shadow(-2px 7px 0 #ffc04c) drop-shadow(0 8px 12px #55371a16); }
 }
 
-/* Marca restaurada: compensação da margem transparente do arquivo HD,
+/* Marca colorida: dimensionamento da imagem transparente,
    sem mudar o papel, a posição ou o tamanho do adesivo aprovado. */
 .site .site-header .brand-sticker .brand-logo { width: 92%; inset: 3% auto auto 3%; }
 

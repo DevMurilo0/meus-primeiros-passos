@@ -4,7 +4,7 @@
 
 ## Identidade institucional
 
-A marca visual fornecida pelo solicitante foi preparada com transparência e incorporada como `public/assets/brand/logo-mpp.png`. `Brand.tsx` reaproveita essa imagem na navegação institucional, no rodapé, na entrada e na barra lateral do Portal do Professor. A versão colorida recebe uma pequena base creme na entrada violeta para legibilidade; o favicon usa o mesmo arquivo. Não foram recriados elementos da logo nem alteradas cores oficiais.
+A marca visual em alta resolução e fundo transparente fornecida pelo solicitante foi incorporada sem alterações como `public/assets/brand/logo-mpp-colorido.webp`. `Brand.tsx` reaproveita essa imagem na navegação institucional, no rodapé, na entrada e na barra lateral do Portal do Professor. A versão colorida recebe uma pequena base creme na entrada violeta para legibilidade; o favicon mantém o arquivo original `public/assets/brand/logo-mpp.png`. Não foram recriados elementos da logo nem alteradas cores oficiais.
 
 ## Conceito
 
@@ -96,7 +96,7 @@ A composição passa a usar a altura útil da janela (`svh`), descontando o cabe
 
 ## Marca integrada à abertura
 
-O estudo visual aprovado orienta a marca ampliada, em adesivo de papel creme com contorno orgânico, acento amarelo e lápis em miniatura. A própria marca oficial permanece intacta e única no cabeçalho; a decoração e o dimensionamento são CSS, com espaço reservado no texto do hero e ajuste pela altura disponível. O arquivo fornecido de 130 × 107 px continua sendo usado, sem reconstrução das letras ou dos desenhos por IA.
+O estudo visual aprovado orienta a marca ampliada, em adesivo de papel creme com contorno orgânico, acento amarelo e lápis em miniatura. A própria marca oficial permanece intacta e única no cabeçalho; a decoração e o dimensionamento são CSS, com espaço reservado no texto do hero e ajuste pela altura disponível. A imagem colorida de 1465 × 1073 px enviada posteriormente pelo solicitante substitui a imagem anterior, sem modificação dos pixels.
 
 ## Refinamentos de rotina e navegação
 

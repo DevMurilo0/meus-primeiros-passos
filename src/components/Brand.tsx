@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { school } from "../config/school";
 
 /**
- * Marca restaurada em alta resolução a partir do logotipo fornecido.
+ * Marca colorida em alta resolução fornecida pelo solicitante.
  * A identificação está dentro da própria imagem; o link fornece o nome acessível.
  */
 export function Brand({ portal = false, sticker = false }: { portal?: boolean; sticker?: boolean }) {
@@ -18,10 +18,10 @@ export function Brand({ portal = false, sticker = false }: { portal?: boolean; s
       {sticker && <span className="brand-sticker-paper" aria-hidden="true"/>}
       <img
         className="brand-logo"
-        src={publicAsset("/assets/brand/logo-mpp-hd.webp")}
+        src={publicAsset("/assets/brand/logo-mpp-colorido.webp")}
         alt=""
-        width={1448}
-        height={1086}
+        width={1465}
+        height={1073}
         decoding={sticker ? "sync" : "async"}
         fetchPriority={sticker ? "high" : undefined}
       />

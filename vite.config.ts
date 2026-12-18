@@ -28,7 +28,7 @@ export default defineConfig(({mode})=>{
     name:"mpp-hero-image-preload",
     transformIndexHtml:{order:"post",handler(html){
      const prefix=portable?".":"";
-     const preload = `<link rel="preload" as="image" type="image/webp" href="${prefix}/assets/brand/logo-mpp-hd.webp" fetchpriority="high" />\n<link rel="preload" as="image" type="image/avif" imagesrcset="${heroPhotoSources(prefix, 'avif')}" imagesizes="${heroPhotoSizes}" fetchpriority="high" />`;
+     const preload = `<link rel="preload" as="image" type="image/webp" href="${prefix}/assets/brand/logo-mpp-colorido.webp" fetchpriority="high" />\n<link rel="preload" as="image" type="image/avif" imagesrcset="${heroPhotoSources(prefix, 'avif')}" imagesizes="${heroPhotoSizes}" fetchpriority="high" />`;
      return html.replace("</head>", `<!-- hero-image-preload -->
 ${preload}
 <!-- /hero-image-preload -->
