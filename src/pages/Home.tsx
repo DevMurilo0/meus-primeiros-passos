@@ -51,7 +51,7 @@ export default function Home() {
       <div className="word-ribbon"><div className="ribbon-track" aria-hidden="true">{[0,1,2,3].map(i => <span key={i}>aprender <Flower/> brincar <Flower/> imaginar <Flower/> crescer <Flower/></span>)}</div><span className="sr-only">Aprender, brincar, imaginar, crescer.</span></div>
       <section id="escola" className="story-section">
         <div className="wrap story-grid">
-          <div className="story-visual" data-photo-motion="bloom"><SchoolPhoto id="abraco-em-familia" alt="Pai e filha abraçados durante um evento da comunidade escolar."/><span className="photo-label">Afeto que acompanha.</span><Flower className="story-flower"/></div>
+          <div className="story-visual" data-photo-motion="bloom"><SchoolPhoto id="brincar-e-descobrir" alt="Criança sorrindo durante uma atividade escolar."/><span className="photo-label">Afeto que acompanha.</span><Flower className="story-flower"/></div>
           <div className="story-copy"><h2 data-reveal>Amor no começo.<br/><em>Mundo pela frente.</em></h2><p className="large-copy" data-reveal>{school.positioning}</p><p data-reveal>{schoolEditorial.about}</p><p data-reveal>{schoolEditorial.intro}</p><a className="text-link" href={school.instagram} target="_blank" rel="noreferrer">Conheça nossa escola</a></div>
         </div>
         <Trail className="story-trail"/>

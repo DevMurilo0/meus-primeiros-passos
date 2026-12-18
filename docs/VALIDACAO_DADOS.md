@@ -81,3 +81,7 @@ Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e ane
 ### Canais de comunicação e conteúdo — 18/12/2026
 - WhatsApp informado diretamente pelo solicitante: (81) 99421-9573. Os atalhos de conversa, contato, visita e informações sobre turmas abrem `https://wa.me/5581994219573`. Registros, fotos e vídeos abrem o perfil ou a publicação original no Instagram. Rotas físicas continuam no Google Maps.
 - O perfil do Instagram exigiu login nesta consulta. O solicitante optou por aproveitar o acervo local já verificado, sem novos downloads ou imagens de outras escolas. A capa da atividade Cor Azul (Infantil I), já existente no projeto, agora integra a galeria sob “Atividades em sala”, com link direto para a publicação original. A capa é divulgada como vídeo externo, não arquivo de vídeo local. Não foram acrescentadas alegações sobre programas ou atividades não verificadas.
+
+
+### Renovação do acervo fotográfico — 18/12/2026
+- O perfil incorporado público oficial permitiu verificar seis novas publicações. Foram incorporadas cinco fotografias e uma fotografia extraída da capa do reel de confraternização; todas as fontes individuais estão no inventário. A foto do abraço deixa de ser exibida na homepage, galeria e cartão Open Graph. A galeria mantém seis fotos, com duas novas atividades em sala. Validar autorizações individuais das pessoas identificáveis antes da divulgação pública.

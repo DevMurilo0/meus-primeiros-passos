@@ -102,7 +102,7 @@ test('atividade Cor Azul aparece na galeria e leva à publicação original', as
   await expect(video).toBeVisible();
   await expect(video).toHaveAttribute('href','https://www.instagram.com/p/DJ6myLjgebw/');
   await page.getByRole('button',{name:'Atividades em sala',exact:true}).click();
-  await expect(page.locator('.photo-print')).toHaveCount(0);
+  await expect(page.locator('.photo-print')).toHaveCount(2);
   await expect(video).toBeVisible();
   expect(await video.locator('img').evaluate(async (el:HTMLImageElement)=>{await el.decode(); return el.naturalWidth===445;})).toBe(true);
   await page.getByRole('button',{name:'Semana Maluca',exact:true}).click();

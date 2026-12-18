@@ -5,7 +5,7 @@
     "source": "https://www.instagram.com/p/DcHT8nZCUxI/",
     "originalSlide": "DcHTwW5Ji8c",
     "subject": "Corrida do Dia dos Pais",
-    "use": "hero, comunidade e galeria",
+    "use": "hero, comunidade e descobertas",
     "crop": "1228x1152+106+0",
     "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
     "retrieved": "2026-10-21",
@@ -17,7 +17,7 @@
     "source": "https://www.instagram.com/p/DcHT8nZCUxI/",
     "originalSlide": "DcHTwU6poMJ",
     "subject": "Encontro de famílias na Corrida do Dia dos Pais",
-    "use": "nossa escola e galeria",
+    "use": "arquivo histórico — não exibido no site",
     "crop": "1228x1152+106+0",
     "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
     "retrieved": "2026-10-21",
@@ -94,5 +94,71 @@
     "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
     "retrieved": "2026-10-21",
     "method": "URL de mídia no embed público oficial do Instagram; sem login. Recorte e conversão, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "brincar-e-descobrir.webp",
+    "responsive": "brincar-e-descobrir-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/p/Dg9-xwlkTj-/",
+    "subject": "Criança sorrindo em atividade escolar",
+    "use": "nossa escola e prévia de compartilhamento",
+    "crop": null,
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "projeto-telas-turma.webp",
+    "responsive": "projeto-telas-turma-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/p/Dg06o5jjW1l/",
+    "subject": "Turma apresentando projeto sobre o impacto das telas na infância",
+    "use": "cartão conhecer a escola",
+    "crop": null,
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "projeto-telas-apresentacao.webp",
+    "responsive": "projeto-telas-apresentacao-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/p/Dg05VkXjcQz/",
+    "subject": "Alunos apresentando projeto sobre telas e redes sociais",
+    "use": "galeria",
+    "crop": null,
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "projeto-telas-terceiro-ano.webp",
+    "responsive": "projeto-telas-terceiro-ano-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/p/Dg04FhtjXq0/",
+    "subject": "Apresentação do projeto O Prejuízo das Telas, 3º ano – Unidade 02",
+    "use": "galeria",
+    "crop": null,
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "projeto-telas-infantil.webp",
+    "responsive": "projeto-telas-infantil-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/p/Dg0pu09IJ1b/",
+    "subject": "Infantil 02 – Unidade 02, projeto sobre o uso excessivo das telas",
+    "use": "cartão ver momentos reais",
+    "crop": null,
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
+  },
+  {
+    "file": "confraternizacao-quinto-ano.webp",
+    "responsive": "confraternizacao-quinto-ano-600.webp",
+    "source": "https://www.instagram.com/escola_meus_primeiros_passos/reel/DgtECLwtd1N/",
+    "subject": "Confraternização do 5º ano, capa de reel",
+    "use": "cartão informações sobre matrículas",
+    "crop": "640x498+0+0 (fotografia na capa do reel)",
+    "authorization": "Uso institucional autorizado pelo responsável no briefing. Validar autorizações individuais das pessoas identificáveis antes de divulgação pública.",
+    "retrieved": "2026-12-18",
+    "method": "Imagem/capa no perfil público incorporado oficial do Instagram, sem login; conversão WebP e redimensionamento, sem síntese ou alteração de pessoas."
   }
 ]

@@ -53,7 +53,7 @@ def main() -> None:
     x, y, w, h = 769, 77, 377, 438
     draw.rounded_rectangle((x+15, y+17, x+w+15, y+h+17), radius=32, fill="#292154")
     draw.rounded_rectangle((x-9, y-9, x+w+9, y+h+9), radius=32, fill=PAPER)
-    photo = Image.open(ASSETS / "school" / "abraco-em-familia.webp").convert("RGB")
+    photo = Image.open(ASSETS / "school" / "brincar-e-descobrir.webp").convert("RGB")
     photo = ImageOps.fit(photo, (w, h), method=Image.Resampling.LANCZOS, centering=(.5, .4))
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w, h), radius=24, fill=255)
