@@ -104,3 +104,6 @@ O estudo visual aprovado orienta a marca ampliada, em adesivo de papel creme com
 - Notas mostram aluno, atividade, avaliação e média; removidos coluna e filtro redundantes de registro. Chamada recebe justificativa opcional de uma linha (até 160 caracteres), salva apenas durante a sessão com a situação Justificada; não são enviados dados externos.
 - Ações de salvar permanecem ao alcance durante a rolagem de turmas longas. Navegação do portal abre no topo com entrada breve, e botões de seleção têm feedback de interação.
 - Descobertas e perguntas animam expansão e fechamento; imagens e legendas trocam com suavidade. Painéis recolhidos ficam inertes e movimento reduzido é respeitado. As duas unidades são selecionáveis e cada uma tem um link de mapa.
+
+## Abertura em sequência e canais
+A abertura tem intervalos de 135 ms entre os 18 elementos, com entrada elástica, pequeno estouro de bolha decorativo e conclusão em cerca de três segundos. O efeito é temporário, não interativo e desativado para movimento reduzido; elementos fora do hero mantêm a revelação por visibilidade. Conversa e pedidos de informação abrem o WhatsApp informado. O ato de ver registros e assistir à atividade Cor Azul segue para a publicação oficial no Instagram.

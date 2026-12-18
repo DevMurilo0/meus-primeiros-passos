@@ -44,7 +44,14 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);
  await menu.getByRole("button",{name:"Fechar menu"}).click();await expect(menu).toHaveAttribute("data-phase","closing");await expect(menu).toBeHidden();
  await trigger.click();await page.mouse.click(2,2);await expect(menu).toBeHidden();
- await trigger.click();await menu.getByRole("link",{name:"Vamos conversar"}).click();await expect(menu).toBeHidden();await expect(page.locator("#contato")).toBeFocused();
+ await trigger.click();
+ await page.context().route('https://wa.me/**', route => route.fulfill({contentType:'text/html',body:'<h1>WhatsApp</h1>'}));
+ const conversation = menu.getByRole("link",{name:"Vamos conversar"});
+ await expect(conversation).toHaveAttribute("href","https://wa.me/5581994219573");
+ const [chat] = await Promise.all([page.waitForEvent("popup"), conversation.click()]);
+ await expect(chat).toHaveURL("https://wa.me/5581994219573");
+ await chat.close();
+ await expect(menu).toBeHidden();await expect(trigger).toBeFocused();
  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
  await trigger.click();await menu.getByRole("link",{name:/Portal do Professor/}).click();await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
 });

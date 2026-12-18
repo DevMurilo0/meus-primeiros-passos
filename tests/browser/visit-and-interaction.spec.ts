@@ -83,3 +83,20 @@ test('descobertas e perguntas expandem e recolhem com animação', async ({page}
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(next).toHaveCSS('transition-duration','0s');
 });
+
+test('contato abre WhatsApp; registros e conteúdo abrem Instagram', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/');
+  const whatsapp = 'https://wa.me/5581994219573';
+  const instagram = 'https://www.instagram.com/escola_meus_primeiros_passos/';
+  await expect(page.locator('.desktop-nav').getByRole('link',{name:'Vamos conversar'})).toHaveAttribute('href',whatsapp);
+  await expect(page.locator('.hero').getByRole('link',{name:'Vamos conversar'})).toHaveAttribute('href',whatsapp);
+  await expect(page.getByRole('link',{name:'Converse sobre as turmas'})).toHaveAttribute('href',whatsapp);
+  await expect(page.getByRole('link',{name:'Diga oi pelo WhatsApp'})).toHaveAttribute('href',whatsapp);
+  await expect(page.getByRole('link',{name:/Converse pelo WhatsApp/})).toHaveAttribute('href',whatsapp);
+  await expect(page.getByRole('link',{name:/Nos acompanhe no Instagram/})).toHaveAttribute('href',instagram);
+  await expect(page.getByRole('link',{name:'Conheça nossa escola'})).toHaveAttribute('href',instagram);
+  await expect(page.getByRole('link',{name:'Veja esse encontro'})).toHaveAttribute('href','https://www.instagram.com/p/DcHT8nZCUxI/');
+  await expect(page.locator('#faq-0').getByRole('link',{name:'Fale com a escola pelo WhatsApp'})).toHaveAttribute('href',whatsapp);
+  for (const link of await page.locator('a[href^="https://wa.me/"]').all()) await expect(link).toHaveAttribute('target','_blank');
+});

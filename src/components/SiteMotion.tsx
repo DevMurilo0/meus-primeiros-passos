@@ -24,6 +24,7 @@ function seenAttribute(el: Element) {
 
 export function SiteMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  const burstLayer = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const container = root.current;
@@ -41,6 +42,7 @@ export function SiteMotion({ children }: { children: ReactNode }) {
       }
 
       const animations = new Set<Animation>();
+      const bursts = new Map<Element, HTMLElement>();
       const loops = [...container.querySelectorAll<HTMLElement | SVGElement>('.explore-flower,.footer-visit-sticker,.footer-map-flower')];
       const visibility = new IntersectionObserver(entries => {
         for (const entry of entries) entry.target.toggleAttribute('data-motion-idle', !entry.isIntersecting);
@@ -55,6 +57,34 @@ export function SiteMotion({ children }: { children: ReactNode }) {
           animations.delete(animation);
         }, { once: true });
         animation.addEventListener('cancel', () => animations.delete(animation), { once: true });
+        return animation;
+      };
+
+      // Cada entrada libera um pequeno brilho circular, como uma bolha
+      // estourando. A camada absoluta não altera geometria nem recebe cliques.
+      const bubble = (el: Element, bounds: DOMRect, delay: number) => {
+        const layer = burstLayer.current;
+        if (!layer || !bounds.width || !bounds.height) return;
+        const origin = container.getBoundingClientRect();
+        const spark = document.createElement('span');
+        const size = Math.max(34, Math.min(76, Math.min(bounds.width, bounds.height) * .72));
+        spark.className = 'hero-bubble-burst';
+        spark.setAttribute('data-hero-burst', '');
+        spark.style.width = spark.style.height = `${size}px`;
+        spark.style.left = `${bounds.left - origin.left + bounds.width * .7 - size / 2}px`;
+        spark.style.top = `${bounds.top - origin.top + bounds.height * .43 - size / 2}px`;
+        spark.style.setProperty('--bubble-color', ['#f25e72', '#ffbd4b', '#6554d8', '#25a9a2'][Math.round(delay / 135) % 4]);
+        layer.append(spark);
+        bursts.set(el, spark);
+        const motion = animate(spark, [
+          { opacity: 0, transform: 'scale(.25)' },
+          { opacity: .86, transform: 'scale(.62)', offset: .24 },
+          { opacity: .72, transform: 'scale(1.12)', offset: .46 },
+          { opacity: 0, transform: 'scale(1.7)' }
+        ], { duration: 510, delay: delay + 70, easing: 'ease-out' });
+        const remove = () => { spark.remove(); bursts.delete(el); };
+        motion.addEventListener('finish', remove, { once: true });
+        motion.addEventListener('cancel', remove, { once: true });
       };
 
       const reveal = (el: Element, immediate = false) => {
@@ -68,19 +98,27 @@ export function SiteMotion({ children }: { children: ReactNode }) {
         if (!immediate) {
           if (el.hasAttribute('data-hero-motion')) {
             const kind = el.getAttribute('data-hero-motion');
-            const delay = Math.max(0, Math.min(500, Number(el.getAttribute('data-hero-delay') || 0)));
+            // Intervalo de 135 ms entre elementos. As caudas suaves se
+            // sobrepõem, mas cada novo elemento tem seu próprio momento de pop.
+            const delay = Math.max(0, Math.min(2600, Number(el.getAttribute('data-hero-delay') || 0)));
+            const bounds = el.getBoundingClientRect();
             const frames: Keyframe[] = kind === 'pop'
-              ? [{ opacity: 0, transform: 'translateY(16px) rotate(-9deg) scale(.75)' },
-                 { opacity: 1, transform: 'translateY(-3px) rotate(2deg) scale(1.025)', offset: .78 },
+              ? [{ opacity: 0, transform: 'translateY(12px) rotate(-8deg) scale(.72)' },
+                 { opacity: .95, transform: 'translateY(1px) rotate(-2deg) scale(.91,1.05)', offset: .23 },
+                 { opacity: 1, transform: 'translateY(-3px) rotate(2deg) scale(1.055)', offset: .49 },
+                 { opacity: 1, transform: 'translateY(1px) rotate(-.5deg) scale(.99)', offset: .77 },
                  { opacity: 1, transform: 'none' }]
               : kind === 'photo'
-                ? [{ opacity: 0, transform: 'translateY(34px) rotate(-4deg) scale(.95)' },
-                   { opacity: 1, transform: 'translateY(-3px) rotate(1deg) scale(1.01)', offset: .83 },
+                ? [{ opacity: 0, transform: 'translateY(30px) rotate(-3deg) scale(.91)' },
+                   { opacity: .8, transform: 'translateY(9px) rotate(-1deg) scale(.98)', offset: .29 },
+                   { opacity: 1, transform: 'translateY(-3px) rotate(.8deg) scale(1.025)', offset: .62 },
                    { opacity: 1, transform: 'none' }]
-                : [{ opacity: 0, transform: 'translateY(20px) scale(.985)' },
-                   { opacity: 1, transform: 'translateY(-2px) scale(1.005)', offset: .82 },
+                : [{ opacity: 0, transform: 'translateY(18px) scale(.94)' },
+                   { opacity: .85, transform: 'translateY(4px) scale(.99,1.015)', offset: .27 },
+                   { opacity: 1, transform: 'translateY(-2px) scale(1.022)', offset: .57 },
                    { opacity: 1, transform: 'none' }];
-            animate(el, frames, { duration: kind === 'photo' ? 820 : 640, delay, easing: ease });
+            animate(el, frames, { duration: kind === 'photo' ? 900 : kind === 'pop' ? 780 : 720, delay, easing: ease });
+            bubble(el, bounds, delay);
           } else if (el.hasAttribute('data-photo-motion')) {
             const rawVariant = el.getAttribute('data-photo-motion') || 'rise';
             const variant: PhotoVariant = Object.prototype.hasOwnProperty.call(photoFrames, rawVariant)
@@ -146,6 +184,7 @@ export function SiteMotion({ children }: { children: ReactNode }) {
         const focused = event.target.closest(targets);
         if (!focused || !container.contains(focused)) return;
         reveal(focused, true);
+        bursts.get(focused)?.getAnimations().forEach(animation => animation.cancel());
         for (const animation of animations) {
           const target = (animation.effect as KeyframeEffect | null)?.target;
           if (target instanceof Element && (target === focused || focused.contains(target))) animation.cancel();
@@ -175,6 +214,8 @@ export function SiteMotion({ children }: { children: ReactNode }) {
         container.removeEventListener('focusin', onFocus);
         container.querySelectorAll('[data-motion-pending]').forEach(el => el.removeAttribute('data-motion-pending'));
         animations.forEach(animation => animation.cancel());
+        bursts.forEach(spark => spark.remove());
+        bursts.clear();
         cancelAnimationFrame(frame);
         window.removeEventListener('scroll', scroll);
         layers.forEach(el => { el.style.translate = ''; });
@@ -186,5 +227,5 @@ export function SiteMotion({ children }: { children: ReactNode }) {
     return () => { cleanup(); preference.removeEventListener('change', setup); };
   }, []);
 
-  return <div ref={root} data-site-motion="">{children}</div>;
+  return <div ref={root} data-site-motion="">{children}<div ref={burstLayer} className="hero-bubble-layer" aria-hidden="true"/></div>;
 }

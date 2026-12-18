@@ -29,7 +29,8 @@ export const school = {
   stages: ["Educação Infantil", "Ensino Fundamental · 1º ao 5º ano"],
   positioning: "Aprender com amor e propósito.",
   locations: schoolLocations,
-  phone: null,
+  phone: "+55 81 99421-9573",
+  whatsapp: "https://wa.me/5581994219573",
   email: null,
 };
 export const discoveries = [
@@ -62,17 +63,20 @@ export const questions = [
   {
     question: "Quais etapas de ensino a escola apresenta?",
     answer:
-      "O perfil público da escola apresenta Educação Infantil e Ensino Fundamental até o 5º ano. Consulte a equipe pelo Instagram para informações sobre turmas e disponibilidade.",
+      "O perfil público da escola apresenta Educação Infantil e Ensino Fundamental até o 5º ano. Consulte a equipe pelo WhatsApp para informações sobre turmas e disponibilidade.",
+    contact: true,
   },
   {
     question: "Como conhecer melhor a escola?",
     answer:
-      "No Instagram da Escola Meus Primeiros Passos você pode acompanhar as publicações e conversar diretamente com a equipe sobre uma visita.",
+      "Acompanhe as publicações no Instagram e fale diretamente com a equipe pelo WhatsApp para combinar uma visita.",
+    contact: true,
   },
   {
     question: "O que posso explorar no Portal do Professor?",
     answer:
       "Esta proposta inclui um ambiente de demonstração com turmas, alunos, notas, frequência e atividades fictícias. Você pode experimentar os recursos selecionando um perfil e confirmando em Entrar, ou usando e-mail e senha de teste, sem criar uma conta real.",
+    contact: false,
   },
 ];
 
@@ -85,6 +89,16 @@ export const schoolPhotos = [
   { id: 'semana-maluca-mochilas', title: 'Ideias fora da mochila', alt: 'Mochilas decoradas e crianças em uma colagem oficial da Semana Maluca.', event: 'Semana Maluca', source: 'https://www.instagram.com/p/DeeZjW_IN4A/', width: 899, height: 1200 },
   { id: 'comunidade-reunida', title: 'Juntos, vamos mais longe', alt: 'Famílias reunidas ao ar livre durante a Corrida do Dia dos Pais da escola.', event: 'Corrida do Dia dos Pais', source: 'https://www.instagram.com/p/DcHT8nZCUxI/', width: 1200, height: 1126 },
 ] as const;
+// Capa já verificada no projeto: o vídeo é assistido no Instagram, não simulado localmente.
+export const schoolFeaturedVideo = {
+  title: 'Descobrindo a cor azul',
+  event: 'Atividades em sala',
+  group: 'Infantil I',
+  description: 'Uma das descobertas compartilhadas pela turma do Infantil I: a atividade “Cor Azul”.',
+  photo: 'infantil-cor-azul',
+  alt: 'Capa do vídeo Cor Azul, do Infantil I, com a ilustração de um tubarão.',
+  source: 'https://www.instagram.com/p/DJ6myLjgebw/',
+} as const;
 export const schoolEditorial = {
   community: 'A Corrida do Dia dos Pais reuniu crianças e famílias em uma manhã de movimento e convivência. Passos compartilhados, memórias que ficam.',
   intro: 'Da Educação Infantil ao 5º ano, uma história que começa em Gravatá e se enche de possibilidades.',

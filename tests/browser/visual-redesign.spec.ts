@@ -94,3 +94,22 @@ for (const width of [390, 1366]) {
   expect(valid).toBe(true);
  });
 }
+
+test('atividade Cor Azul aparece na galeria e leva à publicação original', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const video=page.getByRole('link',{name:'Assistir: Descobrindo a cor azul no Instagram'});
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('href','https://www.instagram.com/p/DJ6myLjgebw/');
+  await page.getByRole('button',{name:'Atividades em sala',exact:true}).click();
+  await expect(page.locator('.photo-print')).toHaveCount(0);
+  await expect(video).toBeVisible();
+  expect(await video.locator('img').evaluate(async (el:HTMLImageElement)=>{await el.decode(); return el.naturalWidth===445;})).toBe(true);
+  await page.getByRole('button',{name:'Semana Maluca',exact:true}).click();
+  await expect(video).toHaveCount(0);
+  await expect(page.locator('.photo-print')).toHaveCount(3);
+  await page.getByRole('button',{name:'Todos os momentos'}).click();
+  await expect(video).toBeVisible();
+  await expect(page.locator('.photo-print')).toHaveCount(6);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

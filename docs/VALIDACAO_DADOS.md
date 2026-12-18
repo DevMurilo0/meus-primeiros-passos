@@ -12,13 +12,13 @@ Consulta em 21/10/2026. Esta é uma proposta comercial independente, não um sit
 | “Aprender com amor e propósito”                         | Biografia indexada do perfil exato                                                                                    | Mensagem transcrita da fonte; não representa uma metodologia verificada.                            |
 | Comunicação sobre experiências, aprendizagem e memórias | Trecho público indexado do perfil exato                                                                               | Inspiração para a redação editorial; não prova uma metodologia.                                     |
 | Evento familiar                                         | [Publicação indexada: Corrida do Dia dos Pais](https://www.instagram.com/escola_meus_primeiros_passos/p/DcHTwb2JL3T/) | Apenas título/trecho acessível; não há galeria local ou afirmação de calendário recorrente no site. |
-| Canal de contato                                        | URL do Instagram fornecida pelo solicitante                                                                           | Os CTAs abrem esse perfil. Não há telefone ou WhatsApp inferidos.                                   |
+| Canal de contato                                        | URL do Instagram e WhatsApp fornecidos pelo solicitante                                                                           | Contato pelo WhatsApp informado (81 99421-9573); publicações e conteúdo pelo Instagram.                                   |
 
 A primeira consulta foi feita com pesquisa pública indexada; uma investigação posterior encontrou mídias servidas nos embeds públicos das publicações do perfil exato da escola. Os arquivos selecionados foram convertidos para WebP e registrados em inventário local. Foram descartados perfis `@escolaempp`, páginas de Salvador e de Saúde/BA: não há vínculo comprovado com o perfil fornecido.
 
 ## Pendências de confirmação
 
-- Razão social, endereço completo, telefone, e-mail, responsáveis e canais adicionais.
+- Razão social, endereço completo da unidade 02, e-mail, responsáveis e canais adicionais.
 - Etapas efetivamente oferecidas no período de implantação, idades, horários, vagas e serviços.
 - História institucional, equipe, documentos pedagógicos, metodologia e características dos espaços.
 - O logotipo foi fornecido diretamente pelo solicitante e está incorporado em `public/assets/brand/logo-mpp.png`. Permanecem pendentes um manual de marca, versão vetorial/alta resolução e confirmação da paleta e tipografia institucionais. A composição do site segue sendo uma proposta visual independente.
@@ -77,3 +77,7 @@ Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e ane
 - Captura do destaque de Instagram “Localizações”, datado de 15/09/2025, fornecida pelo responsável em 18/12/2026: Escola 01 — Rua São Sebastião nº 59, Boa Vista; Escola 02 — Loteamento Village da Serra, próximo ao Bar da Salada, em Gravatá. Substitui a apresentação de uma única unidade.
 - A Escola 02 não tem número ou coordenadas no material. O mapa pesquisa a referência divulgada, sem fixar um pino exato como se fosse o prédio da escola. Os links utilizam os dados de cada unidade, e o mapa interativo é carregado sob demanda.
 - `public/assets/brand/logo-mpp-colorido.webp`: imagem em alta definição (1465 × 1073 px, fundo transparente) enviada pelo solicitante em 18/12/2026. Substitui a restauração anterior e foi incorporada sem modificação dos pixels. O arquivo de 130 × 107 px original e o favicon foram preservados.
+
+### Canais de comunicação e conteúdo — 18/12/2026
+- WhatsApp informado diretamente pelo solicitante: (81) 99421-9573. Os atalhos de conversa, contato, visita e informações sobre turmas abrem `https://wa.me/5581994219573`. Registros, fotos e vídeos abrem o perfil ou a publicação original no Instagram. Rotas físicas continuam no Google Maps.
+- O perfil do Instagram exigiu login nesta consulta. O solicitante optou por aproveitar o acervo local já verificado, sem novos downloads ou imagens de outras escolas. A capa da atividade Cor Azul (Infantil I), já existente no projeto, agora integra a galeria sob “Atividades em sala”, com link direto para a publicação original. A capa é divulgada como vídeo externo, não arquivo de vídeo local. Não foram acrescentadas alegações sobre programas ou atividades não verificadas.

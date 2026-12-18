@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Camera, Heart, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { Brand } from './Brand';
+import { school } from '../config/school';
 
 const items = [
   { label: 'Nossa escola', href: '#escola', Icon: Heart },
   { label: 'Descobertas', href: '#descobertas', Icon: Sparkles },
   { label: 'Nossos momentos', href: '#momentos', Icon: Camera },
   { label: 'Onde estamos', href: '#localizacao', Icon: MapPin },
-  { label: 'Vamos conversar', href: '#contato', Icon: MessageCircle },
+  { label: 'Vamos conversar', href: school.whatsapp, Icon: MessageCircle },
 ] as const;
 const desktopQuery = '(min-width: 960px)';
 const reduceQuery = '(prefers-reduced-motion: reduce)';
@@ -148,6 +149,7 @@ export function SiteHeader() {
 
   function select(event: MouseEvent<HTMLAnchorElement>, next: string) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (next.startsWith("https://")) { closeMenu(); return; }
     event.preventDefault();
     closeMenu(next);
   }
@@ -156,7 +158,7 @@ export function SiteHeader() {
     <header className="site-header wrap">
       <Brand sticker/>
       <nav className="desktop-nav" aria-label="Navegação principal">
-        {items.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
+        {items.map(item => <a key={item.href} href={item.href} target={item.href === school.whatsapp ? "_blank" : undefined} rel={item.href === school.whatsapp ? "noopener noreferrer" : undefined}>{item.label}</a>)}
       </nav>
       <Link className="portal-link" to="/portal"><BookOpen size={18} aria-hidden="true"/> Portal do Professor</Link>
       <button ref={opener} type="button" className="icon-btn site-menu-trigger" aria-label="Abrir menu" aria-haspopup="dialog" aria-expanded={phase !== 'closed'} aria-controls="mobile-nav" onClick={openMenu}>
@@ -184,7 +186,7 @@ export function SiteHeader() {
           </button>
         </div>
         <nav aria-label="Navegação mobile" className="school-menu-links">
-          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} style={{ animationDelay: (24 + index * 18) + 'ms' }} onClick={event => select(event, href)}>
+          {items.map(({ label, href, Icon }, index) => <a key={href} href={href} target={href === school.whatsapp ? "_blank" : undefined} rel={href === school.whatsapp ? "noopener noreferrer" : undefined} style={{ animationDelay: (24 + index * 18) + 'ms' }} onClick={event => select(event, href)}>
             <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span>
           </a>)}
           <Link className="school-menu-portal" style={{ animationDelay: (24 + items.length * 18) + 'ms' }} to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>

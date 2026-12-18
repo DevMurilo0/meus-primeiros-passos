@@ -97,3 +97,26 @@ test('todos os elementos do hero concluem a entrada sem rolar a página', async 
   await expect.poll(() => elements.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '1'))).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('entrada em sequência com bolhas, sem flashes antes do atraso', async ({page})=>{
+  await page.setViewportSize({width:390,height:740});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const elements=page.locator('[data-hero-motion]');
+  await expect(elements).toHaveCount(18);
+  await expect(page.locator('[data-hero-motion][data-motion-pending]')).toHaveCount(0);
+  const timing=await elements.evaluateAll(nodes=>nodes.map(node=>{
+    const a=node.getAnimations().find(a=>a.effect instanceof KeyframeEffect);
+    return {delay:Number(node.getAttribute('data-hero-delay')),actual:a?.effect?.getTiming().delay,opacity:Number(getComputedStyle(node).opacity)};
+  }).sort((a,b)=>a.delay-b.delay));
+  expect(timing.map(x=>x.delay)).toEqual(Array.from({length:18},(_,i)=>i*135));
+  expect(timing.at(-1)?.opacity).toBe(0);
+  expect(timing.at(-1)?.actual).toBe(2295);
+  await expect(page.locator('[data-hero-burst]').first()).toBeAttached();
+  await expect.poll(()=>elements.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
+  await expect(page.locator('[data-hero-burst]')).toHaveCount(0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  await expect(page.locator('[data-hero-burst]')).toHaveCount(0);
+  expect(await elements.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
+});

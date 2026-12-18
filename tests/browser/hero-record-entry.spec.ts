@@ -4,7 +4,7 @@ for(const width of [360,768,1366]){
  test(`hero institucional e acesso ao diário em ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
   await expect(page.getByRole("heading",{level:1})).toContainText("Pequenos passos.");
-  await expect(page.locator(".hero").getByRole("link",{name:"Vamos conversar",exact:true})).toHaveAttribute("href","https://www.instagram.com/escola_meus_primeiros_passos/");
+  await expect(page.locator(".hero").getByRole("link",{name:"Vamos conversar",exact:true})).toHaveAttribute("href","https://wa.me/5581994219573");
   await expect(page.getByRole("link",{name:"Conheça a escola",exact:true})).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
