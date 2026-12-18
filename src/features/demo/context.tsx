@@ -33,6 +33,7 @@ function useDemoState() {
   function signOut(){setAccountId(null);writeDemoSession(null);setNoticeText("");}
   const [grades, setGrades] = useState<GradeBook>(makeGrades);
   const [attendance, setAttendance] = useState<AttendanceBook>(makeAttendance);
+  const [attendanceNotes, setAttendanceNotes] = useState<Record<string, string>>({});
   const [activities, setActivities] = useState<DemoActivity[]>(() =>
     initialActivities.map((a) => ({ ...a })),
   );
@@ -61,6 +62,7 @@ function useDemoState() {
     setTeachers(initialTeachers.map(t=>({...t})));setLinks(initialLinks);setManageStudents({"c1:t1":true,"c2:t2":true,"c3:t3":true});setAudit([]);setMinimum(6);setSchoolYear(2026);
     setGrades(makeGrades());
     setAttendance(makeAttendance());
+    setAttendanceNotes({});
     setActivities(initialActivities.map((a) => ({ ...a })));
     setRevision((value) => value + 1);
     setNotice("A demonstração voltou aos dados iniciais.");
@@ -71,6 +73,8 @@ function useDemoState() {
     setGrades,
     attendance,
     setAttendance,
+    attendanceNotes,
+    setAttendanceNotes,
     activities:activities.filter(a=>allowedClass(a.classId)),
     setActivities:(next:DemoActivity[])=>setActivities(old=>[...old.filter(a=>!allowedClass(a.classId)),...next.filter(a=>allowedClass(a.classId))]),
     notice,

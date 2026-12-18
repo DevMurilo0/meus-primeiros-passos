@@ -1129,3 +1129,74 @@
 @media (hover: hover) and (pointer: fine) {
   .site .brand-sticker:hover .brand-sticker-paper { filter: drop-shadow(-2px 7px 0 #ffc04c) drop-shadow(0 8px 12px #55371a16); }
 }
+
+/* Marca restaurada: compensação da margem transparente do arquivo HD,
+   sem mudar o papel, a posição ou o tamanho do adesivo aprovado. */
+.site .site-header .brand-sticker .brand-logo { width: 92%; inset: 3% auto auto 3%; }
+
+/* O conteúdo continua montado para que abrir E fechar sejam suaves.
+   inert e aria-hidden retiram os painéis fechados da navegação por teclado. */
+.site .accordion-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows .42s cubic-bezier(.22,1,.36,1), opacity .24s ease, visibility 0s linear .42s;
+}
+.site .accordion-collapse[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition: grid-template-rows .42s cubic-bezier(.22,1,.36,1), opacity .36s .06s ease, visibility 0s;
+}
+.site .accordion-inner { min-height: 0; overflow: hidden; }
+.site .discovery-text { animation: none; }
+.site .discovery-item h3 { transition: color .28s ease; }
+.site .discovery-item h3 svg { flex: none; transition: rotate .42s cubic-bezier(.22,1,.36,1), background-color .28s ease, color .28s ease, scale .2s ease; }
+.site .discovery-item.selected h3 svg { rotate: 180deg; }
+.site .discovery-item h3 button:active svg { scale: .92; }
+.site .discovery-picture { transition: border-radius .45s cubic-bezier(.22,1,.36,1), background-color .3s ease; }
+.site .discovery-image { animation: discovery-swap-soft .56s cubic-bezier(.22,1,.36,1) both; }
+.site .discovery-photo-label { animation: discovery-caption-in .38s .15s cubic-bezier(.22,1,.36,1) both; }
+@keyframes discovery-swap-soft { from { opacity: 0; transform: scale(1.045) translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes discovery-caption-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.faq-toggle-icon { display: grid; place-items: center; position: relative; width: 24px; height: 24px; flex: none; }
+.faq-toggle-icon svg { grid-area: 1/1; transition: transform .28s ease, opacity .22s ease; }
+.faq-toggle-icon svg:first-child { opacity: 0; transform: rotate(-90deg); }
+.faq-open .faq-toggle-icon svg:first-child { opacity: 1; transform: none; }
+.faq-open .faq-toggle-icon svg:last-child { opacity: 0; transform: rotate(90deg); }
+
+/* Endereços das duas unidades divulgados pela própria escola. */
+.school-location-list { display: grid; gap: 11px; max-width: 560px; margin-block: 20px 14px; }
+.school-location-card { background: #fff5e9; color: var(--ink); border: 2px solid transparent; border-radius: 15px; transition: border-color .25s, box-shadow .25s, transform .25s; min-width: 0; }
+.school-location-card.selected { border-color: var(--ink); box-shadow: 4px 4px 0 #17393e55; }
+.school-location-choice { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; padding: 14px 14px 9px; background: transparent; color: inherit; min-width: 0; border-radius: 13px; }
+.school-location-choice > span:last-child { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.school-location-choice strong { font-size: 16px; line-height: 1.35; }
+.school-location-address { font-size: 14px; line-height: 1.45; }
+.school-location-choice small { font-size: 12px; color: #4a5559; font-weight: 650; }
+.school-location-icon { flex: none; width: 38px; height: 38px; display: grid; place-items: center; background: #ffdc87; border-radius: 12px; transition: background .25s, color .25s, transform .25s; }
+.school-location-card.selected .school-location-icon { background: var(--violet); color: white; transform: rotate(-5deg); }
+.school-location-route { display: inline-flex; align-items: center; gap: 7px; margin: 0 14px 10px 64px; min-height: 32px; padding: 4px 0; border-bottom: 1px solid currentColor; font-weight: 800; font-size: 12px; }
+.school-map-region { min-width: 0; width: 100%; }
+.school-map-region .footer-map { margin-inline: auto; animation: discovery-caption-in .35s var(--ease) both; }
+.site .footer-visit .address-source { display: block; max-width: 480px; line-height: 1.5; }
+@media (hover: hover) and (pointer: fine) {
+  .school-location-card:hover { transform: translateY(-2px); }
+  .school-location-route:hover { color: var(--violet); }
+}
+@media (max-width: 600px) {
+  .school-location-choice { padding: 12px 11px 6px; gap: 9px; }
+  .school-location-choice strong { font-size: 14px; }
+  .school-location-address { font-size: 13px; }
+  .school-location-route { margin-left: 58px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .accordion-collapse, .site .discovery-picture, .site .faq-toggle-icon svg,
+  .site .school-location-card, .site .school-location-icon { transition: none !important; }
+  .site .discovery-image, .site .discovery-photo-label, .school-map-region .footer-map { animation: none !important; }
+}
+/* Legenda da ilustração permanece legível acima do botão do mapa. */
+.site .map-preview-disclaimer { bottom: 65px; left: 12px; max-width: calc(100% - 24px); }
+.site .map-preview-title { bottom: 104px; }
+@media (max-width: 600px) { .site .map-preview-title { bottom: 98px; } }

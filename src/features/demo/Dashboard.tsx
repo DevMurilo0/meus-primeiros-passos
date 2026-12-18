@@ -57,7 +57,7 @@ export default function Dashboard() {
             <br />
             Sua rotina de hoje começa aqui.
           </p>
-          <Link className="button" to="/portal/notas?aba=frequencia">
+          <Link className="button" to={classes.length===1?`/portal/notas?turma=${encodeURIComponent(classes[0].id)}`:"/portal/notas"}>
             Registrar frequência <ArrowRight size={17} />
           </Link>
         </div>
@@ -69,7 +69,7 @@ export default function Dashboard() {
           {
             label: "Minhas turmas",
             value: classes.length,
-            detail: "Ensino Fundamental",
+            detail: "Turmas ativas",
             icon: GraduationCap,
             color: "sage",
           },

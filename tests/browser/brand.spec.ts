@@ -1,23 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 test("marca real da escola aparece na homepage, no portal e no favicon", async ({ page, request }) => {
-  const asset = await request.get("/assets/brand/logo-mpp.png");
+  const asset = await request.get("/assets/brand/logo-mpp-hd.webp");
   expect(asset.ok()).toBeTruthy();
-  expect(asset.headers()["content-type"]).toContain("image/png");
+  expect(asset.headers()["content-type"]).toContain("image/webp");
 
   await page.goto("/");
   const top = page.locator(".site-header .brand-logo");
   const bottom = page.locator(".site-footer .brand-logo");
   await expect(page.locator(".site-header .brand-sticker")).toHaveCount(1);
   await expect(page.locator(".site-header .brand-sticker-paper")).toBeVisible();
-  await expect(top).toHaveAttribute("src", "/assets/brand/logo-mpp.png");
+  await expect(top).toHaveAttribute("src", "/assets/brand/logo-mpp-hd.webp");
   expect((await top.boundingBox())!.width).toBeGreaterThan(200);
   for (const logo of [top, bottom]) {
     await expect(logo).toBeVisible();
     expect(await logo.evaluate(async (el) => {
       const img = el as HTMLImageElement;
       await img.decode();
-      return img.naturalWidth > 0 && img.naturalHeight > 0;
+      return img.naturalWidth >= 1000 && img.naturalHeight >= 720;
     })).toBe(true);
   }
 

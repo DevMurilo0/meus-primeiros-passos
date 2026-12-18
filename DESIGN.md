@@ -97,3 +97,10 @@ A composição passa a usar a altura útil da janela (`svh`), descontando o cabe
 ## Marca integrada à abertura
 
 O estudo visual aprovado orienta a marca ampliada, em adesivo de papel creme com contorno orgânico, acento amarelo e lápis em miniatura. A própria marca oficial permanece intacta e única no cabeçalho; a decoração e o dimensionamento são CSS, com espaço reservado no texto do hero e ajuste pela altura disponível. O arquivo fornecido de 130 × 107 px continua sendo usado, sem reconstrução das letras ou dos desenhos por IA.
+
+## Refinamentos de rotina e navegação
+
+- Entrada genérica de registros unificada no seletor de Notas/Frequência; a professora com uma turma acessa os dois cartões diretamente pela visão geral. Links contextuais de data e disciplina continuam abrindo o registro correspondente.
+- Notas mostram aluno, atividade, avaliação e média; removidos coluna e filtro redundantes de registro. Chamada recebe justificativa opcional de uma linha (até 160 caracteres), salva apenas durante a sessão com a situação Justificada; não são enviados dados externos.
+- Ações de salvar permanecem ao alcance durante a rolagem de turmas longas. Navegação do portal abre no topo com entrada breve, e botões de seleção têm feedback de interação.
+- Descobertas e perguntas animam expansão e fechamento; imagens e legendas trocam com suavidade. Painéis recolhidos ficam inertes e movimento reduzido é respeitado. As duas unidades são selecionáveis e cada uma tem um link de mapa.

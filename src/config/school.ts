@@ -1,14 +1,34 @@
-// Apenas dados associados ao perfil fornecido. Ver docs/VALIDACAO_DADOS.md.
+// Dados associados ao perfil fornecido. Ver docs/VALIDACAO_DADOS.md.
+const mapSearch = (place: string) => ({
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+  mapsEmbedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=16&output=embed`,
+});
+export const schoolLocations = [
+  {
+    id: "boa-vista",
+    name: "Escola 01",
+    neighborhood: "Boa Vista",
+    address: "Rua São Sebastião, 59 · Boa Vista",
+    reference: "",
+    ...mapSearch("Rua São Sebastião, 59, Boa Vista, Gravatá, Pernambuco, Brasil"),
+  },
+  {
+    id: "village-da-serra",
+    name: "Escola 02",
+    neighborhood: "Village da Serra",
+    address: "Loteamento Village da Serra",
+    reference: "Próximo ao Bar da Salada",
+    ...mapSearch("Bar da Salada, Loteamento Village da Serra, Gravatá, Pernambuco, Brasil"),
+  },
+] as const;
+export type SchoolLocation = (typeof schoolLocations)[number];
 export const school = {
   name: "Escola Meus Primeiros Passos",
   instagram: "https://www.instagram.com/escola_meus_primeiros_passos/",
   location: "Gravatá, Pernambuco",
   stages: ["Educação Infantil", "Ensino Fundamental · 1º ao 5º ano"],
   positioning: "Aprender com amor e propósito.",
-  // Endereço em diretórios públicos; ver divergência de rua no mapa em docs/VALIDACAO_DADOS.md.
-  address: "Rua São Sebastião, 59 · Boa Vista · Gravatá — PE",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Escola%20Meus%20Primeiros%20Passos%20Gravata%20PE",
-  mapsEmbedUrl: "https://maps.google.com/maps?q=Escola%20Meus%20Primeiros%20Passos%20Gravata%20PE&z=16&output=embed",
+  locations: schoolLocations,
   phone: null,
   email: null,
 };

@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { MapPin, MapPinned } from 'lucide-react';
-import { school } from '../config/school';
+import type { SchoolLocation } from '../config/school';
 
 /**
  * Prévia abstrata do bairro, nunca apresentada como mapa geográfico em escala.
  * O Google Maps real é solicitado somente quando a pessoa optar por carregá-lo.
  */
-export function SchoolMap() {
+export function SchoolMap({ location }: { location: SchoolLocation }) {
   const [loaded, setLoaded] = useState(false);
   return <div className="footer-map">
     {loaded ? (
       <iframe
-        title="Mapa interativo da Escola Meus Primeiros Passos em Gravatá"
-        src={school.mapsEmbedUrl}
+        title={`Mapa interativo da Escola Meus Primeiros Passos — ${location.name}: ${location.neighborhood}`}
+        src={location.mapsEmbedUrl}
         loading="eager"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen
@@ -31,12 +31,12 @@ export function SchoolMap() {
           <circle cx="220" cy="209" r="6" fill="#fff5e9"/>
           <path d="M33 34c20 15 31 42 43 73M379 25c-18 26-16 59-2 91" stroke="#21a8a0" strokeWidth="14" strokeLinecap="round" opacity=".55"/>
         </svg>
-        <span className="map-preview-title">Boa Vista<br/><strong>Gravatá · PE</strong></span>
+        <span className="map-preview-title">{location.neighborhood}<br/><strong>Gravatá · PE</strong></span>
         <span className="map-preview-disclaimer">Ilustração de localização · sem escala</span>
       </div>
     )}
     <div className="map-preview-actions">
-      {loaded ? <a className="map-open-action" href={school.mapsUrl} target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
+      {loaded ? <a className="map-open-action" href={location.mapsUrl} target="_blank" rel="noopener noreferrer">{location.reference ? "Abrir região no Google Maps" : "Abrir no Google Maps"}</a>
         : <button type="button" className="map-open-action" onClick={() => setLoaded(true)}><MapPinned size={19}/> Explorar mapa interativo</button>}
     </div>
     <span className="map-corner" aria-hidden="true"><MapPin size={15}/> Gravatá · PE</span>

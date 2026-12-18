@@ -96,6 +96,7 @@ test("chamada, troca de data e salvamento local", async ({ page }) => {
   await page.goto("/portal/notas?aba=frequencia");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+  await page.getByRole("button",{name:"Frequência",exact:true}).click();
   await page.getByRole("button", { name: "Todos presentes" }).click();
   await page.getByRole("button", { name: "Salvar nesta sessão" }).click();
   await expect(page.getByRole("status")).toContainText("Frequência salva");

@@ -30,8 +30,8 @@ export function PageHeading({
   );
 }
 
-export function ListSearch({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
- return <div className="list-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label={label} placeholder={label} value={value} onChange={e=>onChange(e.target.value)}/>{value&&<button type="button" className="icon-btn" aria-label={`Limpar: ${label}`} onClick={()=>onChange("")}><X size={16}/></button>}</label></div>;
+export function ListSearch({label,placeholder,value,onChange}:{label:string;placeholder?:string;value:string;onChange:(value:string)=>void}){
+ return <div className="list-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label={label} placeholder={placeholder??label} value={value} onChange={e=>onChange(e.target.value)}/>{value&&<button type="button" className="icon-btn" aria-label={`Limpar: ${label}`} onClick={()=>onChange("")}><X size={16}/></button>}</label></div>;
 }
 export function Avatar({ student }: { student: DemoStudent }) {
   return (
@@ -176,7 +176,7 @@ export function StudentModal({
   student: DemoStudent;
   onClose: () => void;
 }) {
-  const { grades, attendance,classes,students,activeTerm } = useDemo();
+  const { grades, attendance,attendanceNotes,classes,students,activeTerm } = useDemo();
   const current=students.find(s=>s.id===student.id)??student;
   const today=useSchoolToday();
   const [editing,setEditing]=useState(false);
@@ -225,7 +225,7 @@ export function StudentModal({
         {records.filter(([, v]) => v === "absent").length} faltas ·{" "}
         {records.filter(([, v]) => v === "justified").length} justificativas
       </p>
-      {records.length>0&&<div className="table-scroll"><table><thead><tr><th scope="col">Data</th><th scope="col">Frequência</th></tr></thead><tbody>{records.sort(([a],[b])=>b.localeCompare(a)).map(([key,value])=><tr key={key}><td>{key.split(":")[1].split("-").reverse().join("/")}</td><td>{{present:"Presente",absent:"Falta",justified:"Justificada"}[value]}</td></tr>)}</tbody></table></div>}
+      {records.length>0&&<div className="table-scroll"><table><thead><tr><th scope="col">Data</th><th scope="col">Frequência</th></tr></thead><tbody>{records.sort(([a],[b])=>b.localeCompare(a)).map(([key,value])=><tr key={key}><td>{key.split(":")[1].split("-").reverse().join("/")}</td><td>{{present:"Presente",absent:"Falta",justified:"Justificada"}[value]}{value==="justified"&&attendanceNotes[key]&&<small className="attendance-history-note">{attendanceNotes[key]}</small>}</td></tr>)}</tbody></table></div>}
 
       </>}
     </Modal>

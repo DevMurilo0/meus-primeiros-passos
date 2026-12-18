@@ -18,6 +18,8 @@ import '../styles/navigation.css';
 export default function Home() {
   const [discovery, setDiscovery] = useState(0);
   const [question, setQuestion] = useState<number | null>(0);
+  const [locationIndex, setLocationIndex] = useState(0);
+  const activeLocation = school.locations[locationIndex];
   const selected = schoolEditorial.discoveries[discovery];
   return <SiteMotion><div className="site"><ReadingProgress/>
     <SiteHeader/>
@@ -56,8 +58,16 @@ export default function Home() {
       </section>
       <section id="descobertas" className="discover-section">
         <div className="wrap"><div className="section-intro"><h2 data-reveal>É assim que<br/><em>a gente descobre.</em></h2><p data-reveal>Tem cor. Tem movimento. Tem imaginação.<br/>E histórias da escola para contar.</p></div>
-          <div className="discovery-layout"><div className={`discovery-picture discovery-${discovery}`} data-photo-motion="rise"><div key={selected.photo} className="discovery-image"><SchoolPhoto id={selected.photo} alt={selected.alt}/></div><span className="discovery-photo-label">{discovery === 1 ? 'Capa da publicação · Infantil I' : discovery === 2 ? 'Corrida do Dia dos Pais' : 'Semana Maluca · recorte do registro oficial'}</span><Flower className="discovery-flower"/></div>
-            <div className="discovery-index">{schoolEditorial.discoveries.map((item,i) => <div key={item.title} className={`discovery-item ${i === discovery ? 'selected' : ''}`}><h3><button aria-expanded={i === discovery} aria-controls={i === discovery ? `discovery-${i}` : undefined} onClick={() => setDiscovery(i)}>{item.title}<ChevronDown aria-hidden="true" className={i===discovery?'discovery-chevron-open':undefined}/></button></h3>{i === discovery && <div className="discovery-text" id={`discovery-${i}`}><h4>{item.subtitle}</h4><p>{item.text}</p><a href={item.source} target="_blank" rel="noreferrer">Ver registro da escola</a></div>}</div>)}</div>
+          <div className="discovery-layout"><div className={`discovery-picture discovery-${discovery}`} data-photo-motion="rise"><div key={selected.photo} className="discovery-image"><SchoolPhoto id={selected.photo} alt={selected.alt}/></div><span key={`caption-${selected.photo}`} className="discovery-photo-label">{discovery === 1 ? 'Capa da publicação · Infantil I' : discovery === 2 ? 'Corrida do Dia dos Pais' : 'Semana Maluca · recorte do registro oficial'}</span><Flower className="discovery-flower"/></div>
+            <div className="discovery-index">{schoolEditorial.discoveries.map((item,i) => {
+              const expanded = i === discovery;
+              return <div key={item.title} className={`discovery-item ${expanded ? 'selected' : ''}`}>
+                <h3><button type="button" aria-expanded={expanded} aria-controls={`discovery-${i}`} onClick={() => setDiscovery(i)}>{item.title}<ChevronDown aria-hidden="true"/></button></h3>
+                <div className="accordion-collapse" id={`discovery-${i}`} data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
+                  <div className="accordion-inner"><div className="discovery-text"><h4>{item.subtitle}</h4><p>{item.text}</p><a href={item.source} target="_blank" rel="noreferrer">Ver registro da escola</a></div></div>
+                </div>
+              </div>;
+            })}</div>
           </div>
         </div>
       </section>
@@ -65,7 +75,13 @@ export default function Home() {
       <section id="momentos" className="gallery-section"><div className="wrap"><div className="gallery-heading"><h2 data-reveal>A infância<br/><em>acontece aqui.</em></h2><div><Flower className="gallery-flower"/><p>Um álbum de ideias, encontros<br/>e momentos para guardar.</p></div></div><PhotoGallery/></div></section>
       <section className="community-section"><div className="wrap community-layout"><div className="community-copy"><h2 data-reveal>Juntos é<br/><em>mais bonito.</em></h2><p data-reveal>{schoolEditorial.community}</p><a className="button" href="https://www.instagram.com/p/DcHT8nZCUxI/" target="_blank" rel="noreferrer"><Instagram size={19}/> Veja esse encontro</a></div><figure className="community-photo" data-photo-motion="swing"><SchoolPhoto id="comunidade-reunida" alt="Famílias reunidas para a Corrida do Dia dos Pais da Escola Meus Primeiros Passos."/><figcaption>Um registro da nossa comunidade.</figcaption></figure><Trail className="community-trail"/></div></section>
       <ExplorePaths/>
-      <section className="faq-section wrap"><h2 data-reveal>Antes do<br/><em>primeiro passo.</em></h2><div className="faq-list">{questions.map((q,i) => <article key={q.question} className={question === i ? 'faq-open' : ''}><h3><button aria-expanded={question === i} aria-controls={question === i ? `faq-${i}` : undefined} onClick={() => setQuestion(question === i ? null : i)}>{q.question}{question === i ? <Minus size={21}/> : <Plus size={21}/>}</button></h3>{question === i && <p id={`faq-${i}`}>{q.answer}</p>}</article>)}</div></section>
+      <section className="faq-section wrap"><h2 data-reveal>Antes do<br/><em>primeiro passo.</em></h2><div className="faq-list">{questions.map((q,i) => {
+        const expanded = question === i;
+        return <article key={q.question} className={expanded ? 'faq-open' : ''}>
+          <h3><button type="button" aria-expanded={expanded} aria-controls={`faq-${i}`} onClick={() => setQuestion(expanded ? null : i)}>{q.question}<span className="faq-toggle-icon" aria-hidden="true"><Minus size={21}/><Plus size={21}/></span></button></h3>
+          <div className="accordion-collapse" id={`faq-${i}`} data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}><div className="accordion-inner"><p>{q.answer}</p></div></div>
+        </article>;
+      })}</div></section>
       <section id="contato" className="contact-section"><div className="wrap contact-layout"><Flower className="contact-flower"/><h2 data-reveal>O próximo passo<br/><em>começa com um oi.</em></h2><div className="contact-bottom"><p>Vamos conhecer essa história de perto?<br/>Converse com a escola pelo Instagram.</p><a className="button contact-button" href={school.instagram} target="_blank" rel="noreferrer"><Instagram size={21} aria-hidden="true"/> Diga oi para a escola</a></div><Trail className="contact-trail"/></div></section>
     </main>
     <footer className="site-footer">
@@ -74,13 +90,20 @@ export default function Home() {
           <div className="footer-visit-info">
             <span className="footer-eyebrow"><MapPin size={18}/> Nosso cantinho em Gravatá</span>
             <h2 id="visit-heading">A próxima descoberta<br/><em>fica logo ali.</em></h2>
-            <p>Um lugar para aprender, brincar e criar histórias. Veja onde fica a Escola Meus Primeiros Passos.</p>
-            <address>{school.address}</address>
-            <a className="map-route" href={school.mapsUrl} target="_blank" rel="noopener noreferrer">Ver localização no Google Maps <Navigation2 size={18}/></a>
-            <small className="address-source">Endereço de diretórios públicos; confirme com a escola antes da visita.</small>
+            <p>Conheça as duas unidades da Escola Meus Primeiros Passos em Gravatá.</p>
+            <div className="school-location-list" role="group" aria-label="Unidades da escola">
+              {school.locations.map((unit,index) => <article key={unit.id} className={`school-location-card ${locationIndex===index?'selected':''}`}>
+                <button type="button" aria-pressed={locationIndex===index} aria-controls="school-map-region" onClick={() => setLocationIndex(index)} className="school-location-choice">
+                  <span className="school-location-icon"><MapPin size={20} aria-hidden="true"/></span>
+                  <span><strong>{unit.name} · {unit.neighborhood}</strong><span className="school-location-address">{unit.address}</span>{unit.reference&&<small>{unit.reference}</small>}</span>
+                </button>
+                <a className="school-location-route" href={unit.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${unit.name} no Google Maps`}>{unit.reference?"Ver região no mapa":"Ver localização no mapa"} <Navigation2 size={15} aria-hidden="true"/></a>
+              </article>)}
+            </div>
+            <small className="address-source">Escola 02: localização por referência. Confirme o ponto exato com a escola antes da visita.</small>
             <div className="footer-visit-sticker" aria-hidden="true"><Heart size={26}/><span>Vem conhecer!</span></div>
           </div>
-          <SchoolMap/>
+          <div id="school-map-region" role="region" className="school-map-region" aria-label={`Mapa da ${activeLocation.name}`}><SchoolMap key={activeLocation.id} location={activeLocation}/></div>
           <Flower className="footer-map-flower"/>
         </section>
       </div>
@@ -112,7 +135,7 @@ export default function Home() {
                 <span className="footer-social-icon"><Instagram size={22}/></span>
                 <span>Nos acompanhe no Instagram<small>@escola_meus_primeiros_passos</small></span>
 </a>
-              <a className="footer-directions" href={school.mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={18}/> Como chegar</a>
+              <a className="footer-directions" href="#localizacao"><MapPin size={18}/> Como chegar às unidades</a>
             </div>
           </div>
         </div>

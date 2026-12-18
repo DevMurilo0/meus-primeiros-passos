@@ -173,7 +173,8 @@ function PortalShell() {
       previous?.focus();
     };
   }, [mobile, compact]);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname, search]);
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(""), 5000);
@@ -310,7 +311,7 @@ function PortalShell() {
               </button>
             </div>
           </header>
-          <main id="main" className="portal-content">
+          <main id="main" className="portal-content" key={pathname + search}>
             <Routes>
               <Route path="painel" element={<Dashboard />} />
               <Route path="turmas" element={<ClassList />} />

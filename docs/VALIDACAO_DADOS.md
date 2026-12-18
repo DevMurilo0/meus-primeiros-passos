@@ -72,3 +72,8 @@ Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e ane
 
 - `public/assets/decorations/{rainbow,kite,pencils,stars}.webp`: ilustrações conceituais originais geradas para o projeto com ImageGen (arco-íris, pipa, lápis e estrelas em papel recortado, paleta institucional, fundo transparente). Não são fotografias ou registros da escola; são decorativas, com texto alternativo vazio.
 - A fotografia real da Semana Maluca foi preservada, usando somente uma moldura circular responsiva em CSS. Nenhum arquivo fotográfico da escola foi alterado.
+
+### Duas unidades — confirmação por material da escola
+- Captura do destaque de Instagram “Localizações”, datado de 15/09/2025, fornecida pelo responsável em 18/12/2026: Escola 01 — Rua São Sebastião nº 59, Boa Vista; Escola 02 — Loteamento Village da Serra, próximo ao Bar da Salada, em Gravatá. Substitui a apresentação de uma única unidade.
+- A Escola 02 não tem número ou coordenadas no material. O mapa pesquisa a referência divulgada, sem fixar um pino exato como se fosse o prédio da escola. Os links utilizam os dados de cada unidade, e o mapa interativo é carregado sob demanda.
+- `public/assets/brand/logo-mpp-hd.webp`: restauração visual em alta definição (1448 × 1086 px, fundo transparente) produzida a partir da marca fornecida mediante solicitação explícita. É uma restauração assistida por IA, não arquivo vetorial institucional original; podem existir pequenas diferenças de traço. O arquivo de 130 × 107 px original e o favicon foram preservados.

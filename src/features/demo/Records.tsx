@@ -25,22 +25,22 @@ export default function Records() {
   const {classes}=useDemo();
   const {search}=useLocation();
   const params=new URLSearchParams(search);
-  const selected=classes.find(c=>c.id===params.get("turma"));
-  if(!selected)return <RecordClassPicker key={search} initialTab={params.get("aba")==="frequencia"?"frequencia":params.get("aba")==="notas"?"notas":""}/>;
+  const selected=classes.find(c=>c.active&&c.id===params.get("turma"));
+  if(!selected)return <RecordClassPicker key={search}/>;
   return <ClassRecords key={search} classId={selected.id}/>;
 }
 
-function RecordClassPicker({initialTab}:{initialTab:"notas"|"frequencia"|""}){
+function RecordClassPicker(){
  const {classes,students,teachers,links}=useDemo();
  const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all");
  const filtered=classes.filter(c=>c.active&&(shift==="all"||c.shift===shift)&&matchesGrade(c.grade_level,grade)&&matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name)));
  return <>
-  <PageHeading title="Cada passo conta." description="Escolha a turma para consultar ou registrar notas e frequência."/>
+  <PageHeading title="Notas e frequência" description="Escolha a turma."/>
   <section className="white-panel management-panel record-class-picker" aria-label="Escolher turma para registros">
    <h2>Escolha uma turma</h2>
    <div className="student-stage-filters"><ListSearch label="Pesquisar turma" value={query} onChange={setQuery}/><ShiftFilter value={shift} onChange={setShift}/><GradeFilter value={grade} onChange={setGrade}/>{(query||shift!=="all"||grade!=="all")&&<button className="secondary-button" onClick={()=>{setQuery("");setShift("all");setGrade("all");}}>Limpar filtros</button>}</div>
    <p className="class-filter-count" aria-live="polite">{filtered.length} de {classes.filter(c=>c.active).length} turmas</p>
-   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}${initialTab?`&aba=${initialTab}`:""}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
+   <div className="student-choice-grid">{filtered.map(c=><Link key={c.id} className="student-choice-card" aria-label={`Abrir registros de ${c.name}`} to={`/portal/notas?turma=${encodeURIComponent(c.id)}`}><span className="class-icon lavender"><GraduationCap size={21} aria-hidden="true"/></span><span><strong>{c.name}</strong><small>{c.shift} · {students.filter(s=>s.classId===c.id&&s.active).length} alunos ativos</small><small>{teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name).join(", ")}</small></span><ArrowRight size={17} aria-hidden="true"/></Link>)}</div>
    {!filtered.length&&<p className="list-search-empty">Nenhuma turma ativa encontrada.</p>}
   </section>
  </>;
@@ -89,7 +89,7 @@ function ClassRecords({classId}:{classId:string}) {
           Frequência
         </button>
       </div>
-      <section id="record-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <section id="record-panel" key={tab} className="portal-panel-enter" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab==="notas"&&!infant&&subject&&<div className="filter-bar record-context"><button type="button" className="secondary-button" onClick={()=>switchFilter(()=>setSubject(""))}><ArrowLeft size={16}/> Escolher outra disciplina</button><TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/></div>}
         {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (!subject?<section className="record-subject-picker" aria-labelledby="subject-picker-title"><h2 id="subject-picker-title">Escolha uma disciplina</h2><p>Abra o componente curricular para consultar ou lançar notas.</p><div className="record-subject-grid">{subjects.map((s,i)=>{const Icon=subjectIcons[i];return <button type="button" key={s.id} className="record-subject-card" aria-label={s.label} onClick={()=>setSubject(s.id)}><span className={`class-icon ${["lavender","sage","peach","yellow"][i%4]}`}><Icon size={25} aria-hidden="true"/></span><strong>{s.label}</strong><ArrowRight size={18} aria-hidden="true"/></button>;})}</div></section>:
           <Grades
@@ -107,7 +107,7 @@ function ClassRecords({classId}:{classId:string}) {
 }
 
 function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subject:string;onDirty:(dirty:boolean)=>void}){
-  const { grades, setGrades, setNotice,students,classes,minimum } = useDemo();
+  const { grades, setGrades, setNotice,students,classes } = useDemo();
   const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const [draft, setDraft] = useState<Record<string, Scores>>(() =>
       Object.fromEntries(
@@ -117,7 +117,6 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
     [dirty, setDirty] = useState(false),
     [error, setError] = useState("");
   const [studentQuery,setStudentQuery]=useState("");
-  const [gradeStatus,setGradeStatus]=useState("all");
   const scores = rows.map((s) => {
     try {
       return average(
@@ -128,7 +127,7 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
       return null;
     }
   });
-  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s,i})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(gradeStatus==="all"||(gradeStatus==="pending"?scores[i]===null:scores[i]!==null)));
+  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery)));
   function save() {
     try {
       const next = { ...grades };
@@ -156,9 +155,9 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
         </div>
         <span className="status-pill neutral">{scores.filter(s=>s!==null).length}/{rows.length} completos</span>
       </div>
-      <div className="record-search-tools"><ListSearch label="Pesquisar aluno nas notas" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Registro</span><select aria-label="Filtrar registro de notas" value={gradeStatus} onChange={e=>setGradeStatus(e.target.value)}><option value="all">Todos</option><option value="pending">Incompletos</option><option value="complete">Completos</option></select></label></div>
+      <div className="record-search-tools"><ListSearch label="Pesquisar aluno nas notas" placeholder="Buscar aluno" value={studentQuery} onChange={setStudentQuery}/></div>
       {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
-      <p className="table-swipe-hint">Deslize para ver avaliação, média e registro <span aria-hidden="true">→</span></p>
+      <p className="table-swipe-hint">Deslize para ver avaliação e média <span aria-hidden="true">→</span></p>
       <div className="table-scroll" role="region" aria-label="Tabela de notas com rolagem horizontal" tabIndex={0}>
         <table className="grades-table" role="table">
           <thead role="rowgroup">
@@ -167,7 +166,6 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
               <th scope="col" role="columnheader">Atividade</th>
               <th scope="col" role="columnheader">Avaliação</th>
               <th scope="col" role="columnheader">Média</th>
-              <th scope="col" role="columnheader">Registro</th>
             </tr>
           </thead>
           <tbody role="rowgroup">
@@ -203,17 +201,6 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
                     {scores[i]?.toFixed(1).replace(".", ",") ?? "—"}
                   </strong>
                 </td>
-                <td role="cell">
-                  <span className="mobile-grade-label" aria-hidden="true">Registro</span><span
-                    className={`status-pill ${scores[i] === null ? "neutral" : scores[i]! < minimum ? "attention" : ""}`}
-                  >
-                    {scores[i] === null
-                      ? "Incompleto"
-                      : scores[i]! < minimum
-                        ? "Acompanhar"
-                        : "Registrado"}
-                  </span>
-                </td>
               </tr>
             ))}
           </tbody>
@@ -240,7 +227,7 @@ function Grades({classId,term,subject,onDirty}:{classId:string;term:number;subje
 }
 
 function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>void}) {
-  const { attendance, setAttendance, setNotice,students,classes } = useDemo();
+  const { attendance, setAttendance, attendanceNotes, setAttendanceNotes, setNotice,students,classes } = useDemo();
   const today=useSchoolToday();
   const year=classes.find(c=>c.id===classId)?.school_year??Number(today.slice(0,4));
   const firstDay=`${year}-01-01`,lastDay=`${year}-12-31`;
@@ -252,9 +239,16 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
     [draft, setDraft] = useState<Record<string, AttendanceRecord["status"]>>(
       {},
     );
+  const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
+  const hasChanges = Object.keys(draft).length > 0 || Object.keys(notesDraft).length > 0;
   const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const status = (id: string) =>
     draft[id] ?? attendance[attendanceKey(id, date)];
+  const note = (id: string) => notesDraft[id] ?? attendanceNotes[attendanceKey(id, date)] ?? "";
+  const changeDate = (next: string) => {
+    if(next===date || next<firstDay || next>latest || (hasChanges && !window.confirm("Há registros não salvos. Deseja descartar as alterações?"))) return;
+    setDate(next); setDraft({}); setNotesDraft({}); onDirty(false);
+  };
   const labels = {
     present: "Presente",
     absent: "Falta",
@@ -262,13 +256,13 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
   };
   const [studentQuery,setStudentQuery]=useState("");
   const [presenceFilter,setPresenceFilter]=useState("all");
-  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(presenceFilter==="all"||(presenceFilter==="pending"?!status(s.id):status(s.id)===presenceFilter)));
+  const visibleRows=rows.map((s,i)=>({s,i})).filter(({s})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(presenceFilter==="all"||draft[s.id]==="justified"||(presenceFilter==="pending"?!status(s.id):status(s.id)===presenceFilter)));
   const count = rows.filter((s) => status(s.id) === "present").length;
   return (
-    <div className="white-panel table-panel">
+    <div className="white-panel table-panel attendance-panel">
       <div className="panel-title">
         <div>
-          <h2>Um olhar para quem está aqui.</h2>
+          <h2>Chamada da turma</h2>
           <p>
             {count} presentes · {rows.length - count} outros ou sem registro
           </p>
@@ -280,17 +274,13 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
             min={firstDay}
             max={latest}
             value={date}
-            onChange={(e) => {
-              if (e.target.value>=firstDay&&e.target.value<=latest&&(!Object.keys(draft).length||window.confirm("Há registros não salvos. Deseja descartar as alterações?"))) {
-                setDate(e.target.value);setDraft({});onDirty(false);
-              }
-            }}
+            onChange={(e) => changeDate(e.target.value)}
           />
         </label>
       </div>
       <div className="attendance-toolbar">
         <span>{rows.length} alunos · {date===today?"Chamada de hoje":"Chamada selecionada"}</span>
-        {date!==today&&today>=firstDay&&today<=latest&&<button className="text-link" onClick={()=>{if(!Object.keys(draft).length||window.confirm("Há registros não salvos. Deseja descartar as alterações?")){setDate(today);setDraft({});onDirty(false);}}}>Hoje</button>}
+        {date!==today&&today>=firstDay&&today<=latest&&<button className="text-link" onClick={()=>changeDate(today)}>Hoje</button>}
         <button
           className="text-link"
           disabled={!date||!rows.length}
@@ -300,7 +290,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
           Todos presentes
         </button>
       </div>
-      <div className="record-search-tools"><ListSearch label="Pesquisar aluno na frequência" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Situação</span><select aria-label="Filtrar frequência" value={presenceFilter} onChange={e=>setPresenceFilter(e.target.value)}><option value="all">Todos</option><option value="pending">Sem registro</option><option value="present">Presentes</option><option value="absent">Faltas</option><option value="justified">Justificadas</option></select></label></div>
+      <div className="record-search-tools"><ListSearch label="Pesquisar aluno na frequência" placeholder="Buscar aluno" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Situação</span><select aria-label="Filtrar frequência" value={presenceFilter} onChange={e=>setPresenceFilter(e.target.value)}><option value="all">Todos</option><option value="pending">Sem registro</option><option value="present">Presentes</option><option value="absent">Faltas</option><option value="justified">Justificadas</option></select></label></div>
       {visibleRows.length===0&&<p className="list-search-empty">Nenhum aluno encontrado.</p>}
       <div className="attendance-list">
         {visibleRows.map(({s,i}) => (
@@ -310,6 +300,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
               <Avatar student={s} />
               <strong>{s.full_name}</strong>
             </div>
+            <div className="attendance-controls">
             <fieldset>
               <legend className="sr-only">Frequência de {s.full_name}</legend>
               {(Object.keys(labels) as AttendanceRecord["status"][]).map(
@@ -334,6 +325,17 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
                 ),
               )}
             </fieldset>
+            {status(s.id) === "justified" && <input
+              className="attendance-note"
+              type="text"
+              maxLength={160}
+              aria-label={`Justificativa de ${s.full_name}`}
+              placeholder="Motivo da falta (opcional)"
+              value={note(s.id)}
+              disabled={!date}
+              onChange={e => {setNotesDraft(old=>({...old,[s.id]:e.target.value}));onDirty(true);}}
+            />}
+            </div>
           </div>
         ))}
       </div>
@@ -343,7 +345,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
         </p>
         <button
           className="button"
-          disabled={!date||!Object.keys(draft).length}
+          disabled={!date||!hasChanges}
           onClick={() => {
             if (rows.some((s) => !status(s.id))) {
               setNotice(
@@ -357,7 +359,17 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
                 rows.map((s) => [attendanceKey(s.id, date), status(s.id)]),
               ),
             });
-            setDraft({});onDirty(false);
+            setAttendanceNotes(previous => {
+              const next = {...previous};
+              for (const s of rows) {
+                const key = attendanceKey(s.id,date);
+                const value = note(s.id).trim();
+                if (status(s.id) === "justified" && value) next[key] = value;
+                else delete next[key];
+              }
+              return next;
+            });
+            setDraft({});setNotesDraft({});onDirty(false);
             setNotice("Frequência salva.");
           }}
         >
