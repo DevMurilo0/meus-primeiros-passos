@@ -84,3 +84,8 @@ O rodapé termina em três campos de cor: localização turquesa com mapa, faixa
 ## Navegação responsiva revisada
 
 Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. Até 1000 px, diálogo nativo com foco modal, retorno de foco, saída animada, bloqueio de scroll, links com ícones semânticos e paleta institucional. O cartão da marca mantém o desenho original; a imagem de 390 × 321 é uma ampliação por interpolação bicúbica com nitidez moderada, não um novo original. Loops decorativos fora da tela são pausados por IntersectionObserver; o portal passa a carregar sob demanda.
+
+## Hero decorado e revelação sem flash (dezembro/2026)
+
+- O recorte circular da foto menor preserva o registro original; quatro adesivos de papel colorido decoram as bordas da composição, sem sobrepor texto ou controles.
+- Entradas escalonadas por elemento no hero, com movimentos curtos e amortecidos. Fotos fora do viewport são preparadas antes da pintura e reveladas a partir da opacidade zero apenas na interseção; o HTML estático usa um boot com fallback de segurança. Teclado e movimento reduzido continuam acessíveis. Não há novas animações contínuas.

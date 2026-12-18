@@ -67,3 +67,8 @@ O portal usa “Direção · perfil de demonstração”, sem nome real ou atrib
 
 ### Conferência de oferta escolar
 Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e anexo (https://varejao.com.br/escola.aspx?esc_id=11353), indexam os nomes Jardim I–III e anos iniciais. Não foi possível abrir integralmente as páginas nesta consulta. O cadastro escolar INEP 26351625, reproduzido em https://www.escol.as/328187-instituto-educacional-alfredo-ricardo-do-nascimento (Censo 2024) e https://www.infoschools.net/brasil/gravata/instituto-educacional-alfredo-ricardo-do-nascimento-gravata-pe (Censo 2025), aponta Educação Infantil e Ensino Fundamental. A Portaria SEE 5247/2014 confirma 1º ao 5º ano. A nomenclatura de referência é provisória; turnos e turmas paralelas reais não foram confirmados. Não se adicionaram turmas reais ficticiamente.
+
+### Decoração do hero (dezembro de 2026)
+
+- `public/assets/decorations/{rainbow,kite,pencils,stars}.webp`: ilustrações conceituais originais geradas para o projeto com ImageGen (arco-íris, pipa, lápis e estrelas em papel recortado, paleta institucional, fundo transparente). Não são fotografias ou registros da escola; são decorativas, com texto alternativo vazio.
+- A fotografia real da Semana Maluca foi preservada, usando somente uma moldura circular responsiva em CSS. Nenhum arquivo fotográfico da escola foi alterado.

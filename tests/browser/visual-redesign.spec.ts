@@ -28,7 +28,7 @@ test('fotografias locais carregam e preferência de movimento reduzido é respei
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Pausar movimento|Retomar movimento/ })).toHaveCount(0);
   await expect(page.getByText('O próximo passo é descobrir', { exact: true })).toHaveCount(0);
-  expect(await page.locator('.hero-word').first().evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+  await expect(page.locator('.hero-word').first()).toHaveCSS('opacity', '1');
   await page.locator('img').evaluateAll(async images => {
     const photos = images as HTMLImageElement[];
     for (const image of photos) image.loading = 'eager';

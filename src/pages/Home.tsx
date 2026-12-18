@@ -11,6 +11,7 @@ import { ReadingProgress } from '../components/ReadingProgress';
 import { SchoolMap } from '../components/SchoolMap';
 import { Flower, PlaySticker, Trail } from '../components/PlayfulArt';
 import { school, schoolEditorial, questions } from '../config/school';
+import { publicAsset } from '../shared/public-assets';
 import '../styles/home.css';
 import '../styles/navigation.css';
 
@@ -23,18 +24,26 @@ export default function Home() {
     <main id="main">
       <section className="hero wrap">
         <div className="hero-copy">
-          <h1><span className="hero-small">Pequenos passos.</span><span className="hero-word">Grandes</span><span className="hero-word hero-last">descobertas<span className="title-dot">.</span></span></h1>
-          <p className="hero-description">A infância tem pressa de descobrir.<br/>Aqui, cada passo vira uma história.</p>
-          <div className="hero-actions"><a className="button" href="#escola">Conheça a escola</a><a className="text-link" href={school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
-          <p className="hero-location">{school.stages[0]} ao 5º ano <span>·</span> {school.location}</p>
+          <h1><span className="hero-small" data-hero-motion="words" data-hero-delay="0">Pequenos passos.</span><span className="hero-word" data-hero-motion="words" data-hero-delay="85">Grandes</span><span className="hero-word hero-last" data-hero-motion="words" data-hero-delay="170">descobertas<span className="title-dot">.</span></span></h1>
+          <p className="hero-description" data-hero-motion="words" data-hero-delay="245">A infância tem pressa de descobrir.<br/>Aqui, cada passo vira uma história.</p>
+          <div className="hero-actions"><a className="button" data-hero-motion="words" data-hero-delay="310" href="#escola">Conheça a escola</a><a className="text-link" data-hero-motion="words" data-hero-delay="365" href={school.instagram} target="_blank" rel="noreferrer">Vamos conversar <MessageCircle size={17} aria-hidden="true"/></a></div>
+          <p className="hero-location" data-hero-motion="words" data-hero-delay="410">{school.stages[0]} ao 5º ano <span>·</span> {school.location}</p>
         </div>
         <div className="hero-scene">
-          <div className="hero-sun" aria-hidden="true"/>
-          <figure className="hero-main-photo"><SchoolPhoto id="corrida-em-familia" alt="Criança e adulto em movimento na Corrida do Dia dos Pais da escola." priority/><figcaption>Corrida do Dia dos Pais</figcaption></figure>
-          <figure className="hero-small-photo"><SchoolPhoto id="semana-maluca-amizade" alt="Duas crianças com cabelos criativos na Semana Maluca da escola." eager/><figcaption>Imaginar sem tamanho.</figcaption></figure>
+          <div className="hero-sun" data-hero-motion="pop" data-hero-delay="30" aria-hidden="true"/>
+          <figure className="hero-main-photo" data-hero-motion="photo" data-hero-delay="110"><SchoolPhoto id="corrida-em-familia" alt="Criança e adulto em movimento na Corrida do Dia dos Pais da escola." priority/><figcaption>Corrida do Dia dos Pais</figcaption></figure>
+          <figure className="hero-small-photo" data-hero-motion="photo" data-hero-delay="215"><SchoolPhoto id="semana-maluca-amizade" alt="Duas crianças com cabelos criativos na Semana Maluca da escola." eager/><figcaption>Imaginar sem tamanho.</figcaption></figure>
           <PlaySticker/>
           <Trail className="hero-trail"/>
-          <span className="hero-photo-note">Registros reais da nossa comunidade</span>
+          <span className="hero-photo-note" data-hero-motion="words" data-hero-delay="360">Registros reais da nossa comunidade</span>
+        </div>
+        <div className="hero-decorations" aria-hidden="true">
+          {([['rainbow', 300, 189], ['kite', 251, 300], ['pencils', 297, 300], ['stars', 300, 216]] as const).map(([motif, width, height], index) => (
+            <img key={motif} className={`hero-decoration hero-decoration-${motif}`}
+              src={publicAsset(`/assets/decorations/${motif}.webp`)} alt=""
+              width={width} height={height} decoding="async"
+              data-hero-motion="pop" data-hero-delay={260 + index * 65}/>
+          ))}
         </div>
       </section>
       <div className="word-ribbon"><div className="ribbon-track" aria-hidden="true">{[0,1,2,3].map(i => <span key={i}>aprender <Flower/> brincar <Flower/> imaginar <Flower/> crescer <Flower/></span>)}</div><span className="sr-only">Aprender, brincar, imaginar, crescer.</span></div>

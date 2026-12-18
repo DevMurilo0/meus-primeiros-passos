@@ -26,9 +26,9 @@
 .school-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-main-photo img { border-radius: 108px 108px 0 0; object-position: 60% 55%; }
 .hero-main-photo figcaption { position: absolute; bottom: -32px; left: 30%; right: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
-.hero-small-photo { position: absolute; width: 41%; aspect-ratio: 1; margin: 0; left: -30px; bottom: 0; rotate: -11deg; border: 8px solid var(--white); border-bottom-width: 33px; background: var(--white); animation: small-photo-arrive 1100ms 300ms var(--ease) both; z-index: 4; }
+.hero-small-photo { position: absolute; width: 41%; aspect-ratio: 1; margin: 0; left: -30px; bottom: 0; rotate: -11deg; border: 8px solid var(--white); border-bottom-width: 33px; background: var(--white); z-index: 4; }
 .hero-small-photo figcaption { position: absolute; left: 0; right: 0; bottom: -24px; font-size: 11px; font-weight: 700; text-align: center; }
-.play-sticker { position: absolute; right: -24px; top: -29px; width: 142px; height: 142px; z-index: 5; background: transparent; padding: 0; rotate: -12deg; animation: sticker-arrive 1000ms 500ms cubic-bezier(.2,1.5,.5,1) both; }
+.play-sticker { position: absolute; right: -24px; top: -29px; width: 142px; height: 142px; z-index: 5; background: transparent; padding: 0; rotate: -12deg; }
 .play-sticker svg { width: 100%; height: 100%; color: var(--violet); }
 .play-sticker svg circle, .play-sticker svg path:not(:first-child) { visibility: hidden; }
 .play-sticker span { position: absolute; inset: 0; display: grid; place-content: center; color: white; font-size: 15px; font-weight: 800; line-height: 1.2; }
@@ -144,8 +144,6 @@
 .footer-top nav { display: grid; gap: 13px; font-size: 12px; font-weight: 700; }
 .footer-top nav a { display: flex; align-items: center; gap: 10px; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 48px; font-size: 10px; line-height: 1.6; color: var(--muted); }
-@keyframes small-photo-arrive { from { transform: translate(-100px,100px) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sticker-arrive { from { transform: rotate(-160deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes discovery-arrive { from { clip-path: inset(0 100% 0 0); transform: scale(1.08); } to { clip-path: inset(0); transform: scale(1); } }
 @keyframes photo-swap { from { opacity: .4; transform: scale(.97); } }
 @media (hover: hover) and (pointer: fine) {
@@ -610,7 +608,7 @@
 .footer-bottom-band .developer-credit > .developer-credit-copy { color: var(--paper); }
 
 /* Motion editorial para imagens: a entrada é orquestrada em SiteMotion.tsx.
-   Diferentes capítulos têm diferentes gestos, sem esconder o conteúdo por CSS. */
+   Diferentes capítulos têm entradas suaves; a preparação é ativada somente com JS. */
 .site [data-photo-motion] { backface-visibility: hidden; }
 .site [data-photo-motion] .school-photo {
   transition: transform .72s cubic-bezier(.16,1,.3,1), filter .72s ease;
@@ -699,3 +697,110 @@
 }
 @media screen and (max-width:340px){.site .wrap{width:calc(100% - 28px)}.site .hero h1{font-size:clamp(38px,12.6vw,44px)}.site .hero-actions{align-items:flex-start;flex-direction:column;gap:5px}.site .hero-scene{min-height:300px}.site .stage{align-items:flex-start;flex-direction:column;gap:8px}.site .stage-arch,.site .step-shape{margin-bottom:4px}.site .footer-visit{width:calc(100% - 28px)}.site .contact-button{font-size:13px;padding:15px 19px}}
 @media screen and (max-height:480px) and (orientation:landscape){.photo-dialog{max-height:calc(100dvh - 16px)}.expanded-photo{height:46dvh}}
+
+/* Álbum infantil: recorte circular da fotografia original, sem cantos amarelos
+   quadrados e com uma legenda independente, como uma etiqueta de papel. */
+.site .hero-small-photo {
+  width: 38%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  rotate: -8deg;
+  padding: 0;
+  bottom: 18px;
+}
+.site .hero-small-photo .school-photo {
+  display: block;
+  aspect-ratio: 1;
+  height: auto;
+  border: 8px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 7px 0 #24313d14, 0 10px 25px #24313d16;
+  object-fit: cover;
+}
+.site .hero-small-photo figcaption {
+  position: absolute;
+  inset: auto 4% -7px;
+  padding: 7px 8px;
+  background: var(--white);
+  border-radius: 50px;
+  font-size: clamp(9px, .9vw, 12px);
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 3px 6px #24313d12;
+  rotate: 3deg;
+}
+.hero-decorations { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.hero-decoration { position: absolute; height: auto; object-fit: contain; user-select: none; pointer-events: none; }
+.hero-decoration-rainbow { width: clamp(100px, 12vw, 180px); left: 4%; bottom: 58px; rotate: -10deg; }
+.hero-decoration-kite { width: clamp(78px, 9vw, 126px); left: 47%; top: 2%; rotate: 11deg; }
+.hero-decoration-pencils { width: clamp(68px, 7.8vw, 106px); left: 31%; bottom: 68px; rotate: -12deg; }
+.hero-decoration-stars { width: clamp(56px, 7.4vw, 104px); right: 2%; bottom: 23%; rotate: 12deg; }
+@media (min-width: 1500px) {
+  .hero-decoration-rainbow { bottom: 74px; }
+  .hero-decoration-pencils { bottom: 80px; }
+}
+@media (max-width: 1100px) {
+  .hero-decoration-kite { left: 49%; top: 3%; width: 78px; }
+  .hero-decoration-rainbow { bottom: 45px; }
+  .hero-decoration-pencils { bottom: 50px; }
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .hero-decoration-kite { left: 50%; top: 1%; width: 62px; }
+  .hero-decoration-pencils { left: 36%; bottom: 38px; width: 54px; }
+  .hero-decoration-rainbow { width: 100px; bottom: 26px; }
+  .hero-decoration-stars { right: 1%; bottom: 24%; width: 59px; }
+}
+@media (max-width: 760px) {
+  .site .hero-small-photo { width: 41%; bottom: 7px; left: -3px; }
+  .site .hero-small-photo .school-photo { border-width: 6px; }
+  .hero-decorations { inset: auto 0 25px; height: clamp(340px, 85vw, 510px); }
+  .hero-decoration-rainbow { width: clamp(64px, 19vw, 120px); left: -2%; top: 0; bottom: auto; rotate: -11deg; }
+  .hero-decoration-kite { width: clamp(49px, 12vw, 76px); left: 1%; top: 31%; rotate: -10deg; }
+  .hero-decoration-pencils { width: clamp(47px, 12vw, 76px); left: 50%; bottom: 3px; rotate: 12deg; }
+  .hero-decoration-stars { width: clamp(48px, 13vw, 82px); right: -1%; bottom: 27%; }
+}
+@media (max-width: 430px) {
+  .hero-decorations { height: clamp(295px, 91vw, 370px); }
+  .site .hero-small-photo { width: 42%; }
+  .site .hero-small-photo figcaption { padding: 6px 5px; font-size: 9px; inset-inline: 0; }
+  .hero-decoration-rainbow { top: 2%; left: -1%; }
+  .hero-decoration-kite { top: 29%; width: 45px; }
+  .hero-decoration-pencils { bottom: 0; left: 48%; width: 43px; }
+  .hero-decoration-stars { bottom: 29%; width: 46px; }
+}
+@media (max-width: 340px) {
+  .hero-decorations { height: 300px; }
+  .hero-decoration-rainbow { width: 58px; }
+  .hero-decoration-kite { width: 39px; }
+  .hero-decoration-pencils { width: 37px; }
+  .hero-decoration-stars { width: 38px; }
+}
+
+/* O boot cobre a primeira pintura estática; o estado pending cobre scroll e
+   filtros dinâmicos. Sem JS, sem observer ou com movimento reduzido, nada some. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-boot] [data-site-motion] :is([data-reveal], [data-photo-motion], [data-hero-motion]),
+  [data-site-motion] [data-motion-pending] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-site-motion] [data-motion-pending]:focus-within { opacity: 1; pointer-events: auto; }
+}
+/* O cartão menor volta a encostar na colagem em telas intermediárias;
+   sua etiqueta e a legenda da foto principal conservam áreas separadas. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .site .hero-small-photo { bottom: 48px; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .site .hero-small-photo { bottom: 72px; }
+}
+@media (max-width: 760px) {
+  .site .hero-main-photo figcaption { left: 38%; right: 2px; justify-content: center; text-align: center; }
+  .site .hero-photo-note { bottom: 28px; }
+}
+@media (max-width: 340px) {
+  .site .hero-main-photo figcaption { left: 39%; font-size: 9px; }
+  .site .hero-photo-note { bottom: 15px; }
+}
