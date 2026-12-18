@@ -995,3 +995,137 @@
   .site .hero-trail { width: 36%; bottom: 3px; rotate: -8deg; }
   .site .hero-photo-note { bottom: 8px; }
 }
+
+/* Marca em forma de adesivo institucional, aprovada no estudo visual.
+   Uma única marca oficial: o cabeçalho reserva espaço horizontal, e o
+   texto do hero reserva verticalmente a parte do adesivo que avança. */
+.site {
+  --hero-brand-width: min(23.4vw, 42svh, 390px);
+  --hero-brand-height: calc(var(--hero-brand-width) * .77);
+  --hero-brand-top: 5px;
+  --hero-brand-gap: 6px;
+}
+.site .site-header { height: var(--hero-header-height); }
+.site .site-header .brand-sticker {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  align-self: flex-start;
+  width: var(--hero-brand-width);
+  height: var(--hero-brand-height);
+  flex: 0 0 var(--hero-brand-width);
+  margin-top: var(--hero-brand-top);
+  outline-offset: 4px;
+}
+.site .brand-sticker-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(-2px 5px 0 #ffc04c) drop-shadow(0 5px 8px #55371a12);
+  pointer-events: none;
+}
+/* O contorno acompanha o mascote no topo e a base mais larga da marca.
+   A forma de papel permanece independente da imagem institucional. */
+.site .brand-sticker-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fffbf5;
+  border-radius: 45% 43% 25% 27% / 42% 43% 23% 27%;
+  clip-path: shape(
+    from 3% 62%,
+    curve to 17% 39% with 0% 52% / 11% 47%,
+    curve to 22% 18% with 17% 30% / 15% 26%,
+    curve to 47% 0% with 28% 5% / 38% 0%,
+    curve to 65% 11% with 56% 0% / 61% 3%,
+    curve to 77% 18% with 72% 12% / 76% 9%,
+    curve to 81% 34% with 84% 23% / 76% 30%,
+    curve to 96% 47% with 86% 39% / 95% 37%,
+    curve to 98% 73% with 101% 57% / 94% 62%,
+    curve to 91% 91% with 101% 82% / 97% 87%,
+    curve to 55% 100% with 78% 98% / 66% 100%,
+    curve to 17% 95% with 40% 100% / 25% 96%,
+    curve to 3% 83% with 9% 94% / 2% 89%,
+    curve to 3% 62% with -1% 77% / 1% 69%,
+    close
+  );
+}
+@supports (clip-path: shape(from 0% 0%, line to 100% 100%, close)) {
+  .site .brand-sticker-paper::before { border-radius: 0; }
+}
+.site .site-header .brand-sticker .brand-logo {
+  position: absolute;
+  width: 83%;
+  height: auto;
+  inset: 4% auto auto 7%;
+  object-fit: contain;
+}
+.site .brand-sticker-doodle {
+  position: absolute;
+  right: 4.5%;
+  top: 34%;
+  width: 16%;
+  rotate: 32deg;
+  pointer-events: none;
+}
+.site .brand-sticker-doodle img { display: block; width: 100%; height: auto; }
+.site .hero-copy {
+  padding-top: max(
+    0px,
+    calc(var(--hero-brand-height) + var(--hero-brand-top) + var(--hero-brand-gap) - var(--hero-header-height) - var(--hero-top))
+  );
+}
+@media (min-width: 1200px) {
+  .site { --hero-header-height: clamp(105px, 17.5svh, 166px); }
+  .site :is(.hero, .site-header) { width: min(1600px, 92vw); }
+  .site .site-header { gap: clamp(16px, 1.5vw, 25px); }
+  .site .desktop-nav { font-size: clamp(13px, 1.08vw, 18px); justify-content: space-between; }
+  .site .desktop-nav a { padding-inline: clamp(6px, .55vw, 11px); }
+  .site .site-header .portal-link { font-size: clamp(13px, 1.04vw, 18px); min-height: clamp(48px, 6.6svh, 64px); }
+  .site .hero h1 { font-size: clamp(43px, min(7.1vw, 10.9svh), 103px); }
+  .site .hero-description { margin-top: clamp(12px, 1.7svh, 18px); font-size: clamp(16px, 1.28vw, 22px); line-height: 1.5; }
+  .site .hero-actions { margin-top: clamp(10px, 2svh, 20px); gap: clamp(18px, 2vw, 32px); }
+  .site .hero-actions .button { font-size: clamp(14px, 1.12vw, 19px); min-height: clamp(48px, 7.3svh, 68px); padding-inline: clamp(23px, 2.6vw, 42px); }
+  .site .hero-actions .text-link { font-size: clamp(14px, 1.08vw, 18px); }
+  .site .hero-location { margin-top: clamp(10px, 1.5svh, 15px); font-size: clamp(12px, 1vw, 16px); }
+  .site .hero-main-photo { top: 3%; height: 74%; width: 90%; }
+  .site .hero-sun { top: 1%; height: 75%; width: 92%; right: -12px; }
+  .site .play-sticker { top: 1%; }
+  .site .hero-small-photo { width: min(39%, 34svh); left: clamp(-75px, -4vw, -35px); }
+  .hero-decoration-kite { top: 1%; }
+  .hero-decoration-rainbow { width: clamp(65px, 14svh, 155px); bottom: 2%; }
+  .hero-decoration-pencils { width: clamp(48px, 9svh, 100px); bottom: 2.5%; }
+  .hero-decoration-stars { bottom: 22%; }
+}
+@media (min-width: 1200px) and (max-height: 650px) {
+  .site { --hero-brand-width: min(23.4vw, 36svh, 315px); }
+  .site .hero h1 { font-size: clamp(38px, min(7vw, 9.4svh), 85px); }
+  .site .hero-description { font-size: 14px; margin-top: 9px; }
+  .site .hero-actions { margin-top: 8px; }
+  .site .hero-location { margin-top: 8px; }
+  .hero-decoration-rainbow { width: 72px; }
+  .hero-decoration-pencils { width: 48px; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .site { --hero-brand-width: min(clamp(164px, calc(50vw - 315px), 276px), 40svh); }
+  .site .site-header { gap: 9px; }
+  .site .desktop-nav { gap: 0; }
+  .site .desktop-nav a { padding-inline: 6px; }
+}
+@media (max-width: 959px) {
+  .site { --hero-brand-top: 5px; --hero-brand-gap: 10px; }
+}
+@media (max-width: 760px) {
+  .site { --hero-brand-width: clamp(108px, min(41vw, 19svh), 184px); --hero-brand-gap: 9px; }
+}
+@media (max-width: 760px) and (max-height: 690px) {
+  .site { --hero-brand-width: clamp(99px, min(36vw, 17.5svh), 131px); --hero-brand-top: 4px; --hero-brand-gap: 7px; }
+  .site .hero { grid-template-rows: auto minmax(195px,1fr); }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
+  .site { --hero-brand-width: clamp(84px, min(21vw, 26svh), 128px); --hero-brand-gap: 6px; --hero-brand-top: 4px; }
+  .site .hero { grid-template-rows: auto; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .site .brand-sticker:hover .brand-sticker-paper { filter: drop-shadow(-2px 7px 0 #ffc04c) drop-shadow(0 8px 12px #55371a16); }
+}

@@ -154,7 +154,7 @@ export function SiteHeader() {
 
   return <>
     <header className="site-header wrap">
-      <Brand/>
+      <Brand sticker/>
       <nav className="desktop-nav" aria-label="Navegação principal">
         {items.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
       </nav>

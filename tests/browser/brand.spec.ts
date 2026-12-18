@@ -8,6 +8,10 @@ test("marca real da escola aparece na homepage, no portal e no favicon", async (
   await page.goto("/");
   const top = page.locator(".site-header .brand-logo");
   const bottom = page.locator(".site-footer .brand-logo");
+  await expect(page.locator(".site-header .brand-sticker")).toHaveCount(1);
+  await expect(page.locator(".site-header .brand-sticker-paper")).toBeVisible();
+  await expect(top).toHaveAttribute("src", "/assets/brand/logo-mpp.png");
+  expect((await top.boundingBox())!.width).toBeGreaterThan(200);
   for (const logo of [top, bottom]) {
     await expect(logo).toBeVisible();
     expect(await logo.evaluate(async (el) => {

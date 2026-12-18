@@ -55,8 +55,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 
 const firstScreenSizes = [
   [320, 568], [360, 640], [390, 740], [390, 844], [412, 915],
-  [600, 800], [768, 800], [768, 1024], [1024, 768],
-  [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [667, 375], [844, 390],
+  [600, 800], [768, 800], [768, 1024], [960, 900], [1024, 768],
+  [1200, 600], [1280, 720], [1366, 768], [1440, 900], [1672, 941], [1920, 1080], [667, 375], [844, 390],
 ];
 
 for (const [width, height] of firstScreenSizes) {
@@ -65,7 +65,7 @@ for (const [width, height] of firstScreenSizes) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const outside = await page.locator('.hero, .hero [data-hero-motion], .hero figcaption').evaluateAll(nodes => {
+    const outside = await page.locator('.hero, .hero [data-hero-motion], .hero figcaption, .site-header .brand-sticker').evaluateAll(nodes => {
       return nodes.flatMap(node => {
         const box = node.getBoundingClientRect();
         return box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1
@@ -74,6 +74,15 @@ for (const [width, height] of firstScreenSizes) {
       });
     });
     expect(outside).toEqual([]);
+    const layout = await page.evaluate(() => {
+      const brand = document.querySelector('.site-header .brand-sticker')!.getBoundingClientRect();
+      const heading = document.querySelector('.hero h1')!.getBoundingClientRect();
+      const rainbow = document.querySelector('.hero-decoration-rainbow')!.getBoundingClientRect();
+      const location = document.querySelector('.hero-location')!.getBoundingClientRect();
+      const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return { clearHeading: brand.bottom <= heading.top, clearLocation: !overlaps(rainbow, location) };
+    });
+    expect(layout).toEqual({ clearHeading: true, clearLocation: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
@@ -82,9 +91,9 @@ test('todos os elementos do hero concluem a entrada sem rolar a página', async 
   await page.setViewportSize({ width: 390, height: 740 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const elements = page.locator('.hero [data-hero-motion]');
+  const elements = page.locator('.hero [data-hero-motion], .brand-sticker[data-hero-motion]');
   await expect(elements.first()).toHaveAttribute('data-hero-seen', 'true');
-  await expect(page.locator('.hero [data-hero-motion][data-motion-pending]')).toHaveCount(0);
+  await expect(page.locator('.hero [data-hero-motion][data-motion-pending], .brand-sticker[data-motion-pending]')).toHaveCount(0);
   await expect.poll(() => elements.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '1'))).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

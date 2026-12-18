@@ -93,3 +93,7 @@ Cabeçalho horizontal com cinco destinos e acesso ao portal acima de 1000 px. At
 ## Hero na primeira dobra
 
 A composição passa a usar a altura útil da janela (`svh`), descontando o cabeçalho e ajustando título, espaçamentos, colagem, adesivos e legendas por largura e altura. Em paisagem de celular, o conteúdo pode usar duas colunas. Telas extremamente baixas e ajustes de ampliação do texto continuam com rolagem natural, para que não haja corte de conteúdo.
+
+## Marca integrada à abertura
+
+O estudo visual aprovado orienta a marca ampliada, em adesivo de papel creme com contorno orgânico, acento amarelo e lápis em miniatura. A própria marca oficial permanece intacta e única no cabeçalho; a decoração e o dimensionamento são CSS, com espaço reservado no texto do hero e ajuste pela altura disponível. O arquivo fornecido de 130 × 107 px continua sendo usado, sem reconstrução das letras ou dos desenhos por IA.
