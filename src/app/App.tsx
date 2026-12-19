@@ -2,6 +2,8 @@ import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { school } from "../config/school";
 import Home from "../pages/Home";
+const SchoolPortal = lazy(() => import("../pages/SchoolPortal"));
+const FamilyPortal = lazy(() => import("../pages/FamilyPortal"));
 const Portal = lazy(() => import("../pages/Portal"));
 class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -29,7 +31,7 @@ class ErrorBoundary extends Component<
 export default function App() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    document.title = `${pathname.startsWith("/portal") ? "Portal do Professor · " : ""}${school.name}`;
+    document.title = `${pathname.startsWith("/portal-aluno") ? "Portal do Aluno · " : pathname === "/portal-escolar" ? "Portal Escolar · " : pathname.startsWith("/portal") ? "Portal do Professor · " : ""}${school.name}`;
     const section = document.getElementById(hash.slice(1));
     if (section) section.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -49,6 +51,8 @@ export default function App() {
       >
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/portal-escolar" element={<SchoolPortal />} />
+          <Route path="/portal-aluno/:section?" element={<FamilyPortal />} />
           <Route path="/portal/*" element={<Portal />} />
           <Route
             path="*"

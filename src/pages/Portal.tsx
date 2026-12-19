@@ -89,9 +89,9 @@ function PortalEntry() {
         <span>Uma proposta para a {school.name}</span>
       </div>
       <div className="entry-content">
-        <Link className="text-link" to="/">
+        <Link className="text-link" to="/portal-escolar">
           <ArrowLeft size={17} />
-          Voltar ao site
+          Voltar ao Portal Escolar
         </Link>
         <div className="entry-form">
           <span className="portal-symbol">
@@ -237,6 +237,7 @@ function PortalShell() {
             <p>Experimente os recursos e descubra o potencial do portal.</p>
           </div>
           <div className="sidebar-bottom">
+            <Link className="text-link" to="/portal-escolar"><ArrowLeft size={17}/> Trocar portal</Link>
             <button onClick={() => setResetOpen(true)}>
               <RotateCcw size={17} />
               Reiniciar demonstração

@@ -81,7 +81,7 @@ export function SiteHeader() {
       dialog.current?.close();
       cancelMotion();
       releaseScroll();
-      if (next === '/portal') { navigate('/portal'); return; }
+      if (next === '/portal-escolar') { navigate(next); return; }
       const target = next && document.getElementById(next.slice(1));
       if (target) {
         target.tabIndex = -1;
@@ -160,9 +160,9 @@ export function SiteHeader() {
       <nav className="desktop-nav" aria-label="Navegação principal">
         {items.map(item => <a key={item.href} href={item.href} target={item.href === school.whatsapp ? "_blank" : undefined} rel={item.href === school.whatsapp ? "noopener noreferrer" : undefined}>{item.label}</a>)}
       </nav>
-      <Link className="portal-link" to="/portal"><BookOpen size={18} aria-hidden="true"/> Portal do Professor</Link>
+      <Link className="portal-link" to="/portal-escolar"><BookOpen size={18} aria-hidden="true"/> Portal Escolar</Link>
       <button ref={opener} type="button" className="icon-btn site-menu-trigger" aria-label="Abrir menu" aria-haspopup="dialog" aria-expanded={phase !== 'closed'} aria-controls="mobile-nav" onClick={openMenu}>
-        <span className="menu-glyph" aria-hidden="true"><i/><i/><i/></span><span>Menu</span>
+        <span className={`menu-glyph ${phase !== "closed" ? "is-cross" : ""}`} aria-hidden="true"><i/><i/><i/></span><span>Menu</span>
       </button>
     </header>
     <dialog ref={dialog} id="mobile-nav" className="school-menu-dialog" data-phase={phase} aria-labelledby="school-menu-title"
@@ -182,14 +182,14 @@ export function SiteHeader() {
         <div className="school-menu-top">
           <div><p className="school-menu-kicker">Meus Primeiros Passos</p><h2 id="school-menu-title">Por onde vamos?</h2></div>
           <button ref={closeButton} className="icon-btn school-menu-close" type="button" aria-label="Fechar menu" onClick={() => closeMenu()}>
-            <span className="menu-glyph is-cross" aria-hidden="true"><i/><i/><i/></span>
+            <span className={`menu-glyph ${phase === "open" ? "is-cross" : ""}`} aria-hidden="true"><i/><i/><i/></span>
           </button>
         </div>
         <nav aria-label="Navegação mobile" className="school-menu-links">
           {items.map(({ label, href, Icon }, index) => <a key={href} href={href} target={href === school.whatsapp ? "_blank" : undefined} rel={href === school.whatsapp ? "noopener noreferrer" : undefined} style={{ animationDelay: (24 + index * 18) + 'ms' }} onClick={event => select(event, href)}>
             <span className="school-menu-icon"><Icon size={21} aria-hidden="true"/></span><span>{label}</span>
           </a>)}
-          <Link className="school-menu-portal" style={{ animationDelay: (24 + items.length * 18) + 'ms' }} to="/portal" onClick={event => select(event, '/portal')}><BookOpen size={21} aria-hidden="true"/><span>Portal do Professor<small>Acessar a demonstração</small></span></Link>
+          <Link className="school-menu-portal" style={{ animationDelay: (24 + items.length * 18) + 'ms' }} to="/portal-escolar" onClick={event => select(event, '/portal-escolar')}><BookOpen size={21} aria-hidden="true"/><span>Portal Escolar<small>Professor, aluno e responsável</small></span></Link>
         </nav>
       </div>
     </dialog>

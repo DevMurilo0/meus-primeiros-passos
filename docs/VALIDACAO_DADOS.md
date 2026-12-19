@@ -85,3 +85,7 @@ Varejão, unidade Boa Vista (https://varejao.com.br/escola.aspx?esc_id=72) e ane
 
 ### Renovação do acervo fotográfico — 18/12/2026
 - O perfil incorporado público oficial permitiu verificar seis novas publicações. Foram incorporadas cinco fotografias e uma fotografia extraída da capa do reel de confraternização; todas as fontes individuais estão no inventário. A foto do abraço deixa de ser exibida na homepage, galeria e cartão Open Graph. A galeria mantém seis fotos, com duas novas atividades em sala. Validar autorizações individuais das pessoas identificáveis antes da divulgação pública.
+
+### Portal Escolar — 19/12/2026
+- A seleção de acesso em `/portal-escolar` oferece professor (rota histórica `/portal`) e aluno/responsável (`/portal-aluno`). As rotas de gestão dos professores são preservadas.
+- O perfil do aluno, notas, frequência, atividades e avisos são dados fictícios independentes em `src/features/family/data.ts`. As médias e porcentagens são calculadas sobre os valores de exemplo; não representam critérios de aprovação, eventos reais ou dados de crianças matriculadas. Não há autenticação, persistência, vinculação de responsáveis ou integração com os lançamentos do professor nesta etapa.

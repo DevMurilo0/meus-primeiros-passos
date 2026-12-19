@@ -126,7 +126,7 @@ export default function Home() {
               <a href="#descobertas">Descobertas</a>
               <a href="#momentos">Nossos momentos</a>
               <a href="#localizacao">Onde estamos</a>
-              <Link to="/portal">Portal do Professor</Link>
+              <Link to="/portal-escolar">Portal Escolar</Link>
             </nav>
             <div className="footer-connect">
               <h2>Vamos conversar?</h2>

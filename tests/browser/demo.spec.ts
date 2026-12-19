@@ -14,9 +14,10 @@ test("site, descobertas, dúvidas e entrada do portal", async ({ page }) => {
     .click();
   await expect(page.locator("#faq-1")).toBeVisible();
   await page
-    .getByRole("link", { name: "Portal do Professor", exact: true })
+    .getByRole("link", { name: "Portal Escolar", exact: true })
     .first()
     .click();
+  await page.getByRole("link", { name: /Portal do Professor/ }).click();
   await page.getByRole("button", { name: /Marina Oliveira/ }).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Olá, professora Marina",

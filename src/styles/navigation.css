@@ -216,3 +216,26 @@
 
 @media screen and (max-width:420px){.site-header{height:78px;gap:12px}.site-header .site-menu-trigger{min-height:44px;padding:9px 12px}.school-menu-top{padding:18px 16px}.school-menu-panel{border-radius:20px}.school-menu-links{padding:10px 12px}.school-menu-links a{min-height:48px;line-height:1.35}}
 @media screen and (max-height:480px){.school-menu-dialog[open]{align-items:center}.school-menu-panel{max-height:100%;overscroll-behavior:contain}.school-menu-top{padding:14px 16px}.school-menu-links{padding:8px 12px}}
+
+/* Superfícies táteis e movimento por deslocamento, sem desvanecer o painel. */
+.site-header .site-menu-trigger {
+  background: linear-gradient(145deg,#7665ed,#4d3bb6);
+  color: #fff;
+  border: 1px solid #7163d9;
+  border-radius: 15px;
+  box-shadow: 0 4px 0 #36278d, 0 8px 16px #4d3bb638, inset 0 1px 0 #ffffff50;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), background .18s;
+}
+.site-header .site-menu-trigger:active { transform: translateY(3px); box-shadow: 0 1px 0 #36278d, 0 3px 6px #4d3bb638; }
+.menu-glyph i { transition: transform .26s var(--ease), width .26s var(--ease); }
+.is-cross i:nth-child(2) { opacity: 1; transform: scaleX(0); }
+.school-menu-panel { box-shadow: 0 8px 0 #36278d55, 0 22px 65px #1d16386b; }
+.school-menu-top { background: linear-gradient(130deg,#6554d8,#4833a4); }
+.school-menu-close.icon-btn { border-radius: 14px; box-shadow: 0 3px 0 #2d1c78, inset 0 1px 0 #ffffff40; transition: transform .18s var(--ease),box-shadow .18s; }
+.school-menu-close.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2d1c78; }
+.school-menu-links a.school-menu-portal { box-shadow: 0 3px 0 #c58a25,inset 0 1px 0 #ffffff80; margin-bottom: 4px; }
+@keyframes school-item-in { from { transform: translateX(16px); } to { transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .site-header .site-menu-trigger:hover { background: linear-gradient(145deg,#8170f4,#5743c2); transform: translateY(-1px); box-shadow: 0 5px 0 #36278d,0 10px 18px #4d3bb638; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-glyph i,.site-header .site-menu-trigger,.school-menu-close.icon-btn { transition: none; } }

@@ -36,7 +36,7 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  const trigger=page.getByRole("button",{name:"Abrir menu"});
  await trigger.click();const menu=page.getByRole("dialog",{name:"Por onde vamos?"});await expect(menu).toBeVisible();
  await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
- await page.keyboard.press("Shift+Tab");await expect(menu.getByRole("link",{name:/Portal do Professor/})).toBeFocused();
+ await page.keyboard.press("Shift+Tab");await expect(menu.getByRole("link",{name:/Portal Escolar/})).toBeFocused();
  await page.keyboard.press("Tab");await expect(menu.getByRole("button",{name:"Fechar menu"})).toBeFocused();
  const item = menu.getByRole("link", { name: "Nossa escola" });
  await item.hover();
@@ -53,7 +53,7 @@ test("menu mobile: animação, teclado, acessibilidade, clique externo e seleç�
  await chat.close();
  await expect(menu).toBeHidden();await expect(trigger).toBeFocused();
  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
- await trigger.click();await menu.getByRole("link",{name:/Portal do Professor/}).click();await expect(page.getByRole("heading",{name:"Portal do Professor"})).toBeVisible();
+ await trigger.click();await menu.getByRole("link",{name:/Portal Escolar/}).click();await expect(page.getByRole("heading",{name:"Portal Escolar."})).toBeVisible();
 });
 
 test("menu sai da posição atual quando a entrada é interrompida", async ({ page }) => {

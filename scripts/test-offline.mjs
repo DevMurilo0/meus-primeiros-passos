@@ -86,7 +86,8 @@ try{
  await page.goto(origin+"/index.html");
  await page.locator(".desktop-nav").getByRole("link",{name:"Nossa escola"}).click();
  if(new URL(page.url()).pathname!=="/index.html"||!["","#/"].includes(new URL(page.url()).hash))throw Error("Âncora institucional alterou a rota.");
- await page.getByRole("link",{name:"Portal do Professor",exact:true}).first().click();
+ await page.getByRole("link",{name:"Portal Escolar",exact:true}).first().click();
+ await page.getByRole("link",{name:/Portal do Professor/}).click();
  await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await page.getByRole("heading",{level:1}).filter({hasText:"Marina"}).waitFor();
  if(!page.url().includes("/index.html#/portal/painel"))throw Error("Rota não usa hash: "+page.url());
@@ -123,8 +124,8 @@ try{
  if(new URL(page.url()).pathname!=="/index.html")throw Error("Menu alterou a entrada HTML.");
  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
  await page.getByRole("button",{name:"Abrir menu"}).click();
- await mobile.getByRole("link",{name:/Portal do Professor/}).click();
- await page.getByRole("heading",{name:"Portal do Professor"}).waitFor();
+ await mobile.getByRole("link",{name:/Portal Escolar/}).click();
+ await page.getByRole("heading",{name:"Portal Escolar."}).waitFor();
  // A entrada interna também deve funcionar servida por HTTP.
  await page.goto(origin+"/offline/index.html");
  await page.getByRole("heading",{level:1}).filter({hasText:"Pequenos passos"}).waitFor();
