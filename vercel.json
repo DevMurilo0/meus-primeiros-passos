@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/portal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portal/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portal-escolar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portal-aluno",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portal-aluno/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
