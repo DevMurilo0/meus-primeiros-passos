@@ -64,7 +64,38 @@ export default function Dashboard() {
         <Illustration kind="plant" />
       </section>
       <BirthdayNotice students={students} today={today} to="/portal/alunos?turma=all&aniversarios=hoje"/>
-      <div className="stats-grid">
+      <section className="white-panel dashboard-classes" aria-label="Minhas turmas">
+          <div className="panel-title">
+            <h2>Minhas turmas</h2>
+            <Link to="/portal/turmas">
+              Ver todas <ArrowRight size={15} />
+            </Link>
+          </div>
+          <label className="search-field dashboard-class-search"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar minhas turmas" placeholder="Buscar turma" value={classQuery} onChange={e=>setClassQuery(e.target.value)}/></label>
+          {!visibleClasses.length&&<p className="class-filter-count">Nenhuma turma encontrada.</p>}
+          <div className="dashboard-class-list">{visibleClasses.map((c) => {const i=classes.indexOf(c);return (
+            <Link
+              key={c.id}
+              className="class-row dashboard-class-card"
+              to={`/portal/turmas/${c.id}`}
+            >
+              <span
+                className={`dashboard-class-art ${["sage", "peach", "lavender"][i%3]}`}
+              >
+                <Illustration kind={(["plant","book","boat"] as const)[i%3]}/>
+              </span>
+              <span className="dashboard-class-info">
+                <strong>{c.name}</strong>
+                <small>
+                  {students.filter((s) => s.classId === c.id).length} alunos ·{" "}
+                  {c.shift}
+                </small>
+                <span className="dashboard-class-action">Acompanhar turma <ArrowRight size={16} aria-hidden="true"/></span>
+              </span>
+            </Link>
+          );})}</div>
+        </section>
+      <div className="stats-grid dashboard-stats">
         {[
           {
             label: "Minhas turmas",
@@ -98,6 +129,9 @@ export default function Dashboard() {
             <small>{stat.detail}</small>
           </article>
         ))}
+
+      </div>
+      <div className="dashboard-grid dashboard-detail-grid">
         <article className="stat class-average-stat">
           <span className="stat-icon lavender"><ChartNoAxesColumnIncreasing size={19}/></span>
           <span className="stat-label">Média por turma</span>
@@ -108,46 +142,14 @@ export default function Dashboard() {
           <small>{!selectedClass?"Selecione uma turma para consultar":descriptive?"Avaliação descritiva":scores.length?`${scores.length} de ${classStudents.length} alunos com notas completas`:"Nenhuma nota completa neste bimestre"}</small>
           {selectedClass&&!descriptive&&<Link className="text-link" to={`/portal/notas?turma=${selectedClass.id}&bimestre=${term}&disciplina=${subject}`}>Ver notas <ArrowRight size={14}/></Link>}
         </article>
-      </div>
-      <div className="dashboard-grid">
-        <section className="white-panel">
-          <div className="panel-title">
-            <h2>Minhas turmas</h2>
-            <Link to="/portal/turmas">
-              Ver todas <ArrowRight size={15} />
-            </Link>
-          </div>
-          <label className="search-field dashboard-class-search"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar minhas turmas" placeholder="Buscar turma" value={classQuery} onChange={e=>setClassQuery(e.target.value)}/></label>
-          {!visibleClasses.length&&<p className="class-filter-count">Nenhuma turma encontrada.</p>}
-          {visibleClasses.map((c) => {const i=classes.indexOf(c);return (
-            <Link
-              key={c.id}
-              className="class-row"
-              to={`/portal/turmas/${c.id}`}
-            >
-              <span
-                className={`class-icon ${["sage", "peach", "lavender"][i%3]}`}
-              >
-                <GraduationCap size={23} />
-              </span>
-              <span>
-                <strong>{c.name}</strong>
-                <small>
-                  {students.filter((s) => s.classId === c.id).length} alunos ·{" "}
-                  {c.shift}
-                </small>
-              </span>
-              <ChevronRight size={18} />
-            </Link>
-          );})}
-        </section>
         <section className="white-panel agenda-panel">
           <div className="panel-title">
-            <h2>Próximos passos</h2>
+            <h2>Atividades planejadas</h2>
             <Link to="/portal/conteudos">
               Ver agenda <ArrowRight size={15} />
             </Link>
           </div>
+          {!activities.some(a=>a.status==="Planejada")&&<p className="dashboard-empty-agenda">Nenhuma atividade planejada. <Link className="text-link" to="/portal/conteudos?nova=1">Planejar atividade</Link></p>}
           {activities
             .filter((a) => a.status === "Planejada")
             .sort((a,b)=>a.date.localeCompare(b.date))

@@ -20,14 +20,14 @@ export default function SchoolPortal() {
       <Link to="/portal" className="access-card access-teacher">
         <div className="access-card-top"><span className="access-icon"><GraduationCap size={36} aria-hidden="true"/></span><span className="access-orb" aria-hidden="true"><BookOpen size={68}/></span></div>
         <h2>Portal do Professor</h2>
-        <p>Organize suas turmas e acompanhe a aprendizagem dos alunos.</p>
+        <p>Gerencie turmas, notas, frequência e planejamento.</p>
         <ul><li><ClipboardList size={18}/> Turmas, notas e frequência</li><li><CalendarCheck size={18}/> Planejamento e atividades</li></ul>
         <span className="access-action">Entrar como professor <ArrowRight size={20}/></span>
       </Link>
       <Link to="/portal-aluno" className="access-card access-family">
         <div className="access-card-top"><span className="access-icon"><Users size={36} aria-hidden="true"/></span><span className="access-orb" aria-hidden="true"><CalendarCheck size={68}/></span></div>
         <h2>Portal do Aluno</h2>
-        <p>Para alunos e responsáveis acompanharem a rotina escolar.</p>
+        <p>Acompanhe notas, faltas, atividades e avisos da escola.</p>
         <ul><li><BookOpen size={18}/> Notas e faltas</li><li><CalendarCheck size={18}/> Atividades e avisos da escola</li></ul>
         <span className="access-action">Entrar como aluno ou responsável <ArrowRight size={20}/></span>
       </Link>

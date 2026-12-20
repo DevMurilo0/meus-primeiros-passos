@@ -2758,3 +2758,42 @@ td:first-child {
 @media (max-width:900px) { .class-term-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:540px) { .class-term-card { min-height:126px; padding:14px; gap:15px; } .class-term-card strong {font-size:.94rem;padding-right:0;} .class-term-arrow {top:23px;right:12px;bottom:auto;} .class-final-card {padding:16px;gap:10px;} .class-final-icon {width:38px;height:38px;} .class-period-modules {grid-template-columns:1fr;} }
 @media (prefers-reduced-motion:reduce) { .class-term-card,.class-final-card {transition:none;} .class-term-card:hover,.class-final-card:hover {transform:none;} }
+
+/* Painel: turmas em primeiro plano e resumo de médias separado dos indicadores. */
+.dashboard-classes { margin:20px 0; padding-bottom:18px; }
+.dashboard-classes .panel-title h2 {font-size:20px;}
+.dashboard-class-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;padding:0 18px;}
+.dashboard-class-list .dashboard-class-card {display:grid;grid-template-columns:78px minmax(0,1fr);align-items:stretch;gap:0;padding:0;overflow:hidden;border:1px solid #ddd7ed;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e4deef;transition:transform .18s,box-shadow .18s,border-color .18s;}
+.dashboard-class-art {display:grid;place-items:center;overflow:hidden;min-height:104px;}
+.dashboard-class-art .illustration {width:90px;max-width:100%;height:auto;}
+.dashboard-class-list .dashboard-class-info {display:flex;flex-direction:column;justify-content:center;gap:5px;padding:13px 10px 13px 13px;min-width:0;}
+.dashboard-class-list .dashboard-class-info strong {font-size:15px;line-height:1.3;}
+.dashboard-class-list .dashboard-class-info small {font-size:12px;line-height:1.4;}
+.dashboard-class-action {display:flex;align-items:center;gap:5px;color:#5141b4;font-size:12px;font-weight:800;margin-top:3px;}
+.dashboard-class-action svg {flex:none;}
+.dashboard-class-list .dashboard-class-card:focus-visible {outline:3px solid #a16207;outline-offset:3px;}
+.dashboard-stats {grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0;}
+.dashboard-detail-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
+.dashboard-detail-grid .class-average-stat {display:flex;flex-direction:column;gap:8px;}
+.dashboard-detail-grid .class-average-stat .stat-label {font-size:17px;font-weight:750;max-width:none;}
+.dashboard-detail-grid .class-average-stat .stat-icon {margin-bottom:0;}
+.dashboard-empty-agenda {padding:12px 23px 24px;color:#626578;font-size:14px;line-height:1.6;}
+@media (hover:hover) {.dashboard-class-list .dashboard-class-card:hover {transform:translateY(-2px);box-shadow:0 6px 0 #e4deef;border-color:#aea0db;background:#faf8ff;}}
+@media (max-width:760px) {
+ .dashboard-detail-grid {grid-template-columns:1fr;}
+ .dashboard-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .dashboard-stats .stat:last-child {grid-column:1/-1;}
+ .dashboard-class-list {padding:0 12px;}
+ .dashboard-classes .panel-title h2 {font-size:17px;}
+ .dashboard-class-list .dashboard-class-info strong {font-size:15px;}
+}
+@media (prefers-reduced-motion:reduce) {.dashboard-class-list .dashboard-class-card {transition:none;} .dashboard-class-list .dashboard-class-card:hover {transform:none;}}
+.portal-content .dashboard-stats {grid-template-columns:repeat(3,minmax(0,1fr));}
+.dashboard-classes .class-filter-count {margin-inline:18px;}
+@media (min-width:761px) {
+ .dashboard-class-list .dashboard-class-card:only-child {grid-template-columns:128px minmax(0,1fr);}
+ .dashboard-class-list .dashboard-class-card:only-child .dashboard-class-art .illustration {width:114px;}
+ .dashboard-class-list .dashboard-class-card:only-child .dashboard-class-info {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:4px 20px;padding:16px 20px;}
+ .dashboard-class-list .dashboard-class-card:only-child .dashboard-class-action {grid-column:2;grid-row:1/3;align-self:center;font-size:13px;background:#eee8ff;border-radius:10px;padding:12px;}
+}
+@media (max-width:760px) {.portal-content .dashboard-stats {grid-template-columns:repeat(2,minmax(0,1fr));}}
