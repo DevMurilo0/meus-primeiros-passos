@@ -7,7 +7,7 @@ import { useDemo } from "./context";
 import {gradeOptions,isEarlyEducation} from "./class-search";
 import { gradeKey, initials, subjects,defaultSubject,type DemoStudent } from "./data";
 import {ReportContent} from "./Reports";
-import {attendanceSummary,formatPercent} from "./academic";
+import {meanOf,terms,formatScore,attendanceSummary,formatPercent} from "./academic";
 import {StudentForm} from "./ManageForms";
 import { average, parseScore } from "../../shared/academic/utils";
 export function PageHeading({
@@ -170,17 +170,21 @@ export function StudentTable({
 }
 
 export function StudentModal({
+  initialTerm,showNotes,
   student,
   onClose,
 }: {
   student: DemoStudent;
+  initialTerm?:number;showNotes?:boolean;
   onClose: () => void;
 }) {
-  const { grades, attendance,attendanceNotes,classes,students,activeTerm } = useDemo();
+  const {profiles,setProfiles, grades, attendance,attendanceNotes,classes,students,activeTerm } = useDemo();
   const current=students.find(s=>s.id===student.id)??student;
   const today=useSchoolToday();
   const [editing,setEditing]=useState(false);
-  const [term, setTerm] = useState(activeTerm);
+  const [term, setTerm] = useState(initialTerm??activeTerm);
+  const [saved,setSaved]=useState(false);
+  const profile=profiles[current.id];
   const [subject,setSubject]=useState<string>(defaultSubject);
   const [report,setReport]=useState(false);
   const schoolClass=classes.find(c=>c.id===current.classId);
@@ -217,7 +221,16 @@ export function StudentModal({
           <span>Média</span>
           <strong>{score?.toFixed(1).replace(".", ",") ?? "—"}</strong>
         </div>
-      </div></>}
+      </div>
+      <h3>Evolução por bimestre</h3><div className="term-trend">{terms.map(t=>{const value=meanOf(grades,current.id,t,subject);return <div key={t}><small>{t}º bim.</small><strong>{formatScore(value)}</strong><progress aria-label={t+"º bimestre · "+formatScore(value)} max={10} value={value??0}/></div>})}</div></>}
+      <details className="profile-details" open={showNotes||undefined}><summary>Ficha pedagógica e responsáveis</summary>
+      <form onChange={()=>setSaved(false)} onSubmit={event=>{event.preventDefault();const data=new FormData(event.currentTarget);const read=(key:string)=>String(data.get(key)??"").trim();setProfiles(old=>({...old,[current.id]:{guardian:read("guardian"),contact:read("contact"),notes:read("notes"),needs:read("needs")}}));setSaved(true);}}>
+      <small>Demonstração · use apenas dados fictícios. As alterações duram até recarregar a página.</small>
+      <label>Responsável<input name="guardian" maxLength={100} defaultValue={profile?.guardian}/></label>
+      <label>Telefone ou e-mail<input name="contact" maxLength={120} defaultValue={profile?.contact}/></label>
+      <label>Observações pedagógicas<textarea name="notes" rows={3} maxLength={1500} defaultValue={profile?.notes}/></label>
+      <label>Dificuldades e estratégias de apoio<textarea name="needs" rows={3} maxLength={1500} defaultValue={profile?.needs}/></label>
+      <button className="button">Salvar ficha</button>{saved&&<span role="status">Ficha salva nesta sessão.</span>}</form></details>
       <h3>Frequência acumulada</h3>
       <p className="student-frequency-highlight">Presença registrada: <strong>{formatPercent(summary.percent)}</strong> · {summary.total} chamadas registradas</p>
       <p>

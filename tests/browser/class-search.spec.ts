@@ -18,6 +18,7 @@ test("direção pesquisa turmas e alunos, filtra e consulta média individual",a
  await page.getByLabel("Turno",{exact:true}).selectOption("Manhã");await expect(page.locator(".class-card")).toHaveCount(2);
  await page.getByLabel("Situação",{exact:true}).selectOption("archived");await expect(page.locator(".class-card")).toHaveCount(0);
  await page.getByRole("button",{name:"Mostrar todas"}).click();await search.fill("girassol");await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
+ await page.locator(".work-grid").getByText("Alunos",{exact:true}).click();
  await page.getByRole("textbox",{name:"Pesquisar aluno nesta turma"}).fill("alice");await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 test("busca do painel e média da professora no primeiro bimestre",async({page})=>{

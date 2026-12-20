@@ -33,6 +33,7 @@ function useDemoState() {
   function signOut(){setAccountId(null);writeDemoSession(null);setNoticeText("");}
   const [grades, setGrades] = useState<GradeBook>(makeGrades);
   const [attendance, setAttendance] = useState<AttendanceBook>(makeAttendance);
+  const [profiles,setProfiles]=useState<Record<string,{guardian:string;contact:string;notes:string;needs:string}>>({});
   const [attendanceNotes, setAttendanceNotes] = useState<Record<string, string>>({});
   const [activities, setActivities] = useState<DemoActivity[]>(() =>
     initialActivities.map((a) => ({ ...a })),
@@ -62,14 +63,14 @@ function useDemoState() {
     setTeachers(initialTeachers.map(t=>({...t})));setLinks(initialLinks);setManageStudents({"c1:t1":true,"c2:t2":true,"c3:t3":true});setAudit([]);setMinimum(6);setSchoolYear(2026);
     setGrades(makeGrades());
     setAttendance(makeAttendance());
-    setAttendanceNotes({});
+    setAttendanceNotes({});setProfiles({});
     setActivities(initialActivities.map((a) => ({ ...a })));
     setRevision((value) => value + 1);
     setNotice("A demonstração voltou aos dados iniciais.");
   }
   return {
     classes:classes.filter(c=>allowedClass(c.id)),students:students.filter(s=>allowedClass(s.classId)),teachers,setTeachers,links,setLinks,audit,manageStudents,setManageStudents,minimum,setMinimum,schoolYear,setSchoolYear,role,account,currentProfile,activeTerm,referenceDate,signIn,signInCredentials,signOut,saveStudent,saveClass,
-    grades,
+    profiles,setProfiles,grades,
     setGrades,
     attendance,
     setAttendance,

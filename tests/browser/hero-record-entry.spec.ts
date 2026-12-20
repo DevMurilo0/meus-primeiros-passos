@@ -10,9 +10,8 @@ for(const width of [360,768,1366]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width===1366){const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);}
   await page.goto("/portal/turmas/c1");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
-  const entry=page.getByRole("link",{name:"Abrir registros",exact:true});await expect(entry).toBeVisible();expect((await entry.boundingBox())?.height??0).toBeGreaterThanOrEqual(60);
-  const students=page.getByRole("region",{name:"Lista de alunos da turma"});await expect(students).toBeVisible();expect((await entry.boundingBox())!.y).toBeLessThan((await students.boundingBox())!.y);
+  const grid=page.locator(".work-grid");await expect(grid.locator("a")).toHaveCount(8);await grid.getByText("Alunos",{exact:true}).click();const students=page.getByRole("region",{name:"Lista de alunos da turma"});
   await expect(students.locator("tbody tr")).toHaveCount(18);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await entry.click();await expect(page.getByRole("button",{name:"Notas",exact:true})).toBeVisible();await expect(page.getByRole("button",{name:"Frequência",exact:true})).toBeVisible();
+  await page.goBack();await grid.getByText("Frequência",{exact:true}).click();await expect(page.getByRole("tab",{name:"Notas",exact:true})).toBeVisible();await expect(page.getByRole("tab",{name:"Frequência",exact:true})).toBeVisible();
  });
 }

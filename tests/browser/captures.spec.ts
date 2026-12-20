@@ -43,7 +43,7 @@ test('capturas da proposta em desktop e mobile', async ({ browser }) => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.screenshot({ path: `docs/apresentacao/atualizadas/notas-${width}.png`, fullPage: true });
     await page.goto("http://localhost:5173/portal/turmas/c1");await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
-    await expect(page.getByRole("link",{name:"Abrir registros",exact:true})).toBeVisible();
+    await expect(page.locator(".work-grid a")).toHaveCount(8);
     await page.screenshot({path:`docs/apresentacao/atualizadas/turma-registros-${width}.png`,fullPage:true});
     await page.close();
   }

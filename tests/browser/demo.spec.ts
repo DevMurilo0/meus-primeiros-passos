@@ -93,22 +93,23 @@ test("notas validadas e mantidas durante a sessão", async ({ page }) => {
   ).toBeDisabled();
 });
 test("chamada, troca de data e salvamento local", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-10-21T12:00:00-03:00"));
+  await page.clock.setFixedTime(new Date("2026-10-22T12:00:00-03:00"));
   await page.goto("/portal/notas?aba=frequencia");
   await page.getByRole("button",{name:/Marina Oliveira/}).click(); await page.getByRole("button",{name:"Entrar",exact:true}).click();
   await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
   await page.getByRole("button",{name:"Frequência",exact:true}).click();
-  await page.getByRole("button", { name: "Todos presentes" }).click();
+  const falta=page.getByRole("radio",{name:"Falta",exact:true}).first();await falta.check();await page.getByText("Marcar pendentes como presentes").click();await expect(falta).toBeChecked();await page.getByText("Desfazer",{exact:true}).click();await expect(page.locator("input[type=radio]:checked")).toHaveCount(1);await page.getByRole("radio",{name:"Presente",exact:true}).first().check();
+  await page.getByRole("button", { name: "Marcar pendentes como presentes" }).click();
   await page.getByRole("button", { name: "Salvar nesta sessão" }).click();
   await expect(page.getByRole("status")).toContainText("Frequência salva");
   await expect(
-    page.getByText("18 presentes · 0 outros ou sem registro"),
+    page.getByText("18 presentes · 0 faltas · 0 justificadas"),
   ).toBeVisible();
   await page.getByLabel("Data da chamada").fill("2026-10-20");
   await expect(page.locator("input[type=radio]:checked")).toHaveCount(0);
   await page.getByRole("button", { name: "Todos presentes" }).click();
   await page.getByRole("button", { name: "Salvar nesta sessão" }).click();
-  await page.getByLabel("Data da chamada").fill("2026-10-21");
+  await page.getByLabel("Data da chamada").fill("2026-10-22");
   await expect(page.locator("input[type=radio]:checked")).toHaveCount(18);
   await page.getByRole("radio", { name: "Falta", exact: true }).first().check();
   await page

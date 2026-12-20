@@ -244,6 +244,13 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
       {},
     );
   const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
+  const [previous,remember] = useState<{marks:typeof draft;notes:typeof notesDraft}|null>(null);
+  function snapshot(){remember({marks:draft,notes:notesDraft});onDirty(true);}
+  function undo(){
+    if(!previous)return;
+    setDraft(previous.marks);setNotesDraft(previous.notes);
+    onDirty(!!(Object.keys(previous.marks).length||Object.keys(previous.notes).length));remember(null);
+  }
   const hasChanges = Object.keys(draft).length > 0 || Object.keys(notesDraft).length > 0;
   const rows = students.filter((s) => s.classId === classId && s.active && classes.some(c=>c.id===classId&&c.active));
   const status = (id: string) =>
@@ -251,7 +258,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
   const note = (id: string) => notesDraft[id] ?? attendanceNotes[attendanceKey(id, date)] ?? "";
   const changeDate = (next: string) => {
     if(next===date || next<firstDay || next>latest || (hasChanges && !window.confirm("Há registros não salvos. Deseja descartar as alterações?"))) return;
-    setDate(next); setDraft({}); setNotesDraft({}); onDirty(false);
+    remember(null);setDate(next); setDraft({}); setNotesDraft({}); onDirty(false);
   };
   const labels = {
     present: "Presente",
@@ -261,6 +268,9 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
   const [studentQuery,setStudentQuery]=useState("");
   const [presenceFilter,setPresenceFilter]=useState("all");
   const visibleRows=rows.map((s,i)=>({s,i})).filter(({s})=>normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery))&&(presenceFilter==="all"||draft[s.id]==="justified"||(presenceFilter==="pending"?!status(s.id):status(s.id)===presenceFilter)));
+  const pending=rows.filter(s=>!status(s.id));
+  const absent=rows.filter(s=>status(s.id)==="absent").length;
+  const justified=rows.filter(s=>status(s.id)==="justified").length;
   const count = rows.filter((s) => status(s.id) === "present").length;
   return (
     <div className="white-panel table-panel attendance-panel">
@@ -268,7 +278,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
         <div>
           <h2>Chamada da turma</h2>
           <p>
-            {count} presentes · {rows.length - count} outros ou sem registro
+            {count} presentes · {absent} faltas · {justified} justificadas
           </p>
         </div>
         <label className="filter-field">
@@ -282,16 +292,17 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
           />
         </label>
       </div>
+      <div className="roll-progress"><progress aria-label="Progresso da chamada" max={rows.length||1} value={rows.length-pending.length}/><strong aria-live="polite">{rows.length-pending.length}/{rows.length} marcados · {pending.length} sem registro</strong></div>
       <div className="attendance-toolbar">
         <span>{rows.length} alunos · {date===today?"Chamada de hoje":"Chamada selecionada"}</span>
         {date!==today&&today>=firstDay&&today<=latest&&<button className="text-link" onClick={()=>changeDate(today)}>Hoje</button>}
         <button
           className="text-link"
-          disabled={!date||!rows.length}
-          onClick={() => {setDraft(Object.fromEntries(rows.map((s) => [s.id, "present"])));onDirty(true);}}
+          disabled={!date||!pending.length}
+          onClick={() => {snapshot();setDraft({...draft,...Object.fromEntries(pending.map(s=>[s.id,"present" as const]))});}}
         >
           <CheckCheck size={16} />
-          Todos presentes
+          {pending.length===rows.length?"Todos presentes":"Marcar pendentes como presentes"}
         </button>
       </div>
       <div className="record-search-tools"><ListSearch label="Pesquisar aluno na frequência" placeholder="Buscar aluno" value={studentQuery} onChange={setStudentQuery}/><label className="filter-field"><span>Situação</span><select aria-label="Filtrar frequência" value={presenceFilter} onChange={e=>setPresenceFilter(e.target.value)}><option value="all">Todos</option><option value="pending">Sem registro</option><option value="present">Presentes</option><option value="absent">Faltas</option><option value="justified">Justificadas</option></select></label></div>
@@ -322,7 +333,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
                       name={`presence-${s.id}`}
                       checked={status(s.id) === v}
                       disabled={!date}
-                      onChange={() => {setDraft({ ...draft, [s.id]: v });onDirty(true);}}
+                      onChange={() => {snapshot();setDraft({ ...draft, [s.id]: v });}}
                     />
                     {labels[v]}
                   </label>
@@ -337,7 +348,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
               placeholder="Motivo da falta (opcional)"
               value={note(s.id)}
               disabled={!date}
-              onChange={e => {setNotesDraft(old=>({...old,[s.id]:e.target.value}));onDirty(true);}}
+              onChange={e => {snapshot();setNotesDraft(old=>({...old,[s.id]:e.target.value}));onDirty(true);}}
             />}
             </div>
           </div>
@@ -347,6 +358,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
         <p>
           {date?`Chamada de ${date.split("-").reverse().join("/")}`:"O ano letivo desta turma ainda não começou."}
         </p>
+        <button className="text-link" disabled={!previous} onClick={undo}>Desfazer</button>
         <button
           className="button"
           disabled={!date||!hasChanges}
@@ -373,7 +385,7 @@ function Attendance({classId,onDirty}:{classId:string;onDirty:(dirty:boolean)=>v
               }
               return next;
             });
-            setDraft({});setNotesDraft({});onDirty(false);
+            remember(null);setDraft({});setNotesDraft({});onDirty(false);
             setNotice("Frequência salva.");
           }}
         >
