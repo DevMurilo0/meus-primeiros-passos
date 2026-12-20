@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Users, Search } from "lucide-react";
-import {Modules} from "./Work";
-import {AttendanceSummaryTable} from "./Reports";
+import { ArrowLeft, ArrowRight, GraduationCap, Users, Search, ClipboardCheck, BookOpen, CalendarDays } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import type {DemoStudent} from "./data";
 import {useDemo} from "./context";
@@ -16,7 +14,6 @@ export default function ClassList() {
   const [classForm,setClassForm]=useState(false),[studentForm,setStudentForm]=useState(false),[teacherId,setTeacherId]=useState("");
   const { pathname, search } = useLocation();
   const term = readTerm(new URLSearchParams(search));
-  const view=new URLSearchParams(search).get("modulo");
   const id = pathname.split("/")[3];
   const selected = classes.find((c) => c.id === id);
   const [student, setStudent] = useState<DemoStudent | null>(null);
@@ -43,18 +40,30 @@ export default function ClassList() {
             Trocar de turma
           </Link>
           <Link to={classTermUrl(selected.id)} className="text-link back-link"><ArrowLeft size={16}/> Trocar bimestre</Link>
-          {view?<Link className="text-link back-link" to={classTermUrl(selected.id,term)}>Voltar aos módulos</Link>:selected.active&&<Modules id={selected.id} term={term!}/>}
-          {view==="relatorios"&&<section className="white-panel management-panel"><h2>Frequência acumulada</h2><AttendanceSummaryTable classId={selected.id}/></section>}
-          {(view||!selected.active)&&<>
+          <section className="class-detail-banner">
+            <GraduationCap size={42} />
+            <div>
+              <h2>{selected.grade_level}</h2>
+              <p>
+                {selected.shift} · Ano letivo {selected.school_year} ·{" "}
+                {students.filter((s) => s.classId === selected.id).length}{" "}
+                alunos
+              </p>
+            </div>
+            <div className="class-record-entry"><p>Para consultar ou lançar notas e frequência, abra os registros da turma.</p><Link className="button class-record-button" to={moduleUrl("notas",selected.id,term)}><ClipboardCheck size={22} aria-hidden="true"/><span>Abrir registros</span><ArrowRight size={21} aria-hidden="true"/></Link></div>
+          </section>
+          <section className="class-period-modules" aria-label="Módulos do bimestre">
+            <Link to={moduleUrl("conteudos",selected.id,term)} className="white-panel class-period-module"><BookOpen size={24}/><span><strong>Planejamento de aulas</strong><small>Organize as atividades do bimestre.</small></span><ArrowRight size={20}/></Link>
+            <Link to={moduleUrl("calendario",selected.id,term)} className="white-panel class-period-module"><CalendarDays size={24}/><span><strong>Calendário de chamadas</strong><small>Consulte a frequência por data.</small></span><ArrowRight size={20}/></Link>
+          </section>
           <section className="class-student-section" aria-label="Lista de alunos da turma">
-            <div className="class-student-intro"><p className="class-student-kicker">{view==="observacoes"?"Observações pedagógicas":view==="relatorios"?"Boletins individuais":"Lista de alunos"}</p><p>Selecione um aluno para abrir {view==="relatorios"?"o boletim.":"a ficha individual."}</p></div>
+            <div className="class-student-intro"><p className="class-student-kicker">Lista de alunos</p><p>Consulte os alunos desta turma e abra seus perfis. Para lançar notas ou frequência, use Abrir registros acima.</p></div>
           <div className="filter-bar class-student-search"><label className="search-field"><Search size={18} aria-hidden="true"/><input aria-label="Pesquisar aluno nesta turma" placeholder="Pesquisar aluno pelo nome" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/></label>{studentQuery&&<button className="secondary-button" onClick={()=>setStudentQuery("")}>Limpar busca</button>}</div>
           <StudentTable
             rows={students.filter((s) => s.classId === selected.id && normalizeSearch(s.full_name).includes(normalizeSearch(studentQuery)))}
             onSelect={setStudent}
           />
           </section>
-          </>}
           {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
           {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
           <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
@@ -99,7 +108,7 @@ export default function ClassList() {
         </>
       )}
       {student && (
-        <StudentModal student={student} initialTerm={term||undefined} showNotes={view==="observacoes"} onClose={() => setStudent(null)} />
+        <StudentModal student={student} initialTerm={term||undefined} onClose={() => setStudent(null)} />
       )}
 
     </>
