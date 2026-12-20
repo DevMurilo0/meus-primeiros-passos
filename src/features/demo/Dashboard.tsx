@@ -59,7 +59,7 @@ export default function Dashboard() {
           </p>
           <Link className="button" to="/portal/notas">
             Registrar frequência <ArrowRight size={17} />
-          </Link> <Link className="secondary-button" to="/portal/pendencias">Ver pendências</Link>
+          </Link>
         </div>
         <Illustration kind="plant" />
       </section>
