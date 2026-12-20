@@ -22,7 +22,7 @@ test("direção pesquisa turmas e alunos, filtra e consulta média individual",a
 });
 test("busca do painel e média da professora no primeiro bimestre",async({page})=>{
  await page.goto("/portal");await page.getByRole("button",{name:/Beatriz Lima/}).click();await expect(page.getByLabel("Senha",{exact:true})).toHaveValue("senha123");await page.getByRole("button",{name:"Entrar",exact:true}).click();
- const stat=page.locator(".class-average-stat");await expect(stat.getByLabel("Turma",{exact:true})).toHaveValue("c3");await expect(stat.getByLabel("Bimestre",{exact:true})).toHaveValue("1");
+ const stat=page.locator(".class-average-stat");await expect(stat.getByLabel("Turma",{exact:true})).toHaveValue("");await expect(stat.getByRole("link",{name:"Ver notas"})).toHaveCount(0);await stat.getByLabel("Turma",{exact:true}).selectOption("c3");await expect(stat.getByLabel("Bimestre",{exact:true})).toHaveValue("1");
  await expect(stat).toContainText("20 de 20 alunos com notas completas");
  await page.getByRole("textbox",{name:"Pesquisar minhas turmas"}).fill("semente");await expect(page.locator(".class-row")).toHaveCount(0);
  await page.getByRole("textbox",{name:"Pesquisar minhas turmas"}).fill("horizonte");await expect(page.locator(".class-row")).toHaveCount(1);

@@ -32,7 +32,12 @@ for (const [profile,width] of [["Marina Oliveira",390],["Direção",1366]] as co
     await page.goto("/portal");await page.getByRole("button",{name:new RegExp(profile)}).click();
     await page.getByRole("button",{name:"Entrar",exact:true}).click();
     await page.getByRole("link",{name:"Registrar frequência",exact:true}).click();
-    if(profile==="Direção") await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Escolha uma turma",exact:true})).toBeVisible();
+    await expect(page.locator(".student-choice-card")).toHaveCount(profile==="Direção"?3:1);
+    await expect(page.locator(".class-term-card")).toHaveCount(0);
+    await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+    await expect(page.locator(".class-term-card")).toHaveCount(4);
+    await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
     await expect(page.locator(".record-mode-card")).toHaveCount(2);
     await expect(page.getByRole("button",{name:"Notas",exact:true})).toBeVisible();
     await expect(page.getByRole("button",{name:"Frequência",exact:true})).toBeVisible();

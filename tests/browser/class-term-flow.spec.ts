@@ -5,6 +5,8 @@ for(const width of [320,390,1366]){
     await page.goto("/portal/turmas");
     await page.getByRole("button",{name:/Marina Oliveira/}).click();
     await page.getByRole("button",{name:"Entrar",exact:true}).click();
+    await expect(page.locator(".class-card")).toHaveCount(1);
+    await expect(page.locator(".class-term-card")).toHaveCount(0);
     await page.getByRole("link",{name:"Acompanhar turma"}).click();
     await expect(page.getByRole("heading",{name:"Bimestres",exact:true})).toBeVisible();
     await expect(page.locator(".class-term-card")).toHaveCount(4);

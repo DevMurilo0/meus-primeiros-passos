@@ -35,7 +35,7 @@ export default function Dashboard() {
   const [chosenClass,setChosenClass]=useState("");
   const [term,setTerm]=useState(activeTerm);
   const [subject,setSubject]=useState<string>(defaultSubject);
-  const selectedClass=classes.find(c=>c.id===(classes.length===1?classes[0].id:chosenClass));
+  const selectedClass=classes.find(c=>c.id===chosenClass);
   const classStudents=students.filter(s=>s.classId===selectedClass?.id);
   const descriptive=isEarlyEducation(selectedClass?.grade_level??"");
   const scores=descriptive?[]:classStudents.map(s=>grades[gradeKey(s.id,term,subject)]).map(g=>g?average(parseScore(g.activity),parseScore(g.exam)):null).filter((g):g is number=>g!==null);
@@ -57,7 +57,7 @@ export default function Dashboard() {
             <br />
             Sua rotina de hoje começa aqui.
           </p>
-          <Link className="button" to={classes.length===1?`/portal/notas?turma=${encodeURIComponent(classes[0].id)}`:"/portal/notas"}>
+          <Link className="button" to="/portal/notas">
             Registrar frequência <ArrowRight size={17} />
           </Link>
         </div>
