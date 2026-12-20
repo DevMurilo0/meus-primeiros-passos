@@ -42,13 +42,10 @@ import Records from "../features/demo/Records";
 import Activities from "../features/demo/Activities";
 import "../styles/portal.css";
 import "../styles/management.css";
-import {Pending} from "../features/demo/Work";
-import {ListChecks} from "lucide-react";
 import "../styles/work.css";
 const navigation = [
   { to: "/portal/painel", label: "Visão geral", icon: LayoutDashboard },
   { to: "/portal/turmas", label: "Minhas turmas", icon: GraduationCap },
-  {to:"/portal/pendencias",label:"Pendências",icon:ListChecks},
   { to: "/portal/alunos", label: "Alunos", icon: Users },
   { to: "/portal/notas", label: "Notas e frequência", icon: ClipboardCheck },
   { to: "/portal/conteudos", label: "Conteúdos e atividades", icon: BookOpen },
@@ -320,7 +317,7 @@ function PortalShell() {
           <main id="main" className="portal-content" key={pathname + search}>
             {(()=>{const params=new URLSearchParams(search);const scoped=classes.find(c=>c.id===params.get("turma"));return params.get("origem")==="turma"&&scoped&&["/portal/conteudos","/portal/calendario","/portal/resultados"].includes(pathname)?<Link className="text-link back-link" to={classTermUrl(scoped.id,readTerm(params))}>← {readTerm(params)?"Voltar aos módulos":"Voltar aos bimestres"}</Link>:null;})()}
             <Routes>
-              <Route path="pendencias" element={<Pending/>}/>
+              <Route path="pendencias" element={<Navigate to="/portal/painel" replace/>}/>
               <Route path="painel" element={<Dashboard />} />
               <Route path="turmas" element={<ClassList />} />
               <Route path="turmas/:id" element={<ClassList />} />
