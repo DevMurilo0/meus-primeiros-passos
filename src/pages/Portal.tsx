@@ -1,3 +1,4 @@
+import { classTermUrl, readTerm } from "../features/demo/ClassTermPicker";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -313,6 +314,7 @@ function PortalShell() {
             </div>
           </header>
           <main id="main" className="portal-content" key={pathname + search}>
+            {(()=>{const params=new URLSearchParams(search);const scoped=classes.find(c=>c.id===params.get("turma"));return params.get("origem")==="turma"&&scoped&&["/portal/conteudos","/portal/calendario","/portal/resultados"].includes(pathname)?<Link className="text-link back-link" to={classTermUrl(scoped.id,readTerm(params))}>← {readTerm(params)?"Voltar aos módulos":"Voltar aos bimestres"}</Link>:null;})()}
             <Routes>
               <Route path="painel" element={<Dashboard />} />
               <Route path="turmas" element={<ClassList />} />

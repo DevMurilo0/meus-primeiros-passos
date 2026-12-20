@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 test("notas por disciplina, frequência acumulada e boletim refletem registros salvos",async({page})=>{
- await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+ await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
  const choose=async(name:string)=>{await page.getByRole("button",{name:"Escolher outra disciplina"}).click();await page.getByRole("button",{name,exact:true}).click();};const score=page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true});const exam=page.getByRole("textbox",{name:"Avaliação de Alice Almeida",exact:true});
  await choose("Matemática");const original=await score.inputValue();await choose("Língua Portuguesa");await score.fill("10");await exam.fill("10");await page.getByRole("button",{name:"Salvar nesta sessão"}).click();await choose("Matemática");await expect(score).toHaveValue(original);await choose("Língua Portuguesa");await expect(score).toHaveValue("10");

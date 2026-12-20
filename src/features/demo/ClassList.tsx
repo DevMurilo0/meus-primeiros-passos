@@ -1,30 +1,33 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight, GraduationCap, Users, Search, ClipboardCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, Users, Search, ClipboardCheck, BookOpen, CalendarDays } from "lucide-react";
 import { Illustration } from "../../components/Illustration";
 import type {DemoStudent} from "./data";
 import {useDemo} from "./context";
 import {ClassForm,StudentForm} from "./ManageForms";
 import { PageHeading, StudentTable, StudentModal, GradeFilter, ShiftFilter } from "./ui";
+import {ClassTermPicker,classTermUrl,moduleUrl,readTerm,termNames} from "./ClassTermPicker";
 import {matchesClass,normalizeSearch,matchesGrade} from "./class-search";
 
 export default function ClassList() {
   const {classes,students,teachers,links,setLinks,setNotice,manageStudents,setManageStudents,role}=useDemo();
   const [classForm,setClassForm]=useState(false),[studentForm,setStudentForm]=useState(false),[teacherId,setTeacherId]=useState("");
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const term = readTerm(new URLSearchParams(search));
   const id = pathname.split("/")[3];
   const selected = classes.find((c) => c.id === id);
   const [student, setStudent] = useState<DemoStudent | null>(null);
   const [query,setQuery]=useState(""),[shift,setShift]=useState("all"),[grade,setGrade]=useState("all"),[year,setYear]=useState("all"),[status,setStatus]=useState("all"),[studentQuery,setStudentQuery]=useState("");
   const filtered=classes.filter(c=>matchesClass(c,query,teachers.filter(t=>(links[c.id]??[]).includes(t.id)).map(t=>t.name))&&(shift==="all"||shift===c.shift)&&matchesGrade(c.grade_level,grade)&&(year==="all"||year===String(c.school_year))&&(status==="all"||(status==="active"?c.active:!c.active)));
   const clear=()=>{setQuery("");setShift("all");setGrade("all");setYear("all");setStatus("all");};
+  if(selected && !term)return <ClassTermPicker schoolClass={selected}/>;
   return (
     <>
       <PageHeading
         title={selected ? selected.name : "Minhas turmas"}
         description={
           selected
-            ? "Um espaço para acompanhar cada descoberta."
+            ? `${termNames[term!-1]} · ${selected.shift} · ${selected.school_year}`
             : "Organize e acompanhe as suas turmas."
         }
       ><div className="class-heading-actions"><Link className="secondary-button" to="/portal/alunos?turma=all&origem=turmas"><Users size={17} aria-hidden="true"/> Ver todos os meus alunos</Link>{role==="master"&&<button className="button" onClick={()=>setClassForm(true)}>{selected?"Editar turma":"Criar turma"}</button>}</div></PageHeading>
@@ -34,8 +37,9 @@ export default function ClassList() {
         <>
           <Link to="/portal/turmas" className="text-link back-link">
             <ArrowLeft size={16} />
-            Todas as turmas
+            Trocar de turma
           </Link>
+          <Link to={classTermUrl(selected.id)} className="text-link back-link"><ArrowLeft size={16}/> Trocar bimestre</Link>
           <section className="class-detail-banner">
             <GraduationCap size={42} />
             <div>
@@ -46,7 +50,11 @@ export default function ClassList() {
                 alunos
               </p>
             </div>
-            <div className="class-record-entry"><p>Para consultar ou lançar notas e frequência, abra os registros da turma.</p><Link className="button class-record-button" to={`/portal/notas?turma=${selected.id}`}><ClipboardCheck size={22} aria-hidden="true"/><span>Abrir registros</span><ArrowRight size={21} aria-hidden="true"/></Link></div>
+            <div className="class-record-entry"><p>Para consultar ou lançar notas e frequência, abra os registros da turma.</p><Link className="button class-record-button" to={moduleUrl("notas",selected.id,term)}><ClipboardCheck size={22} aria-hidden="true"/><span>Abrir registros</span><ArrowRight size={21} aria-hidden="true"/></Link></div>
+          </section>
+          <section className="class-period-modules" aria-label="Módulos do bimestre">
+            <Link to={moduleUrl("conteudos",selected.id,term)} className="white-panel class-period-module"><BookOpen size={24}/><span><strong>Planejamento de aulas</strong><small>Organize as atividades do bimestre.</small></span><ArrowRight size={20}/></Link>
+            <Link to={moduleUrl("calendario",selected.id,term)} className="white-panel class-period-module"><CalendarDays size={24}/><span><strong>Calendário de chamadas</strong><small>Consulte a frequência por data.</small></span><ArrowRight size={20}/></Link>
           </section>
           <section className="class-student-section" aria-label="Lista de alunos da turma">
             <div className="class-student-intro"><p className="class-student-kicker">Lista de alunos</p><p>Consulte os alunos desta turma e abra seus perfis. Para lançar notas ou frequência, use Abrir registros acima.</p></div>
@@ -59,7 +67,7 @@ export default function ClassList() {
           {role==="master"&&<section className="white-panel management-panel"><h2>Gestão da turma</h2><p>{selected.active?"Turma ativa":"Turma arquivada"} · Professores vinculados</p>
           {(links[selected.id]??[]).map(id=><div className="manage-row" key={id}><span>{teachers.find(t=>t.id===id)?.name??id} {teachers.find(t=>t.id===id)?.active===false?"(inativo)":""}</span><label className="manage-check"><input type="checkbox" checked={!!manageStudents[`${selected.id}:${id}`]} disabled={!selected.active} onChange={e=>{setManageStudents({...manageStudents,[`${selected.id}:${id}`]:e.target.checked});setNotice("Permissão atualizada.");}}/> Pode gerenciar alunos</label><button className="secondary-button" onClick={()=>{setLinks({...links,[selected.id]:(links[selected.id]??[]).filter(t=>t!==id)});setNotice("Vínculo removido.");}}>Remover vínculo</button></div>)}
           <form className="manage-inline" onSubmit={e=>{e.preventDefault();if(!teacherId||!teachers.some(t=>t.id===teacherId&&t.active)||(links[selected.id]??[]).includes(teacherId))return;setLinks({...links,[selected.id]:[...(links[selected.id]??[]),teacherId]});setManageStudents({...manageStudents,[`${selected.id}:${teacherId}`]:false});setTeacherId("");setNotice("Professor vinculado.");}}><label className="filter-field">Professor<select value={teacherId} onChange={e=>setTeacherId(e.target.value)} required><option value="">Selecionar professor</option>{teachers.filter(t=>t.active&&!(links[selected.id]??[]).includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><button className="secondary-button" type="submit" disabled={!teacherId||!selected.active}>Vincular professor</button></form>
-          <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={`/portal/resultados?turma=${selected.id}`}>Resultados finais</Link><Link className="secondary-button" to={`/portal/calendario?turma=${selected.id}`}>Calendário</Link></div></section>}
+          <div className="manage-inline"><button className="button" disabled={!selected.active} onClick={()=>setStudentForm(true)}>Cadastrar aluno nesta turma</button><Link className="secondary-button" to={moduleUrl("resultados",selected.id)}>Resultados finais</Link></div></section>}
 
         </>
       ) : (

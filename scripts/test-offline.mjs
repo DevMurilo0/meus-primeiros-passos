@@ -93,7 +93,7 @@ try{
  if(!page.url().includes("/index.html#/portal/painel"))throw Error("Rota não usa hash: "+page.url());
  await page.getByRole("link",{name:"Notas e frequência",exact:true}).click();
  await page.getByRole("heading",{name:"Escolha uma turma"}).waitFor();
- await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+ await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
  await page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true}).waitFor();
  await page.getByRole("link",{name:"Minhas turmas",exact:true}).click();

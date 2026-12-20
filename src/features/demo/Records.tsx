@@ -17,6 +17,7 @@ import {
 import { average, callNumber, parseScore } from "../../shared/academic/utils";
 import type { AttendanceRecord } from "../../shared/academic/types";
 import { Avatar, PageHeading, TermSelect, ListSearch, ShiftFilter, GradeFilter } from "./ui";
+import {ClassTermPicker,classTermUrl,readTerm,termNames} from "./ClassTermPicker";
 import {AttendanceSummaryTable} from "./Reports";
 import {useSchoolToday} from "./birthdays";
 
@@ -27,6 +28,7 @@ export default function Records() {
   const params=new URLSearchParams(search);
   const selected=classes.find(c=>c.active&&c.id===params.get("turma"));
   if(!selected)return <RecordClassPicker key={search}/>;
+  if(!readTerm(params)&&!["notas","frequencia"].includes(params.get("aba")??"")&&!subjects.some(s=>s.id===params.get("disciplina")))return <ClassTermPicker schoolClass={selected} records/>;
   return <ClassRecords key={search} classId={selected.id}/>;
 }
 
@@ -53,15 +55,17 @@ function ClassRecords({classId}:{classId:string}) {
   const selected=classes.find(c=>c.id===classId)!;
   const [term,setTerm]=useState([1,2,3,4].includes(Number(params.get("bimestre")))?Number(params.get("bimestre")):activeTerm);
   const initialSubject=subjects.some(s=>s.id===params.get("disciplina"))?params.get("disciplina")!:"";
-  const [tab,setTab]=useState<""|"notas"|"frequencia">(params.get("aba")==="frequencia"?"frequencia":params.get("aba")==="notas"||initialSubject||params.has("bimestre")?"notas":"");
+  const [tab,setTab]=useState<""|"notas"|"frequencia">(params.get("aba")==="frequencia"?"frequencia":params.get("aba")==="notas"||initialSubject?"notas":"");
+  const scoped=params.get("origem")==="turma";
   const infant=isEarlyEducation(selected.grade_level);
   const [subject,setSubject]=useState<string>(initialSubject);
   const [dirty,setDirty]=useState(false);
   const subjectIcons=[BookOpen,Calculator,FlaskConical,Landmark,Globe,Palette,Dumbbell];
   const switchFilter=(action:()=>void)=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))return;setDirty(false);action();};
   return (<>
-    <PageHeading title={selected.name} description={`${selected.shift} · Notas e frequência`}/>
+    <PageHeading title={selected.name} description={`${selected.shift} · ${termNames[term-1]} · Notas e frequência`}/>
     <Link className="text-link back-link" to="/portal/notas" onClick={e=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))e.preventDefault();}}><ArrowLeft size={16}/> Escolher outra turma</Link>
+    <Link className="text-link back-link" to={scoped?classTermUrl(classId,term):`/portal/notas?turma=${classId}`} onClick={e=>{if(dirty&&!window.confirm("Há registros não salvos. Deseja descartar as alterações?"))e.preventDefault();}}><ArrowLeft size={16}/> {scoped?"Voltar aos módulos":"Trocar bimestre"}</Link>
     {!tab?<section className="record-mode-picker" aria-label="Escolha o tipo de registro">
       <button type="button" className="record-mode-card" aria-label="Notas" onClick={()=>setTab("notas")}><span className="class-icon lavender"><ChartNoAxesColumnIncreasing size={29} aria-hidden="true"/></span><strong>Notas</strong><span>Consultar e lançar notas por disciplina e bimestre.</span><ArrowRight size={20} aria-hidden="true"/></button>
       <button type="button" className="record-mode-card" aria-label="Frequência" onClick={()=>setTab("frequencia")}><span className="class-icon sage"><ClipboardCheck size={29} aria-hidden="true"/></span><strong>Frequência</strong><span>Realizar a chamada de hoje e consultar registros anteriores.</span><ArrowRight size={20} aria-hidden="true"/></button>
@@ -90,7 +94,7 @@ function ClassRecords({classId}:{classId:string}) {
         </button>
       </div>
       <section id="record-panel" key={tab} className="portal-panel-enter" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab==="notas"&&!infant&&subject&&<div className="filter-bar record-context"><button type="button" className="secondary-button" onClick={()=>switchFilter(()=>setSubject(""))}><ArrowLeft size={16}/> Escolher outra disciplina</button><TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/></div>}
+        {tab==="notas"&&!infant&&subject&&<div className="filter-bar record-context"><button type="button" className="secondary-button" onClick={()=>switchFilter(()=>setSubject(""))}><ArrowLeft size={16}/> Escolher outra disciplina</button>{scoped?<strong>{termNames[term-1]}</strong>:<TermSelect value={term} onChange={v=>switchFilter(()=>setTerm(v))}/>}</div>}
         {tab === "notas" && infant ? <p className="white-panel management-panel">Educação Infantil: avaliação descritiva a definir, sem notas numéricas.</p> : tab === "notas" ? (!subject?<section className="record-subject-picker" aria-labelledby="subject-picker-title"><h2 id="subject-picker-title">Escolha uma disciplina</h2><p>Abra o componente curricular para consultar ou lançar notas.</p><div className="record-subject-grid">{subjects.map((s,i)=>{const Icon=subjectIcons[i];return <button type="button" key={s.id} className="record-subject-card" aria-label={s.label} onClick={()=>setSubject(s.id)}><span className={`class-icon ${["lavender","sage","peach","yellow"][i%4]}`}><Icon size={25} aria-hidden="true"/></span><strong>{s.label}</strong><ArrowRight size={18} aria-hidden="true"/></button>;})}</div></section>:
           <Grades
             key={`${revision}-${classId}-${term}-${subject}`}
@@ -98,7 +102,7 @@ function ClassRecords({classId}:{classId:string}) {
             term={term} subject={subject} onDirty={setDirty}
           />
         ) : (
-          <><Attendance key={`${revision}-${classId}`} classId={classId} onDirty={setDirty}/><details className="white-panel management-panel attendance-accumulated"><summary>Frequência acumulada da turma</summary><AttendanceSummaryTable classId={classId}/></details></>
+          <>{scoped&&<p className="data-caption">A frequência é organizada por data. As datas dos bimestres ainda não foram definidas nesta demonstração.</p>}<Attendance key={`${revision}-${classId}`} classId={classId} onDirty={setDirty}/><details className="white-panel management-panel attendance-accumulated"><summary>Frequência acumulada da turma</summary><AttendanceSummaryTable classId={classId}/></details></>
         )}
       </section>
     </>}

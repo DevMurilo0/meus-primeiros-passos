@@ -17,7 +17,7 @@ test("direção pesquisa turmas e alunos, filtra e consulta média individual",a
  await page.getByRole("button",{name:"Limpar filtros"}).click();await expect(page.locator(".class-card")).toHaveCount(3);
  await page.getByLabel("Turno",{exact:true}).selectOption("Manhã");await expect(page.locator(".class-card")).toHaveCount(2);
  await page.getByLabel("Situação",{exact:true}).selectOption("archived");await expect(page.locator(".class-card")).toHaveCount(0);
- await page.getByRole("button",{name:"Mostrar todas"}).click();await search.fill("girassol");await page.getByRole("link",{name:"Acompanhar turma"}).click();
+ await page.getByRole("button",{name:"Mostrar todas"}).click();await search.fill("girassol");await page.getByRole("link",{name:"Acompanhar turma"}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
  await page.getByRole("textbox",{name:"Pesquisar aluno nesta turma"}).fill("alice");await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 test("busca do painel e média da professora no primeiro bimestre",async({page})=>{
@@ -32,7 +32,7 @@ test("filtros de turmas no mobile",async({page})=>{
 });
 
 test("buscas acadêmicas preservam alterações ocultas e ajudam a direção",async({page})=>{
- await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();
+ await page.goto("/portal/notas");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:/Abrir registros de.*Girassol/}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
  await page.getByRole("button",{name:"Notas",exact:true}).click();await page.getByRole("button",{name:"Língua Portuguesa",exact:true}).click();
  const alice=page.getByRole("textbox",{name:"Atividade de Alice Almeida",exact:true});await alice.fill("8.2");
  const search=page.getByRole("textbox",{name:"Pesquisar aluno nas notas"});await search.fill("arthur");

@@ -9,7 +9,7 @@ for(const width of [360,768,1366]){
   await page.evaluate(()=>document.fonts.ready);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width===1366){const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(audit.violations).toEqual([]);}
-  await page.goto("/portal/turmas/c1");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await page.goto("/portal/turmas/c1");await page.getByRole("button",{name:/Marina Oliveira/}).click();await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByRole("link",{name:"IV Bimestre",exact:true}).click();
   const entry=page.getByRole("link",{name:"Abrir registros",exact:true});await expect(entry).toBeVisible();expect((await entry.boundingBox())?.height??0).toBeGreaterThanOrEqual(60);
   const students=page.getByRole("region",{name:"Lista de alunos da turma"});await expect(students).toBeVisible();expect((await entry.boundingBox())!.y).toBeLessThan((await students.boundingBox())!.y);
   await expect(students.locator("tbody tr")).toHaveCount(18);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

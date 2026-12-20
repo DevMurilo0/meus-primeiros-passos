@@ -2731,3 +2731,30 @@ td:first-child {
 @media (max-width: 760px) {
   .sidebar .brand-logo { width: 104px; }
 }
+
+/* Turma → bimestre → módulos */
+.class-term-picker { margin: 18px 0 32px; max-width: 1100px; }
+.class-term-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+.class-term-heading h2 { margin:0; font-size:1.55rem; }
+.class-term-heading p { margin:0; color:#626578; font-size:.93rem; }
+.class-term-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.class-term-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:22px; min-height:150px; padding:20px; border-radius:16px; color:white; background:#5542ad; text-decoration:none; box-shadow:0 5px 0 #392c80; transition:transform .18s,box-shadow .18s,background .18s; }
+.class-term-card strong { font-size:1.02rem; line-height:1.3; padding-right:22px; }
+.class-term-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; color:#fff; background:#ffffff24; }
+.class-term-arrow { position:absolute; bottom:22px; right:16px; }
+.class-final-card { display:flex; align-items:center; gap:16px; background:#263e42; color:#fff; margin-top:30px; padding:23px; border-radius:16px; text-decoration:none; box-shadow:0 5px 0 #17292c; transition:transform .18s,box-shadow .18s; }
+.class-final-icon { flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:13px; background:#e8f3e9; color:#294c3b; }
+.class-final-card > span:nth-child(2) { flex:1; min-width:0; display:grid; gap:5px; }
+.class-final-card strong { font-size:1.15rem; }
+.class-final-card small { color:#e1eeeb; font-size:.88rem; line-height:1.45; }
+.class-final-card > svg { flex:none; }
+.class-period-modules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:18px 0 24px; }
+.class-period-module { display:flex; gap:14px; align-items:center; padding:18px; color:inherit; text-decoration:none; }
+.class-period-module > svg { flex:none; color:#5542ad; }
+.class-period-module span { display:grid; gap:4px; flex:1; min-width:0; }
+.class-period-module small { color:#626578; line-height:1.4; }
+.class-term-card:focus-visible,.class-final-card:focus-visible,.class-period-module:focus-visible { outline:3px solid #a16207; outline-offset:4px; }
+@media (hover:hover) { .class-term-card:hover,.class-final-card:hover { transform:translateY(-3px); box-shadow:0 8px 0 #392c80; } .class-term-card:hover { background:#48369b; } .class-final-card:hover { box-shadow:0 8px 0 #17292c; } .class-period-module:hover { border-color:#5542ad; } }
+@media (max-width:900px) { .class-term-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:540px) { .class-term-card { min-height:126px; padding:14px; gap:15px; } .class-term-card strong {font-size:.94rem;padding-right:0;} .class-term-arrow {top:23px;right:12px;bottom:auto;} .class-final-card {padding:16px;gap:10px;} .class-final-icon {width:38px;height:38px;} .class-period-modules {grid-template-columns:1fr;} }
+@media (prefers-reduced-motion:reduce) { .class-term-card,.class-final-card {transition:none;} .class-term-card:hover,.class-final-card:hover {transform:none;} }

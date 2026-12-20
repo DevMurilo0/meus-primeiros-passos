@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Plus, Search, Copy, Clock } from "lucide-r
 import { Modal } from "../../components/Modal";
 import { demoId,useDemo } from "./context";
 import { dateLabel, type DemoActivity, type ActivityKind } from "./data";
+import { readTerm,termNames } from "./ClassTermPicker";
 import { ClassSelect, PageHeading, TermSelect } from "./ui";
 
 const kinds:ActivityKind[]=["Aula","Atividade prática","Revisão","Avaliação","Projeto","Tarefa de casa","Outro"];
@@ -21,8 +22,10 @@ export default function Activities() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const { activities, setActivities, setNotice,classes,activeTerm,referenceDate } = useDemo();
-  const [classId, setClassId] = useState("all"),
-    [term, setTerm] = useState(activeTerm),
+  const scopedClass=params.get("origem")==="turma"?classes.find(c=>c.id===params.get("turma")):undefined;
+  const scopedTerm=scopedClass?readTerm(params):undefined;
+  const [classId, setClassId] = useState(scopedClass?.id??"all"),
+    [term, setTerm] = useState(scopedTerm??activeTerm),
     [query,setQuery]=useState(""),
     [subject,setSubject]=useState("all"),
     [status, setStatus] = useState("all"),
@@ -33,7 +36,7 @@ export default function Activities() {
   const [editing,setEditing]=useState(false);
   const [copyOf,setCopyOf]=useState<DemoActivity|undefined>();
   const [kind,setKind]=useState("all");
-  const clearFilters=()=>{setQuery("");setSubject("all");setKind("all");setStatus("all");setClassId("all");setTerm(activeTerm);};
+  const clearFilters=()=>{setQuery("");setSubject("all");setKind("all");setStatus("all");setClassId(scopedClass?.id??"all");setTerm(scopedTerm??activeTerm);};
   const scoped=activities.filter(a=>(classId==="all"||a.classId===classId)&&a.term===term);
   const planned=scoped.filter(a=>a.status==="Planejada");
   const completed=scoped.filter(a=>a.status==="Concluída");
@@ -48,7 +51,7 @@ export default function Activities() {
     <>
       <PageHeading
         title="Planejamento de aulas"
-        description="Organize o que será ensinado e registre o que já foi realizado."
+        description={scopedClass&&scopedTerm?`${scopedClass.name} · ${termNames[scopedTerm-1]}`:"Organize o que será ensinado e registre o que já foi realizado."}
       >
         <button className="button" onClick={() => {setCopyOf(undefined);setNewOpen(true);}}>
           <Plus size={17} />
@@ -60,8 +63,8 @@ export default function Activities() {
       </div>
       <div className="filter-bar lesson-filters">
         <label className="search-field"><Search size={17} aria-hidden="true"/><input aria-label="Pesquisar atividades" placeholder="Pesquisar atividades" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-        <ClassSelect all value={classId} onChange={setClassId} />
-        <TermSelect value={term} onChange={setTerm} />
+        {!scopedClass&&<ClassSelect all value={classId} onChange={setClassId} />}
+        {!scopedTerm&&<TermSelect value={term} onChange={setTerm} />}
         <label className="filter-field"><span>Componente</span><select value={subject} onChange={e=>setSubject(e.target.value)}><option value="all">Todos</option>{[...new Set(activities.map(a=>a.subject))].sort().map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="filter-field"><span>Tipo</span><select aria-label="Tipo de atividade" value={kind} onChange={e=>setKind(e.target.value)}><option value="all">Todos</option>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
         <label className="filter-field">
@@ -72,7 +75,7 @@ export default function Activities() {
             <option>Concluída</option>
           </select>
         </label>
-        {(query||classId!=="all"||term!==activeTerm||subject!=="all"||kind!=="all"||status!=="all")&&<button className="secondary-button" onClick={clearFilters}>Limpar filtros</button>}
+        {(query||(!scopedClass&&classId!=="all")||(!scopedTerm&&term!==activeTerm)||subject!=="all"||kind!=="all"||status!=="all")&&<button className="secondary-button" onClick={clearFilters}>Limpar filtros</button>}
       </div>
       <div className="activity-list">
         {filtered.map((a) => (
@@ -123,19 +126,19 @@ export default function Activities() {
       </div>
       {newOpen && (
         <ActivityForm
-          initial={copyOf} copying={!!copyOf}
+          initial={copyOf} copying={!!copyOf} fixedClass={scopedClass?.id} fixedTerm={scopedTerm}
           onClose={() => {setNewOpen(false);setCopyOf(undefined);}}
           onCreated={(a) => {
             setActivities([...activities, a]);
             setNewOpen(false);setCopyOf(undefined);
             setTerm(a.term);
-            setClassId("all");
+            setClassId(scopedClass?.id??"all");
             setStatus("all");setQuery("");setSubject("all");setKind("all");
             setNotice("Atividade criada.");
           }}
         />
       )}
-      {selected && editing && <ActivityForm initial={selected} onClose={()=>setEditing(false)} onCreated={a=>{setActivities(activities.map(x=>x.id===a.id?a:x));setSelected(a);setEditing(false);setTerm(a.term);setClassId("all");setStatus("all");setQuery("");setSubject("all");setKind("all");setNotice("Atividade atualizada.");}}/>}
+      {selected && editing && <ActivityForm initial={selected} fixedClass={scopedClass?.id} fixedTerm={scopedTerm} onClose={()=>setEditing(false)} onCreated={a=>{setActivities(activities.map(x=>x.id===a.id?a:x));setSelected(a);setEditing(false);setTerm(a.term);setClassId(scopedClass?.id??"all");setStatus("all");setQuery("");setSubject("all");setKind("all");setNotice("Atividade atualizada.");}}/>}
       {selected && !editing && (
         <Modal title="Detalhes da atividade" onClose={() => setSelected(null)}>
           <span className="subject-tag">{selected.subject}</span>
@@ -187,16 +190,18 @@ export default function Activities() {
 
 function ActivityForm({
   onClose,
-  onCreated,initial,copying=false,
+  onCreated,initial,copying=false,fixedClass,fixedTerm,
 }: {
   initial?:DemoActivity;
+  fixedClass?:string;
+  fixedTerm?:number;
   copying?:boolean;
   onClose: () => void;
   onCreated: (a: DemoActivity) => void;
 }) {
   const {classes,activeTerm,referenceDate}=useDemo();
-  const [classId, setClassId] = useState(initial?.classId??classes.find(c=>c.active)?.id??""),
-    [term, setTerm] = useState(initial?.term??activeTerm);
+  const [classId, setClassId] = useState(fixedClass??initial?.classId??classes.find(c=>c.active)?.id??""),
+    [term, setTerm] = useState(fixedTerm??initial?.term??activeTerm);
   return (
     <Modal title={copying?"Duplicar atividade":initial?"Editar atividade":"Planejar atividade"} onClose={onClose}>
       <form
@@ -232,8 +237,8 @@ function ActivityForm({
           />
         </label>
         <div className="form-columns">
-          <ClassSelect value={classId} onChange={setClassId} />
-          <TermSelect value={term} onChange={setTerm} />
+          {fixedClass?<span>{classes.find(c=>c.id===fixedClass)?.name}</span>:<ClassSelect value={classId} onChange={setClassId} />}
+          {fixedTerm?<span>{termNames[fixedTerm-1]}</span>:<TermSelect value={term} onChange={setTerm} />}
         </div>
         <div className="form-columns">
           <label>
