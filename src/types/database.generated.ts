@@ -977,6 +977,7 @@ export type Database = {
       };
       lesson_plans: {
         Row: {
+          version: number;
           id: string;
           class_id: string;
           academic_year_id: string;
@@ -1002,6 +1003,7 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          version?: number;
           id?: string;
           class_id: string;
           academic_year_id: string;
@@ -1027,6 +1029,7 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          version?: number;
           id?: string;
           class_id?: string;
           academic_year_id?: string;
@@ -1655,6 +1658,9 @@ export type Database = {
       provision_verified_account: { Args: { target: string; wanted: string; person: string; pupil: string | null; name: string }; Returns: undefined };
       revoke_account_role: { Args: { target: string; wanted: string }; Returns: undefined };
       revoke_guardian_link: { Args: { guardian: string; pupil: string }; Returns: undefined };
+      teacher_records: { Args: { c: string; t: string }; Returns: Json };
+      teacher_attendance: { Args: { c: string; t: string; d: string }; Returns: Json };
+      save_teacher_plan: { Args: { c: string; t: string; target: string; expected: number; payload: Json; request: string }; Returns: Json };
       save_grade_batch: { Args: { c: string; t: string; s: string; changes: Json; request: string }; Returns: Json };
       save_attendance_draft: { Args: { c: string; d: string; records: Json; expected: number; request: string }; Returns: Json };
     };
@@ -1740,6 +1746,7 @@ export type Database = {
       };
       audit_events: {
         Row: {
+          prior_values: Json | null;
           id: string;
           actor_id: string | null;
           action: string;
@@ -1752,6 +1759,7 @@ export type Database = {
           entity_version: number | null;
         };
         Insert: {
+          prior_values?: Json | null;
           id?: string;
           actor_id?: string | null;
           action: string;
@@ -1764,6 +1772,7 @@ export type Database = {
           entity_version?: number | null;
         };
         Update: {
+          prior_values?: Json | null;
           id?: string;
           actor_id?: string | null;
           action?: string;

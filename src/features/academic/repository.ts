@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../../types/database.generated";
 
+import type {Records, AttendanceDay, GradeChange, AttendanceChange, PlanFields} from "./records";
+
 type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
 type PrivateRow<T extends keyof Database["private"]["Tables"]> = Database["private"]["Tables"][T]["Row"];
 type PickRow<T extends keyof Database["public"]["Tables"], K extends keyof Row<T>> = Pick<Row<T>, K | Extract<"id" | "updated_at", keyof Row<T>>>;
@@ -82,6 +84,25 @@ export function academicRepository(client: Pick<SupabaseClient<Database>, "rpc">
     },
     async linkAccount(input: Database["public"]["Functions"]["provision_verified_account"]["Args"]): Promise<void> {
       check(await client.rpc("provision_verified_account",input));
+    },
+    async records(c:string,t:string):Promise<Records> {
+      const data=check(await client.rpc("teacher_records",{c,t}));
+      if(!data||typeof data!=="object"||Array.isArray(data)||typeof data.numeric!=="boolean"||typeof data.editable!=="boolean"||["subjects","roster","grades","eligible","attendance","notes","annual","plans","tasks","calendar"].some(k=>!Array.isArray(data[k])))throw new AcademicError("network");
+      return data as unknown as Records;
+    },
+    async attendance(c:string,t:string,d:string):Promise<AttendanceDay>{
+      const data=check(await client.rpc("teacher_attendance",{c,t,d}));
+      if(!data||typeof data!=="object"||Array.isArray(data)||!Array.isArray(data.rows)||typeof data.version!=="number"||typeof data.editable!=="boolean")throw new AcademicError("network");
+      return data as unknown as AttendanceDay;
+    },
+    async saveGrades(c:string,t:string,s:string,changes:GradeChange[],request:string){
+      return check(await client.rpc("save_grade_batch",{c,t,s,changes,request}));
+    },
+    async saveAttendance(c:string,d:string,records:AttendanceChange[],expected:number,request:string){
+      return check(await client.rpc("save_attendance_draft",{c,d,records,expected,request}));
+    },
+    async savePlan(c:string,t:string,target:string,expected:number,payload:PlanFields,request:string){
+      return check(await client.rpc("save_teacher_plan",{c,t,target,expected,payload,request}));
     },
     async listMyClasses(): Promise<TeacherClass[]> { return check(await client.rpc("my_teacher_classes")) ?? []; },
     async listTerms(classId: string): Promise<TeacherTerm[]> { return check(await client.rpc("my_teacher_terms", {c:classId})) ?? []; },
