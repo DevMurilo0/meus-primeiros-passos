@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 31/12/2026 — etapa 1 concluída (planejamento).** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 31/12/2026 — etapa 2 preparada e validada em PostgreSQL local alternativo; validação da stack Supabase pendente.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -16,7 +16,7 @@
 | Etapa | Estado | Entrega |
 |---|---|---|
 | 1. Análise e arquitetura | Concluída | Inventário do código, fronteiras demo/real, modelo relacional, integridade/índices, proposta Auth/RLS, integração progressiva, teste e decisões da escola |
-| 2. Migrations e relacionamentos | Próxima | Schema versionado, testes locais, RLS/grants restritos já na criação |
+| 2. Migrations e relacionamentos | Código e testes SQL preparados; stack Supabase pendente | 30 tabelas, migrations, seed local opt-in, RLS/grants restritos, testes SQL em PostgreSQL 17.5 e tipos provisórios |
 | 3. Autenticação e permissões | Pendente | Supabase Auth real, convites e políticas por papel/vínculo, testes negativos |
 | 4. Administração e cadastros | Pendente | Direção, professor, aluno, vínculos, matrículas, turmas, períodos |
 | 5. Notas, chamada e planejamento | Pendente | Persistência, ficha, resultados, calendário, validação e concorrência |
@@ -53,7 +53,7 @@ Achado por inspeção: `tests/browser/class-term-flow.spec.ts` ainda espera .wor
 - `README.md`: links para arquitetura e status.
 - `docs/INTEGRACOES_PENDENTES.md`: esclarecer caráter histórico da documentação anterior.
 
-### Próxima tarefa (etapa 2)
+### Instrução original da etapa 2 (histórico)
 
 1. Continuar **na branch backend/mpp**, ler AGENTS.md e arquitetura §§2–4,7. Confirmar projeto MPP e ambiente local; se conexão indisponível, preparar tudo local, sem atingir outros projetos.
 2. Conferir Supabase CLI / Docker disponíveis e versão (`--help`); inicializar stack local. Não criar projeto hospedado adicional sem autorização. Se não houver Docker/CLI adequados, elaborar migrations no fluxo suportado e documentar limitação; não reportar testes SQL não executados.
@@ -64,3 +64,49 @@ Achado por inspeção: `tests/browser/class-term-flow.spec.ts` ainda espera .wor
 ### Decisões que dependem da direção
 
 Matriz curricular, avaliações e pesos, datas oficiais de períodos, frequência diária/aulas, justificativas/recuperação, transferência, política de publicação, poderes administrativos/delegação, verificação de responsáveis e contas dos alunos, privacidade/retenção/backup e região. Confirmar também a origem real e endereço estável da demonstração antes da publicação. Não reutilizar credenciais institucionais. Avaliação descritiva infantil e central de pendências/oito módulos continuam adiados.
+
+
+## Etapa 2 — 31/12/2026
+
+Base Git: branch `backend/mpp` no commit `393b8c66b71fd27459b66881beffd5215892fbc1`. `main` permanece em `8b52410090bed5b9868bf37b1a99279da69df131`. Consulta list_projects retornou exatamente o projeto MPP ref `rovvkmykqqbihfaimdlf` ACTIVE_HEALTHY. Nenhuma operação no banco hospedado, no Auth remoto, na Peralta, em Vercel, em merge/deploy ou em main.
+
+### Entregas
+
+- `supabase/config.jsonc`, `supabase/.gitignore`, `supabase/README.md`: projeto local exclusivo `mpp-backend-local`, CLI 3.8.0, PG17, auto-exposição desligada, cadastro público/anônimo desligado, seed automático desligado. Configuração local, não enviada para projeto hospedado.
+- `supabase/migrations/20261231204958_identity_catalogs.sql`: identidade/perfis, professores, alunos, responsáveis, papéis e catálogos, auditoria append-only, funções internas de timestamps/autor e grants.
+- `supabase/migrations/20261231205005_academic_structure.sql`: anos/regras versionadas, bimestres, turmas, componentes, atribuições e matrículas com exclusão de sobreposição, FKs compostas.
+- `supabase/migrations/20261231205012_grades_attendance.sql`: notas (NULL distinguível de zero), resultados, sessões/itens de chamada e justificativas privadas, validações de contexto e integridade.
+- `supabase/migrations/20261231205019_planning_records_notices.sql`: planos, tarefas, estados, eventos do calendário, avisos, ficha/observações privadas; proteção de alterações de escopo e histórico.
+- `supabase/seed.sql`: fixtures novas exclusivamente sintéticas (não são os exemplos do site); sem credenciais, contas Auth ou dados reais. Opt-in por reset local descartável com --sql-paths seed.sql, nenhum seed no remoto.
+- `supabase/tests/01_integrity.sql`: assertions SQL dentro de transação e saída TAP; testa RLS deny-by-default, ausência de grants privados/anon/mutação, notas inválidas/NaN/infantil, duplicidade, FKs cross-class, sobreposição, datas, ausência de regra aprovada, justificativa, preservação de histórico/transferência e acessos anon/authenticated.
+- `src/types/database.generated.ts`: tipos provisórios extraídos do catálogo PostgreSQL 17.5 executado, não de estimativas nem da CLI oficial; Row/Insert/Update e relações intra-schema. Sem import pela UI. Regenerar pela CLI depois de subir stack real local.
+- Este diário atualizado. Nenhum arquivo de UI, fixture demo, CSS, pacote npm do frontend ou bundle versionado alterado.
+
+### Decisões técnicas (sem instituir regra acadêmica)
+
+- 30 tabelas, públicas e private, todas RLS sem nenhuma policy na etapa 2. SELECT apenas para authenticated nas tabelas públicas (sem policy, zero linhas); nenhuma escrita para browser e nenhum grant a anon ou em private. Helpers internos invoker, sem EXECUTE público. Não há autenticação real ainda: políticas, provisionamento de contas e mutações autorizadas são etapa 3.
+- Datas de ano/term inclusivas; matrícula e atribuição [início,fim), com fim obrigatório e limitado ao ano (primeiro dia excluído). Exclusões GiST via btree_gist impedem sobreposições concorrentes, inclusive número de chamada quando informado. FKs RESTRICT, escopo composto e guards de alterações históricas.
+- Configuração de regra: activity_weight e exam_weight como frações numéricas tipadas, mínimos/rounding_policy e pesos inicialmente nulos; aprovação requer preenchimento. Nenhum valor oficial foi definido. Resultado anual exige regra aprovada e quatro períodos publicados sem ambiguidade; não calcula nem consolida automaticamente. Sem nota numérica infantil.
+- Chamada diária draft permite preparo por data do bimestre; finalização exige regra aprovada, dia letivo publicado, ausência de feriado e roster completo; não há liberação por interface nesta etapa. Para a etapa 5 ainda definir/validar procedimentos completos de correção e reabertura, proteção de resultados contra alterações de fonte, alterações retroativas de roster/calendário, regra de transferências e critérios oficiais, com autorização, locks, auditoria e testes concorrentes. Sem adotar regra institucional não aprovada.
+- Parecer descritivo, publicação de ficha interna, teacher_contacts opcional e módulos adiados não foram adicionados. Não implementar expurgo de dados, nem registros reais, até decisão e backup aprovado. A proteção do esquema não é garantia de backup/recuperação.
+
+### Comandos e resultados reais
+
+| Checagem | Resultado |
+|---|---|
+| Supabase CLI 3.8.0 via npm exec --yes --package=supabase@3.8.0 -- supabase --version; --help, init --help, migration new --help, start --help, db reset --help, db advisors --help, gen types --help, test db --help | OK. Referências oficiais e changelog revisados |
+| supabase init; supabase migration new identity_catalogs, academic_structure, grades_attendance, planning_records_notices | OK. Arquivos numerados pela CLI, não manualmente |
+| supabase start | Falhou: Docker e Podman ausentes |
+| Supabase db reset / test db | Não executados: stack não iniciou; não há banco local Supabase para resetar. Sem operação destrutiva |
+| supabase db advisors --type all --level warn | Falhou com ECONNREFUSED em 127.0.0.1:54322 (local) |
+| supabase gen types --local --lang typescript --schema public,private | Falhou localmente por falta de container runtime. Arquivo de erro não foi versionado |
+| PostgreSQL binário embutido 17.12 (pacote temporário) | Não iniciou: dependência libicuuc.so.60 ausente; abandonado |
+| PGlite 0.6.4 (PG19) e 0.3.14 (PG17.5), memória descartável, extensão btree_gist | OK em ambos: aplicar 4 migrations em ordem, seed, teste SQL transacional, checar catálogo: 30 tabelas/30 RLS/zero FKs sem cobertura de índice B-tree de prefixo |
+| Tipos TypeScript | Gerados do catálogo PG17.5, provisórios. npm run typecheck passou |
+| npm run typecheck, npm run lint, npm test, npm run build | OK; 18 testes unitários. Aviso Vite já conhecido. Navegador não reexecutado (nenhuma alteração de fluxo/visual) |
+
+Limite de validação: o PGlite usou uma simulação mínima de auth.users/auth.uid e roles anon/authenticated/service_role, não o Auth real, PostgREST ou o PostgreSQL 17.12 hospedado. Não afirmar teste de login, conexões reais, RLS por papel, advisors oficiais, backup/restore ou reset Supabase. O seed/teste SQL foi aplicado em instâncias novas, sem apagar dados existentes. A tentativa de PG19 detectou diferença de SQLSTATE de RESTRICT; teste ajustado para ambas e reexecutado com sucesso.
+
+### Próxima instrução
+
+Continuar na `backend/mpp`. Antes de considerar etapa 2 totalmente validada, executar o roteiro do [supabase/README.md](../supabase/README.md) em máquina com Docker/Podman: stack local PG17, reset **só descartável após aviso/backup se necessário**, seed sintético explícito, test db, advisors e tipos CLI oficiais. Corrigir eventuais falhas e registrar. Não usar uma instância remota como alternativa. Em seguida, iniciar etapa 3 (Auth real local, RLS e provisão de contas/vínculos, testes positivos/negativos com JWT). Não começar a publicação real nem inserir dados reais; demo segue independente. A apresentação está marcada para 06/01/2027; preservar demonstração enquanto backend real é validado. Dúvidas institucionais/decisões faltantes devem ser apresentadas a Murilo, sem inventar regras.
