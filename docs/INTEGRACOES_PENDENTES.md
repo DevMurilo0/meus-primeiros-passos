@@ -1,5 +1,7 @@
 # Integrações pendentes
 
+> Registro histórico do protótipo. Em 31/12/2026, o desenvolvimento do backend exclusivo da MPP foi autorizado em etapas. A situação atual e a sequência de trabalho estão em [BACKEND_STATUS.md](BACKEND_STATUS.md) e [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md); este inventário descreve a fronteira demonstrativa, que continuará preservada.
+
 A proposta é um frontend local. Não há Supabase, backend, credenciais, contas, autenticação, envio de mensagens ou operações administrativas remotas. A entrada explicita o caráter demonstrativo e não simula um login seguro. Rotas do portal são abertas de propósito.
 
 Após eventual aprovação comercial, definir e implementar:

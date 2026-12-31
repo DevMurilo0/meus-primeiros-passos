@@ -2,6 +2,9 @@
 
 Proposta comercial independente: site institucional e Portal do Professor demonstrativo. Não é o site oficial da instituição. React + TypeScript + Vite + BrowserRouter, sem dependência de backend.
 
+
+**Desenvolvimento do backend:** a demonstração permanece sem backend; o plano real é separado e evolui na branch `backend/mpp`. Leia [arquitetura](docs/BACKEND_ARQUITETURA.md) e [status de implementação](docs/BACKEND_STATUS.md) antes de continuar. Nenhum dado real deve entrar no modo demo.
+
 ## Abrir no VS Code com Live Server
 
 1. Atualize o repositório com `git pull origin main`.
