@@ -1,6 +1,8 @@
-// Generated from the executed local PostgreSQL-compatible catalog for stage 2.
+// Stage 2 table types from executed local PostgreSQL catalog; stage 3 public RPC signatures checked against executed SQL.
 // Provisional until Supabase CLI gen types runs against the full local stack.
-// No credentials or row data. Private types are schema metadata, not frontend access.
+// No credentials or row data. Schema types are not permission declarations: use explicit allowed projections.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   public: {
@@ -1640,7 +1642,17 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      my_access: { Args: Record<never, never>; Returns: { role: string }[] };
+      student_details: { Args: { e: string }; Returns: { student_id: string; full_name: string; birth_date: string; registration_number: string | null }[] };
+      read_student_notes: { Args: { e: string }; Returns: { id: string; term_id: string | null; category: string; body: string; version: number; created_at: string }[] };
+      read_justification: { Args: { s: string; e: string }; Returns: { reason: string; recorded_at: string }[] };
+      provision_verified_account: { Args: { target: string; wanted: string; person: string; pupil: string | null; name: string }; Returns: undefined };
+      revoke_account_role: { Args: { target: string; wanted: string }; Returns: undefined };
+      revoke_guardian_link: { Args: { guardian: string; pupil: string }; Returns: undefined };
+      save_grade_batch: { Args: { c: string; t: string; s: string; changes: Json; request: string }; Returns: Json };
+      save_attendance_draft: { Args: { c: string; d: string; records: Json; expected: number; request: string }; Returns: Json };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

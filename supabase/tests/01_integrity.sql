@@ -18,7 +18,6 @@ declare
  teacher uuid:='10000000-0000-4000-8000-000000000016';
 begin
  if (select count(*) from pg_tables where schemaname in ('public','private') and not rowsecurity)<>0 then raise exception 'RLS missing'; end if;
- if exists(select 1 from pg_policies where schemaname in ('public','private')) then raise exception 'unexpected stage 2 policy';end if;
  if exists(select 1 from pg_tables where schemaname in ('public','private') and has_table_privilege('anon',format('%I.%I',schemaname,tablename),'SELECT')) then raise exception 'anon grant exists';end if;
  if exists(select 1 from pg_tables where schemaname in ('public','private') and has_table_privilege('authenticated',format('%I.%I',schemaname,tablename),'INSERT,UPDATE,DELETE,TRUNCATE')) then raise exception 'browser can write';end if;
  if exists(select 1 from pg_tables where schemaname='private' and has_table_privilege('authenticated',format('%I.%I',schemaname,tablename),'SELECT')) then raise exception 'private grant exists';end if;
