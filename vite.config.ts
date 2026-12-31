@@ -1,4 +1,4 @@
-import {defineConfig} from "vite";
+import {defineConfig,loadEnv} from "vite";
 import react from "@vitejs/plugin-react";
 import { heroPhotoSizes, heroPhotoSources } from "./src/shared/hero-photo";
 
@@ -6,8 +6,38 @@ import { heroPhotoSizes, heroPhotoSources } from "./src/shared/hero-photo";
 // No Vite, substituir a entrada compilada pela entrada fonte antes do processamento.
 export default defineConfig(({mode})=>{
  const portable=mode==="offline";
+ const env=loadEnv(mode,process.cwd(),["VITE_MPP_","VITE_SUPABASE_"]);
+ const selected=env.VITE_MPP_MODE || "demo";
+ if(!["demo","real"].includes(selected)) throw new Error("VITE_MPP_MODE deve ser demo ou real.");
+ const real=!portable&&selected==="real";
+ // Reject administrative keys before Vite can inline them in a browser bundle.
+ if(real){
+  const url=env.VITE_SUPABASE_URL?.replace(/\/$/,"");
+  const key=env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const local=url==="http://127.0.0.1:54321";
+  if(url&&!local&&url!=="https://rovvkmykqqbihfaimdlf.supabase.co") throw new Error("URL Supabase fora da MPP.");
+  let localAnon=false;
+  if(local&&key?.split(".").length===3){
+   try{localAnon=JSON.parse(Buffer.from(key.split(".")[1],"base64url").toString("utf8")).role==="anon";}catch{/* invalid */}
+  }
+  if(key&&!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)&&!localAnon) throw new Error("Chave Supabase não publicável; build cancelado.");
+ }
  return {
+  define: { __MPP_REAL__: JSON.stringify(real) },
   plugins:[
+   {
+    name:"mpp-mode-isolation",
+    generateBundle(_options,bundle){
+     for(const chunk of Object.values(bundle)){
+      if(chunk.type!=="chunk") continue;
+      for(const id of Object.keys(chunk.modules)){
+       const path=id.replaceAll("\\","/");
+       const forbidden=real ? /\/src\/(features\/(demo|family)\/|pages\/(Portal|FamilyPortal)\.tsx)/ : /(@supabase\/|\/src\/(lib\/supabase\/|features\/(real|auth|academic)\/))/;
+       if(forbidden.test(path)) this.error("MPP: módulo de outro modo no bundle: "+path);
+      }
+     }
+    }
+   },
    {
     name:"mpp-static-preview-entry",
     transformIndexHtml:{

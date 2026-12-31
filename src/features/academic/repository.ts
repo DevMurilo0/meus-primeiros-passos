@@ -1,0 +1,90 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "../../types/database.generated";
+
+type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
+type PrivateRow<T extends keyof Database["private"]["Tables"]> = Database["private"]["Tables"][T]["Row"];
+type PickRow<T extends keyof Database["public"]["Tables"], K extends keyof Row<T>> = Pick<Row<T>, K | Extract<"id" | "updated_at", keyof Row<T>>>;
+export type Role = "direction" | "teacher" | "guardian" | "student";
+export type Snapshot = {
+  academic_years: PickRow<"academic_years", "year" | "starts_on" | "ends_on" | "status">[];
+  terms: PickRow<"terms", "academic_year_id" | "number" | "starts_on" | "ends_on" | "status">[];
+  grade_levels: PickRow<"grade_levels", "code" | "label" | "education_stage" | "evaluation_mode" | "sort_order">[];
+  shifts: PickRow<"shifts", "code" | "label" | "active">[];
+  subjects: PickRow<"subjects", "code" | "label" | "active">[];
+  classes: PickRow<"classes", "academic_year_id" | "grade_level_id" | "shift_id" | "name" | "status">[];
+  teachers: PickRow<"teachers", "full_name" | "status">[];
+  students: PickRow<"students", "registration_number" | "full_name" | "birth_date" | "status">[];
+  guardians: Pick<PrivateRow<"guardians">, "id" | "full_name" | "contact_email" | "contact_phone" | "status" | "updated_at">[];
+  class_subjects: PickRow<"class_subjects", "class_id" | "academic_year_id" | "subject_id">[];
+  enrollments: PickRow<"enrollments", "student_id" | "class_id" | "academic_year_id" | "starts_on" | "ends_on" | "status" | "call_number">[];
+  teacher_assignments: PickRow<"teacher_class_assignments", "teacher_id" | "class_id" | "starts_on" | "ends_on" | "active" | "can_manage_students" | "can_record_attendance" | "can_edit_notes" | "all_subjects">[];
+  teacher_subjects: Pick<Row<"teacher_subject_assignments">, "teacher_class_assignment_id" | "class_subject_id" | "class_id">[];
+  guardian_links: Pick<PrivateRow<"student_guardians">, "guardian_id" | "student_id" | "relationship" | "access_status" | "effective_from" | "effective_to" | "updated_at">[];
+};
+type Fields<K extends keyof Snapshot, O extends keyof Snapshot[K][number] = never> = Omit<Snapshot[K][number], "id" | "updated_at" | O>;
+export type SaveFields = {
+  academic_years: Fields<"academic_years">;
+  terms: Fields<"terms">;
+  grade_levels: Fields<"grade_levels">;
+  shifts: Fields<"shifts">;
+  subjects: Fields<"subjects">;
+  classes: Fields<"classes", "status">;
+  teachers: Fields<"teachers", "status">;
+  students: Fields<"students", "status">;
+  guardians: Fields<"guardians", "status">;
+  class_subjects: Fields<"class_subjects", "academic_year_id">;
+  enrollments: Fields<"enrollments", "academic_year_id" | "status">;
+  teacher_assignments: Fields<"teacher_assignments", "active"> & { subject_ids: string[] };
+  guardian_links: Pick<Snapshot["guardian_links"][number], "student_id" | "relationship" | "effective_from">;
+};
+export type SaveKind = keyof SaveFields;
+export type EndFields = { enrollments: { ends_on: string }; teacher_assignments: { ends_on: string }; guardian_links: { student_id: string } };
+export type SaveCommand = { [K in SaveKind]: { kind: K; target: string; expected: string | null; payload: SaveFields[K]; request: string } }[SaveKind];
+export type EndCommand = { [K in keyof EndFields]: { kind: K; target: string; expected: string; payload: EndFields[K]; request: string } }[keyof EndFields];
+export type Revision = { id: string; updated_at: string };
+export type TeacherClass = Database["public"]["Functions"]["my_teacher_classes"]["Returns"][number];
+export type TeacherTerm = Database["public"]["Functions"]["my_teacher_terms"]["Returns"][number];
+
+export class AcademicError extends Error {
+  constructor(public code: "access" | "conflict" | "invalid" | "network") {
+    super({ access: "Acesso negado ou vínculo inativo.", conflict: "Registro alterado ou operação já processada. Atualize os dados antes de tentar novamente.", invalid: "Confira os campos e os vínculos. A operação não foi aceita.", network: "Não foi possível consultar o sistema. Verifique a conexão e tente novamente." }[code]);
+    this.name = "AcademicError";
+  }
+}
+function check<T>(result: { data: T; error: { code?: string } | null }): T {
+  if (result.error) {
+    const c = result.error.code ?? "";
+    throw new AcademicError(c === "42501" || c === "PGRST301" ? "access" : c === "40001" || c === "23505" ? "conflict" : /^(22|23)/.test(c) ? "invalid" : "network");
+  }
+  return result.data;
+}
+const keys: (keyof Snapshot)[] = ["academic_years","terms","grade_levels","shifts","subjects","classes","teachers","students","guardians","class_subjects","enrollments","teacher_assignments","teacher_subjects","guardian_links"];
+function snapshot(data: Json): Snapshot {
+  if (!data || typeof data !== "object" || Array.isArray(data) || keys.some(k => !Array.isArray(data[k]))) throw new AcademicError("network");
+  return data as unknown as Snapshot;
+}
+function revision(data: Json): Revision {
+  if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.id !== "string" || typeof data.updated_at !== "string") throw new AcademicError("network");
+  return {id:data.id,updated_at:data.updated_at};
+}
+export function academicRepository(client: Pick<SupabaseClient<Database>, "rpc">) {
+  return {
+    async myAccess(): Promise<Role[]> {
+      const rows = check(await client.rpc("my_access")) ?? [];
+      return rows.map(r=>r.role).filter((r):r is Role=>["direction","teacher","guardian","student"].includes(r));
+    },
+    async loadAdministration(): Promise<Snapshot> { return snapshot(check(await client.rpc("admin_snapshot"))); },
+    async save(command: SaveCommand): Promise<Revision> {
+      return revision(check(await client.rpc("admin_save", { ...command, payload:command.payload as Json })));
+    },
+    async end(command: EndCommand): Promise<Revision> {
+      return revision(check(await client.rpc("admin_end", { ...command, payload:command.payload as Json })));
+    },
+    async linkAccount(input: Database["public"]["Functions"]["provision_verified_account"]["Args"]): Promise<void> {
+      check(await client.rpc("provision_verified_account",input));
+    },
+    async listMyClasses(): Promise<TeacherClass[]> { return check(await client.rpc("my_teacher_classes")) ?? []; },
+    async listTerms(classId: string): Promise<TeacherTerm[]> { return check(await client.rpc("my_teacher_terms", {c:classId})) ?? []; },
+  };
+}
+export type AcademicRepository = ReturnType<typeof academicRepository>;

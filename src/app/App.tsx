@@ -3,8 +3,8 @@ import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { school } from "../config/school";
 import Home from "../pages/Home";
 const SchoolPortal = lazy(() => import("../pages/SchoolPortal"));
-const FamilyPortal = lazy(() => import("../pages/FamilyPortal"));
-const Portal = lazy(() => import("../pages/Portal"));
+const FamilyPortal = __MPP_REAL__ ? lazy(() => import("../features/real/RealPortal")) : lazy(() => import("../pages/FamilyPortal"));
+const Portal = __MPP_REAL__ ? lazy(() => import("../features/real/RealPortal")) : lazy(() => import("../pages/Portal"));
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }

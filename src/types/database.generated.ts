@@ -1,4 +1,4 @@
-// Stage 2 table types from executed local PostgreSQL catalog; stage 3 public RPC signatures checked against executed SQL.
+// Stage 2 catalog table types; stage 3–4 RPC signatures checked against executed local SQL.
 // Provisional until Supabase CLI gen types runs against the full local stack.
 // No credentials or row data. Schema types are not permission declarations: use explicit allowed projections.
 
@@ -1643,6 +1643,11 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      admin_snapshot: { Args: Record<never, never>; Returns: Json };
+      admin_save: { Args: { kind: string; target: string; expected: string | null; payload: Json; request: string }; Returns: Json };
+      admin_end: { Args: { kind: string; target: string; expected: string; payload: Json; request: string }; Returns: Json };
+      my_teacher_classes: { Args: Record<never, never>; Returns: { id: string; name: string; academic_year_id: string; year: number; grade: string; shift: string }[] };
+      my_teacher_terms: { Args: { c: string }; Returns: { id: string; number: number; starts_on: string; ends_on: string; status: string }[] };
       my_access: { Args: Record<never, never>; Returns: { role: string }[] };
       student_details: { Args: { e: string }; Returns: { student_id: string; full_name: string; birth_date: string; registration_number: string | null }[] };
       read_student_notes: { Args: { e: string }; Returns: { id: string; term_id: string | null; category: string; body: string; version: number; created_at: string }[] };

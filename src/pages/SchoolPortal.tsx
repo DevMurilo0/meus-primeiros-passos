@@ -32,6 +32,6 @@ export default function SchoolPortal() {
         <span className="access-action">Entrar como aluno ou responsável <ArrowRight size={20}/></span>
       </Link>
     </section>
-    <p className="access-demo"><ShieldCheck size={17}/> Ambiente de demonstração. Não utilize informações reais.</p>
+    <p className="access-demo"><ShieldCheck size={17}/> {__MPP_REAL__ ? "Acesso restrito às contas autorizadas pela escola." : "Ambiente de demonstração. Não utilize informações reais."}</p>
   </main>;
 }
