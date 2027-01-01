@@ -6,3 +6,10 @@ test-results/
 playwright-report/
 
 !.env.example
+
+# Backups and local Auth signing material must stay OUTSIDE this public repo.
+*.dump
+*.backup
+*.pgdump
+signing_keys.json
+.mpp-backups/

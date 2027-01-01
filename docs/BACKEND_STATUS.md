@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 31/12/2026 — etapa 6 (portal familiar real somente leitura) implementada e validada em PostgreSQL alternativo e testes mockados; Auth/Data API oficiais e E2E pendentes.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 31/12/2026 — etapa 7: validação possível sem Docker concluída, revisão de segurança e roteiros preparados; publicação e validação oficial bloqueadas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -21,7 +21,7 @@
 | 4. Administração e cadastros | Núcleo implementado; validação oficial pendente | RPCs auditadas, login e cadastros reais opt-in, seleção turma/bimestre, gestão de vínculos; convite/primeira direção/MFA ainda pendentes |
 | 5. Notas, chamada e planejamento | Núcleo implementado; stack oficial pendente | Lote de notas/chamada draft, ficha restrita, resultados existentes, plano interno, calendário/tarefas em leitura; sem publicação/fechamento |
 | 6. Família | Núcleo implementado; stack oficial pendente | Seleção de filho, notas/frequência/resultado/tarefas/avisos e calendário publicados, leitura restrita e sem escrita |
-| 7. Validação e entrega | Pendente | Segurança, privacidade, backup, aprovação, publicação e demo preservado |
+| 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
 
 ### O que foi feito na etapa 1
 
@@ -271,3 +271,53 @@ Base Git conferida: `backend/mpp` = `208183f5bad06984e1c12efffcb8356775edbd2e`; 
 2. Smoke Auth/REST com JWT assinado e contas exclusivamente sintéticas locais: todos os papéis, aluno(s), troca de filho, vínculo pendente/revogado com token ainda válido, projeções publicadas/privadas, sem escrita familiar; E2E desktop/mobile, logout e isolamento demo/real. Testar concorrência real, persistência após reinício e backup/restauração em ambiente isolado. PostgreSQL em memória não prova durabilidade.
 3. Continuam bloqueados publicação/fechamento e decisões acadêmicas sem aprovação da direção, além de primeiro administrador aprovado, MFA/AAL, convite/recuperação seguro via servidor, SMTP, anti-abuso, revogação de refresh sessions, privacidade e backup restaurável. Não liberar dados reais antes de verificação oficial. Apresentação de 06/01/2027 mantém demo como padrão e não autoriza pular segurança.
 4. Remoto somente com roteiro da etapa 4, ref MPP conferido, backup protegido com restauração validada, dry-run revisado e autorização expressa de Murilo. Não seed/reset remoto; não tocar Peralta, main, merge ou deploy sem autorização.
+
+
+## Etapa 7 — 31/12/2026 — validação, segurança e preparação (sem publicação)
+
+Base conferida: `backend/mpp` = `7a2e0ee8225f925194c94562c589b56cebb24237`; main = `8b52410090bed5b9868bf37b1a99279da69df131`. Ref exclusivo da MPP `rovvkmykqqbihfaimdlf` conferido somente na documentação; nenhum acesso ao Supabase remoto (nem leitura), Escola Peralta ou Vercel; nenhum merge/deploy. Árvore GitHub conferida por SHA contra fontes locais (pasta de revisão não é clone); assets públicos conferidos seguindo symlink, arquivos de apresentação/offline ausentes deixados intactos no Git. AGENTS.md, arquitetura, status e supabase/README.md revisados; changelog/CLI/segurança Data API/backup oficiais consultados. A apresentação de 06/01/2027 continua demo como padrão.
+
+### Pronto/provado nesta etapa
+
+| Verificação | Resultado real |
+|---|---|
+| `npm run typecheck`; `npm run lint`; `npm test` | OK antes e depois de atualização pontual de dependências; 50 testes em 5 arquivos |
+| `npm run build -- --outDir /tmp/mpp7-demo-fixed`; `VITE_MPP_MODE=real npm run build -- --outDir /tmp/mpp7-real-fixed`; `VITE_MPP_MODE=real npm exec vite -- build --mode offline --outDir /tmp/mpp7-offline-fixed` | OK nos três, Vite 8.3.7, plugin de fronteira; grep de marcadores SDK/host não encontrou ocorrências em demo/offline; real contém SDK e sem fixtures demo. Aviso conhecido de import sem extensão/configLoader futuro e outDir temporário |
+| `VITE_MPP_MODE=real npm run build:live` em cópia isolada temporária | OK, HTML pré-renderizado nos dois arquivos e nenhum marcador SDK no bundle portátil. Não regenerou arquivos portáteis versionados nesta branch. Não é teste de navegador |
+| Builds real com URL sintética não autorizada e chave sintética inválida | Ambos rejeitados antes do bundle, como esperado. Nenhuma request remota |
+| `node verify-local-pg.mjs /caminho/mpp-review` com PGlite 0.3.14 / PG17.5 e 0.6.4 / PG19 | OK nas duas engines: nove migrations, seed sintético, seis suítes 01–06, 30/30 tabelas com RLS, todo FK com índice prefixo, definer somente private com search_path vazio, nenhum EXECUTE anon de funções escolares, sem grants diretos anon, sem escrita direta/USAGE private autenticado, colunas sensíveis restritas. Nova suíte 06 executada depois de corrigir alias ambíguo de sua primeira versão |
+| `npm audit --json`, `npm audit --omit=dev --json`, atualização pontual, `npm ci --ignore-scripts --no-audit --no-fund`, `npm audit --json` | Inicial: 1 crítico, 1 alto, 3 moderados; runtime inicial 0. Após correções: 0 vulnerabilidades reportadas pelo registry. Não equivale a ausência garantida de vulnerabilidade |
+| CLI via npm exec 3.8.0 --version e --help de start/status/stop/db reset/test db/db advisors/gen types/db query/db push/db dump/migration list; `node --check scripts/mpp-auth-local.mjs` | OK. Confirmado status local sem --stack; flags do roteiro verificadas. Nenhum comando remoto executado |
+| Inspeção estática de RLS, grants, definer, projeções, RPCs, modo compilado, Auth, armazenamento e segredos | Sem credenciais reais detectadas por busca heurística nas fontes locais verificadas; 35 arquivos textuais restantes de apresentação/offline/documentação consultados no GitHub, sem padrões de chave privada, secret key, JWT ou URI com senha detectados. .env.example vazio para real, fixtures identificadas como sintéticas; sem dados acadêmicos reais introduzidos. Não é varredura de história Git, esteganografia, imagens nem auditoria de origem/consentimento das fotos públicas. Não se afirma que todo histórico do repo é livre de segredos |
+| Docker/Podman e navegador | Docker/Podman não encontrados; Chromium wrapper sem binário; tentativa Playwright install chromium falhou por download. Não executados stack oficial, test db/advisors/typegen, smoke Auth/REST, E2E visual ou test:live. Nenhum remoto usado como substituto |
+
+### Correções pontuais e arquivos
+
+- `package.json` / `package-lock.json`: Vite 8.3.5 → 8.3.7 (patch de segurança compatível), dependências de build requeridas pelo patch; npm audit fix --package-lock-only sem --force corrigiu js-yaml 4.3.2 → 4.3.3, semver 6.3.1 → 6.3.2, minimatch 11.0.13 → 11.0.33 e auxiliares brace-expansion/@isaacs/nonrecursive-glob-match. Sem alteração de código/estilo demo ou SDK. Lock verificado por npm ci e todos os checks. ESLint 9 tem aviso de suporte encerrado; futuro upgrade separado.
+- `supabase/tests/06_security_catalog.sql`: suíte de regressão de catálogo, em transação revertida, verifica RLS, zero grants de anon até colunas/EXECUTE, ausência de escrita direta e acesso private, policies SELECT por authenticated, restrição de colunas e definer com search_path vazio. Nenhuma migration nova.
+- `scripts/mpp-auth-local.mjs`: corrigida invocação status (CLI 3.8.0 não admite --stack nesse subcomando local; configuração mpp-backend-local já verificada). Acrescenta conta aluno, resumos/lista familiar, acesso alheio/sem papel negado e revogação com mesmo token; somente sintaxe validada, execução oficial ainda pendente.
+- `.gitignore`: exclusão adicional de dumps e material de assinatura Auth; backup sempre em volume protegido fora do repositório, não confiar apenas em ignore.
+- `supabase/README.md`: comando status ajustado, suítes 01–06 e link para roteiro.
+- `docs/BACKEND_VALIDACAO.md`: roteiro A Docker local (comandos/resultados), B remoto (apenas documento, backup+restore/dry-run/aplicação/pós/contingência com autorização), C checklist/Plano B em 06/01.
+- `docs/BACKEND_STATUS.md`: diário e gates. Oito arquivos no commit; nenhum arquivo acadêmico ou fonte de aplicação alterado; sem migration remota ou operação de produção.
+
+### Achados de segurança e integridade (severidade operacional)
+
+| Severidade | Achado e ação |
+|---|---|
+| Crítica — corrigida localmente | Vite 8.3.5: advisory GHSA-p4f5-76q4-ffq7, execução remota de código no servidor dev exposto. Patch 8.3.7 + nova instalação/audit/checks, zero alertas reportados. Para apresentação, bind loopback e não expor dev server a redes externas |
+| Alta — corrigida localmente | js-yaml consumo de recurso (GHSA-2xrw-5p2q-h55j); patch compatível. Também três alertas moderados em glob/minimatch/semver corrigidos sem --force |
+| Alta — gate aberto | Auth oficial, Data API real (inclusive grants/owners padrão gerenciado), revogação de refresh sessions, MFA/AAL, first admin, convite e recuperação/anti-abuso não validados/implementados completamente; não abrir contas reais antes |
+| Alta — gate aberto | Backups e restore, persistência após reinício e concorrência entre conexões não provados; PGlite em memória não prova durabilidade. Necessário testar em instância isolada e aprovar política de cópias/RPO/RTO |
+| Alta — integridade a revisar | RPC admin_save permite editar grade_level/evaluation_mode ou grade_level_id da turma em ano aberto/draft; restrição de nota numérica atua em gravação de notas, mas alteração retroativa de catálogo/turma pode mudar interpretação de registros previamente existentes. Preservação de histórico exige procedimento escolar, bloqueio/versionamento revisado e testes antes de dados reais. Sem correção nesta etapa por envolver decisões de correção de cadastro e migrations, não apagar dados nem mudar regra |
+| Média — revisar antes de publicar | RPC teacher_records restringe resultado anual a publicado, mas RLS read_annual de REST direto permite professor escopado consultar rascunho quando todos os registros da disciplina estão em seu escopo. Família permanece restrita a publicado. Alinhar política de revisão/visibilidade da direção e testar antes de uso real. Planejamento com componente nulo é permitido pelo schema e teacher_scope; escola precisa definir escopo de plano sem disciplina no fundamental antes da adoção |
+| Média — hardening de publicação | index.html tem noindex, real não armazena dados acadêmicos em localStorage e não usa HTML prerenderizado privado; cabeçalhos de origem real (CSP/cache privado/HTTPS), logs e monitoramento, limites de requests e políticas da plataforma precisam de verificação oficial. Separar origens real/demo, não configurar cache de resposta privada. Prévia visual e testes E2E não executados; browser class-term-flow ainda tem asserções antigas dos módulos removidos. Não reintroduzir módulos para passar testes |
+| Média — privacidade/repo | Imagens institucionais existentes e eventual histórico anterior exigem revisão de autorização, identificação/consentimento quando aplicável, retenção e gestão de incidentes; scanner de padrão não é certificação. Credencial institucional reutilizada deve ser trocada e protegida por MFA antes de uso real. Não publicar dados pessoais nem armazenar credenciais no Git |
+
+### Pendente de validação oficial
+
+Executar A de [BACKEND_VALIDACAO.md](BACKEND_VALIDACAO.md) com Docker/Podman, backup/confirmar stack descartável, reset local, seed sintético, test db 01–06, advisors, typegen oficial, smoke de Auth/REST com JWT assinado, E2E desktop/mobile, concorrência, reinício e restauração verificada. Tratar achados de integridade e segurança antes da produção. A aprovação SQL alternativa e audit de dependências não demonstram login real, persistência ou disponibilidade de produção.
+
+### Bloqueado aguardando decisão/autorização
+
+Direção: calendário real, critérios avaliação/recuperação/aprovação/frequência e fechamento, transferência/correções, publicação, primeiro administrador verificado, MFA, convite/recuperação/revogação, região, privacidade/retencão e backups. Murilo: autorizar separadamente acesso remoto, roteiro/backup/restore, dry-run e aplicação expressa (somente ref MPP) e cada eventual preview/merge/deploy. Não existe autorização de publicação nesta etapa. A apresentação usa demo e plano offline ensaiado, nunca real por fallback; roteiro C deve ser seguido. Próximo passo: validar em ambiente com Docker e navegador, obter decisões escolares e autorizações específicas, sem declarar backend pronto para produção.

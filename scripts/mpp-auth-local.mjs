@@ -20,7 +20,8 @@ assert.match(config, /"enable_signup":\s*false/);
 assert.match(config, /"enable_anonymous_sign_ins":\s*false/);
 const cli = ['exec', '--yes', '--package=supabase@3.8.0', '--', 'supabase'];
 // Never invoke the linked or remote targets. Status output contains secrets.
-execFileSync('npm', [...cli, 'status', '--stack', stack], { stdio: 'ignore' });
+// CLI 3.8.0 status has no --stack flag; cwd config identifies this local stack.
+execFileSync('npm', [...cli, 'status'], { stdio: 'ignore' });
 const sql = (statement) => {
   const dir = mkdtempSync(join(tmpdir(), 'mpp-auth-local-'));
   try {
@@ -66,8 +67,8 @@ const rpc = (user, name, body = {}, expected = true) =>
   http('/rest/v1/rpc/' + name, { token: user.token, method: 'POST', body, expected });
 const students = (user) => http('/rest/v1/students?select=id,full_name', { token: user.token });
 const roles = async (user) => (await rpc(user, 'my_access')).map((r) => r.role);
-const [direction, teacher, guardian, noRole] = await Promise.all(['direction','teacher','guardian','no-role'].map(account));
-for (const user of [direction,teacher,guardian,noRole]) {
+const [direction, teacher, guardian, student, noRole] = await Promise.all(['direction','teacher','guardian','student','no-role'].map(account));
+for (const user of [direction,teacher,guardian,student,noRole]) {
   assert.deepEqual(await roles(user), []);
   assert.deepEqual(await students(user), []);
 }
@@ -111,21 +112,42 @@ assert.deepEqual(await roles(direction), ['direction']);
 await rpc(teacher, 'provision_verified_account', { target: teacher.id, wanted: 'teacher', person: teacherEntity, pupil: null, name: 'Synthetic teacher' }, false);
 await rpc(direction, 'provision_verified_account', { target: teacher.id, wanted: 'teacher', person: teacherEntity, pupil: null, name: 'Synthetic teacher' });
 await rpc(direction, 'provision_verified_account', { target: guardian.id, wanted: 'guardian', person: guardianEntity, pupil: pA, name: 'Synthetic guardian' });
+await rpc(direction, 'provision_verified_account', { target: student.id, wanted: 'student', person: pA, pupil: pA, name: 'Synthetic student' });
+assert.deepEqual(await roles(student), ['student']);
 assert.deepEqual(await roles(teacher), ['teacher']);
 assert.deepEqual(await roles(guardian), ['guardian']);
 assert.deepEqual((await students(teacher)).map((r) => r.id), [pA]);
 assert.deepEqual((await students(guardian)).map((r) => r.id), [pA]);
 assert.deepEqual(await students(noRole), []);
+// Family RPCs and scope denial with real signed tokens (no unpublished data).
+for (const [user, role] of [[guardian,'guardian'],[student,'student']]) {
+  assert.deepEqual((await students(user)).map(r=>r.id), [pA]);
+  assert.deepEqual((await rpc(user,'get_family_students',{wanted:role})).map(r=>r.id), [pA]);
+  const summary = await rpc(user,'get_family_summary',{s:pA,wanted:role,wanted_term:null});
+  assert.equal(summary.student_id,pA);
+  for (const name of ['grades','attendance','annual','tasks','notices','calendar']) assert.deepEqual(summary[name],[]);
+  await rpc(user,'get_family_summary',{s:pB,wanted:role,wanted_term:null},false);
+  await rpc(user,'admin_snapshot',{},false);
+}
+assert.deepEqual(await rpc(noRole,'get_family_students',{wanted:'guardian'}),[]);
+await rpc(noRole,'get_family_summary',{s:pA,wanted:'guardian',wanted_term:null},false);
 await http('/rest/v1/students?select=birth_date', { token: guardian.token, expected: false });
 await http('/rest/v1/students?select=id', { expected: false });
 await rpc(direction, 'revoke_account_role', { target: teacher.id, wanted: 'teacher' });
 await rpc(direction, 'revoke_guardian_link', { guardian: guardianEntity, pupil: pA });
+await rpc(direction, 'revoke_account_role', { target: student.id, wanted: 'student' });
 assert.deepEqual(await roles(teacher), []);
 assert.deepEqual(await roles(guardian), []);
 assert.deepEqual(await students(teacher), []);
 assert.deepEqual(await students(guardian), []);
+assert.deepEqual(await roles(student), []);
+assert.deepEqual(await students(student), []);
+for (const [user, role] of [[guardian,'guardian'],[student,'student']]) {
+  assert.deepEqual(await rpc(user,'get_family_students',{wanted:role}),[]);
+  await rpc(user,'get_family_summary',{s:pA,wanted:role,wanted_term:null},false);
+}
 // Reuse SAME access tokens above before logout, then revoke refresh sessions.
-for (const user of [direction, teacher, guardian, noRole]) {
+for (const user of [direction, teacher, guardian, student, noRole]) {
   await http('/auth/v1/logout?scope=global', { method: 'POST', token: user.token });
 }
 console.log('OK: local Auth password login, provisioning, REST isolation, same-token revocation, logout; synthetic rows retained.');

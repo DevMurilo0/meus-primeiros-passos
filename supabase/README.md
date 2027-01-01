@@ -40,7 +40,7 @@ O stack completo não iniciou por falta de Docker/Podman. As migrations, o seed 
 Depois de subir a stack local, resetar apenas a instância descartável confirmada e carregar seed sintético, execute também `supabase test db` (agora inclui 02_authorization.sql). Este arquivo usa identidades fictícias e SET LOCAL ROLE/claims, não credenciais nem JWT assinado. A configuração Auth mantém cadastro público/anônimo desligados. Para o smoke test separado via Auth/REST de verdade, na raiz do repo:
 
 ```sh
-# Não exportar chaves remotas. Consulte supabase status --stack mpp-backend-local
+# Não exportar chaves remotas. Consulte supabase status (na raiz com project_id=mpp-backend-local)
 # SOMENTE da stack local; não copie a saída para chat, logs ou Git.
 read -rs -p 'Local ANON_KEY: ' MPP_LOCAL_ANON_KEY; echo
 read -rs -p 'Local SERVICE_ROLE_KEY: ' MPP_LOCAL_SERVICE_ROLE_KEY; echo
@@ -71,7 +71,7 @@ cp supabase/tools/verify-local-pg.mjs "$TMP/"
 node "$TMP/verify-local-pg.mjs" "$REPO"
 ```
 
-O runner abre PostgreSQL em memória, sem conexão remota, aplica todas as migrations em ordem, seed sintético, assertions 01, 02 e 03, verifica RLS, índices FKs e grants de funções. Não testa assinatura de JWT, Auth, Data API, advisors oficiais, concorrência entre conexões, persistência após reiniciar ou backup. Os tipos da CLI continuam pendentes; o arquivo TypeScript contém o catálogo anterior e assinaturas RPC provisórias, não permissões do cliente.
+O runner abre PostgreSQL em memória, sem conexão remota, aplica todas as migrations em ordem, seed sintético, assertions 01–06, verifica RLS, índices FKs e grants de funções. Não testa assinatura de JWT, Auth, Data API, advisors oficiais, concorrência entre conexões, persistência após reiniciar ou backup. Os tipos da CLI continuam pendentes; o arquivo TypeScript contém o catálogo anterior e assinaturas RPC provisórias, não permissões do cliente.
 
 
 ## Etapa 4 — portal real opt-in e gestão
@@ -79,3 +79,7 @@ O runner abre PostgreSQL em memória, sem conexão remota, aplica todas as migra
 O build padrão e Live Server continuam demo. Para a validação local da etapa 4, depois de executar a stack, seed, testes e smoke de Auth acima, copie `.env.example` para `.env.local` (ignorado), selecione `VITE_MPP_MODE=real`, defina `VITE_SUPABASE_URL=http://127.0.0.1:54321` e `VITE_SUPABASE_PUBLISHABLE_KEY` somente com chave publicável/anon local. Execute `npm run dev`. Não copie service_role, valores do projeto remoto ou credenciais para o frontend. O build demo não inclui o SDK e o real não inclui fixtures demo. A sessão é mantida em memória; recarregar requer autenticação novamente. Login/REST oficial ainda pendente.
 
 Direção: `admin_snapshot()` lista cadastros e vínculos; `admin_save(kind,target,expected,payload,request)` cria/edita campos permitidos (expected=null só para criar, update exige updated_at); `admin_end(kind,target,expected,payload,request)` encerra/revoga matrícula ou vínculo preservando histórico. UUID de request auditado; conflito 40001 exige recarregar/reconciliar. `my_teacher_classes()` e `my_teacher_terms(c)` retornam somente o vínculo vigente do professor. A relação responsável/aluno nasce pendente, e a conta Auth precisa existir e ser vinculada via provisão verificada. Convite real, primeira direção, recuperação, MFA e demais etapas continuam pendentes. Para produção, seguir roteiro do diário, backup e autorização expressa — nunca executar seed/reset remotamente.
+
+## Etapa 7 — procedimentos de verificação
+
+Ver [roteiro de validação local, publicação futura e apresentação](../docs/BACKEND_VALIDACAO.md). A etapa 7 não aplica nenhuma migration remota. O smoke foi ampliado para aluno, responsável e negações de RPC familiar com o mesmo JWT; continua pendente de execução oficial.
