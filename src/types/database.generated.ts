@@ -1658,6 +1658,8 @@ export type Database = {
       provision_verified_account: { Args: { target: string; wanted: string; person: string; pupil: string | null; name: string }; Returns: undefined };
       revoke_account_role: { Args: { target: string; wanted: string }; Returns: undefined };
       revoke_guardian_link: { Args: { guardian: string; pupil: string }; Returns: undefined };
+      get_family_students: { Args: { wanted: string }; Returns: { id: string; full_name: string }[] };
+      get_family_summary: { Args: { s: string; wanted: string; wanted_term?: string | null }; Returns: Json };
       teacher_records: { Args: { c: string; t: string }; Returns: Json };
       teacher_attendance: { Args: { c: string; t: string; d: string }; Returns: Json };
       save_teacher_plan: { Args: { c: string; t: string; target: string; expected: number; payload: Json; request: string }; Returns: Json };

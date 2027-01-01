@@ -9,6 +9,7 @@ import {academicRepository,type AcademicRepository,type Role} from "../academic/
 import {authorize,login,logout,type SessionState} from "../auth/session";
 import Admin from "./Admin";
 import Teacher from "./Teacher";
+import FamilyReal from "./FamilyReal";
 import "../../styles/login.css";
 import "../../styles/portal.css";
 import "../../styles/management.css";
@@ -57,6 +58,6 @@ export default function RealPortal(){
  if(gate.status!=="ready"||!runtime)return <main id="main" className="real-gate standalone"><Brand/><h1>{gate.status==="denied"?"Acesso não autorizado":gate.status==="error"?"Não foi possível acessar":"Verificando acesso…"}</h1>{gate.status==="denied"&&<p>Esta conta não possui papel ou vínculo ativo. Procure a direção.</p>}{gate.status==="error"&&<p role="alert">{gate.message}</p>}{gate.status==="loading"?<p role="status">Aguarde.</p>:<div className="manage-inline">{runtime&&identity.current&&!blocked.current&&<button className="button" onClick={()=>verify(runtime,identity.current!)}>Verificar novamente</button>}{runtime&&!blocked.current&&<button className="secondary-button" onClick={()=>void signOut()}>Sair</button>}<button className="secondary-button" onClick={()=>window.location.reload()}>Recarregar</button><Link className="text-link" to="/portal-escolar">Voltar</Link></div>}</main>;
  const selected=role&&gate.roles.includes(role)?role:gate.roles.length===1?gate.roles[0]:null;
  return <main className="portal-app real-portal" id="main"><header className="portal-header real-header"><Brand portal/><span>{selected?roleNames[selected]:"Portal Escolar"}</span><div className="manage-inline">{selected&&gate.roles.length>1&&<button className="secondary-button" onClick={()=>setRole(null)}>Trocar perfil</button>}<button className="secondary-button" onClick={()=>void signOut()}><LogOut size={17}/> Sair</button></div></header><div className="portal-content real-content" key={gate.userId+":"+(selected??"choose")}>
- {!selected?<section className="white-panel management-panel"><h1>Escolha seu perfil</h1><div className="student-choice-grid">{gate.roles.map(r=><button className="student-choice-card" key={r} onClick={()=>setRole(r)}><strong>{roleNames[r]}</strong><ArrowRight size={18}/></button>)}</div></section>:selected==="direction"?<Admin repo={runtime.repo}/>:selected==="teacher"?<Teacher repo={runtime.repo}/>:<section className="white-panel management-panel"><h1>Portal do Aluno</h1><p>Conta e vínculo autorizados. A consulta real de notas, faltas e atividades será integrada na etapa do portal familiar.</p></section>}
+ {!selected?<section className="white-panel management-panel"><h1>Escolha seu perfil</h1><div className="student-choice-grid">{gate.roles.map(r=><button className="student-choice-card" key={r} onClick={()=>setRole(r)}><strong>{roleNames[r]}</strong><ArrowRight size={18}/></button>)}</div></section>:selected==="direction"?<Admin repo={runtime.repo}/>:selected==="teacher"?<Teacher repo={runtime.repo}/>:<FamilyReal repo={runtime.repo} role={selected}/>}
  </div></main>;
 }

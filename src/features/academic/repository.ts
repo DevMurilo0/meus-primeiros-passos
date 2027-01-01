@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../../types/database.generated";
 
+import type {FamilyRole,FamilyStudent,FamilySummary} from "./family-records";
 import type {Records, AttendanceDay, GradeChange, AttendanceChange, PlanFields} from "./records";
 
 type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
@@ -84,6 +85,23 @@ export function academicRepository(client: Pick<SupabaseClient<Database>, "rpc">
     },
     async linkAccount(input: Database["public"]["Functions"]["provision_verified_account"]["Args"]): Promise<void> {
       check(await client.rpc("provision_verified_account",input));
+    },
+    async getFamilyStudents(wanted:FamilyRole):Promise<FamilyStudent[]> {
+      const data=check(await client.rpc("get_family_students",{wanted}));
+      if(!Array.isArray(data)||data.some(s=>!s||typeof s.id!=="string"||typeof s.full_name!=="string"))throw new AcademicError("network");
+      return data.map(({id,full_name})=>({id,full_name}));
+    },
+    async getFamilySummary(s:string,wanted:FamilyRole,wantedTerm:string|null=null):Promise<FamilySummary> {
+      const data=check(await client.rpc("get_family_summary",{s,wanted,wanted_term:wantedTerm}));
+      if(!data||typeof data!=="object"||Array.isArray(data)||data.student_id!==s||typeof data.year!=="number"||["enrollments","terms","grades","attendance","annual","tasks","notices","calendar"].some(k=>!Array.isArray(data[k])))throw new AcademicError("network");
+      const summary=data as unknown as FamilySummary;
+      // Fail closed on mismatched enrollment/term IDs even if the transport
+      // response has a valid top-level student identity.
+      if(summary.enrollments.some(e=>!e||typeof e.id!=="string")||summary.terms.some(t=>!t||typeof t.id!=="string"))throw new AcademicError("network");
+      const enrollments=new Set(summary.enrollments.map(e=>e.id));
+      const terms=new Set(summary.terms.map(t=>t.id));
+      if([...summary.grades,...summary.attendance,...summary.tasks].some(r=>!r||!enrollments.has(r.enrollment_id)||!terms.has(r.term_id)||(wantedTerm!==null&&r.term_id!==wantedTerm)))throw new AcademicError("network");
+      return summary;
     },
     async records(c:string,t:string):Promise<Records> {
       const data=check(await client.rpc("teacher_records",{c,t}));

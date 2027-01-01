@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 31/12/2026 — etapa 5 (registros acadêmicos reais em rascunho) preparada; integridade/autorização validadas em PostgreSQL alternativo, Auth/Data API oficiais pendentes.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 31/12/2026 — etapa 6 (portal familiar real somente leitura) implementada e validada em PostgreSQL alternativo e testes mockados; Auth/Data API oficiais e E2E pendentes.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -20,7 +20,7 @@
 | 3. Autenticação e permissões | SQL e smoke test local preparados; testes de claims simuladas passaram | RLS por papel/vínculo, projeções mínimas, RPCs de provisão/revogação/rascunhos; Auth/REST reais ainda pendentes |
 | 4. Administração e cadastros | Núcleo implementado; validação oficial pendente | RPCs auditadas, login e cadastros reais opt-in, seleção turma/bimestre, gestão de vínculos; convite/primeira direção/MFA ainda pendentes |
 | 5. Notas, chamada e planejamento | Núcleo implementado; stack oficial pendente | Lote de notas/chamada draft, ficha restrita, resultados existentes, plano interno, calendário/tarefas em leitura; sem publicação/fechamento |
-| 6. Família | Pendente | Login, aluno(s) vinculado(s), acesso somente a dados publicados do diário real |
+| 6. Família | Núcleo implementado; stack oficial pendente | Seleção de filho, notas/frequência/resultado/tarefas/avisos e calendário publicados, leitura restrita e sem escrita |
 | 7. Validação e entrega | Pendente | Segurança, privacidade, backup, aprovação, publicação e demo preservado |
 
 ### O que foi feito na etapa 1
@@ -238,3 +238,36 @@ Base `backend/mpp` = `1a904c4c955a78c4e3905d6108c2aebc6443d979`. MPP exclusivo r
 1. A etapa conserva o bloqueio de publicação/fechamento/finalização até regra acadêmica aprovada. Inexistência de calendário letivo publicado bloqueia lançamento da chamada (requer datas oficiais da escola; nenhuma publicação ou data inventada). Corrigir presença/falta já salva produz nova revisão auditada; alteração/remoção de justificativa existente segue bloqueada até procedimento sensível aprovado. Nenhum resultado anual é calculado. Planejamento interno não vira tarefa publicada; agenda/tarefas são consulta nesta etapa. Ficha individual não cria/edita observações internas.
 2. Rodar roteiro local oficial enumerado na etapa 4 em máquina Docker: stack exclusiva descartável, backup e confirmação antes de reset, seed exclusivamente sintético, `supabase test db` incluindo 04, advisors, typegen oficial, smoke Auth/REST e testes RPC de todos os escopos, concorrência e backup/restore. Testar desktop/mobile, inclusive rota direta, preencher pendentes/undo/conflito e tela infantil.
 3. Etapa 6: portal familiar lê somente publicações liberadas da mesma origem do diário; selecionar aluno vinculado, sem acesso a rascunhos, plano interno, notas/justificativas privadas. Dependências anteriores (MFA/AAL, primeira direção, convites/recuperação/SMTP, revogação de sessões, anti-abuso, definição institucional de calendário, regras e privacidade) permanecem. Não usar dados reais antes de testes oficiais e backup restaurável. Remoto somente roteiro da etapa 4, ref conferido, backup e autorização expressa de Murilo; sem main/merge/deploy. Apresentação 06/01/2027 não elimina estes critérios.
+
+
+## Etapa 6 — 31/12/2026 — portal familiar real
+
+Base Git conferida: `backend/mpp` = `208183f5bad06984e1c12efffcb8356775edbd2e`; main = `8b52410090bed5b9868bf37b1a99279da69df131`. Lidos AGENTS.md, diário e arquitetura §§3.3, 3.4, 4.2 e 5; ref exclusivo MPP `rovvkmykqqbihfaimdlf` confirmado na documentação. Nenhuma operação no Supabase remoto, Escola Peralta ou Vercel, nenhum merge/deploy. Demo padrão e fontes demo intactos. Cópia local conferida com árvore GitHub; retomada da etapa após interrupção, sem mudança de escopo.
+
+### Arquivos e decisões
+
+- `supabase/migrations/20261231215208_family_reads.sql`: gerada pela CLI 3.8.0. Duas RPCs públicas invoker, `get_family_students(wanted)` e `get_family_summary(s,wanted,wanted_term)`, com helpers privados definer, search_path vazio, EXECUTE somente autenticado e autorização por auth.uid() e papel/vínculo vigente e verificado. Papel explícito estreita consulta de contas multipapel, nunca substitui identidade. Projeções mínimas por matrícula do aluno escolhido, sem escrita direta, sem nova tabela nem nova regra de publicação. Bimestre opcional validado no servidor; ano civil atual conforme family_enrollment existente (anos anteriores mantidos bloqueados até política autorizada). Aluno vinculado sem matrícula do ano recebe dados acadêmicos vazios.
+- Notas numéricas apenas publicadas, null = “—” e zero preservado; histórico de transferências não consolidado. Frequência exclusivamente finalizada, justificadas não são presença, ausência de chamadas não é falta nem porcentagem zero. Resultado anual apenas se publicado, independente do bimestre; sem média, aprovação ou arredondamento escolar inventados. Tarefa publicada e status somente do próprio aluno (null = sem status); calendário publicado no intervalo da matrícula e comunicados no escopo vigente. Nenhuma projeção de plano interno, observação, texto de justificativa, contatos, colegas ou auditoria.
+- `src/types/database.generated.ts`: assinaturas provisórias das duas RPCs; typegen oficial pendente.
+- `src/features/academic/family-records.ts` e `src/features/academic/repository.ts`: contratos tipados, validação da identidade/matrícula/período da resposta e helpers de seleção, frequência e exibição. Nenhum fallback ou cache persistido.
+- `src/features/real/FamilyReal.tsx`, `src/features/real/RealPortal.tsx` e `src/features/real/real.css`: substituição do placeholder guardian/student por área read-only com as quatro ações aprovadas (Notas/Faltas/Tarefas/Avisos, calendário integrado). Lista somente alunos autorizados, seleção explícita se mais de um, sem vínculo = acesso negado; único aluno pode abrir diretamente. Nova consulta na troca de filho, bimestre, seção e atualização; resultados de requisições anteriores descartados, estado do filho desmontado na troca/logout. Carregamento, vazio, erro e negação tratados. Reuso de estilos existentes com CSS real dedicado, sem alteração da demo.
+- `supabase/tests/05_family_reads.sql`: fixtures sintéticas em transação revertida. Responsável com múltiplos filhos isolados, colega não vinculado, aluno só próprio, vínculo pendente/revogado com as mesmas claims, anon negado, matrícula/termo fora do escopo, histórico de ano anterior bloqueado, publicação versus rascunho, chamada finalizada versus draft, zero/null, status de tarefa só próprio, confidencialidade de observação/justificativa/plano e ausência de escrita familiar.
+- `tests/mpp-family.test.ts`: 12 testes novos de seleção, representação de null/zero, cálculo de frequência somente pelos registros, troca de aluno, RPCs escopadas, resposta inválida, revogação e ausência de fallback. Mocks sem rede.
+- `docs/BACKEND_STATUS.md`: atualização do diário. Dez arquivos no commit; sem alteração de arquivos auxiliares locais ou de pendências acadêmicas.
+
+### Comandos e resultados reais
+
+| Verificação | Resultado |
+|---|---|
+| CLI 3.8.0 `supabase migration new family_reads` | OK, nona migration |
+| Runner local `node verify-local-pg.mjs /caminho/mpp-review` com PGlite 0.3.14 (PostgreSQL 17.5) e 0.6.4 (PostgreSQL 19) | OK nos dois, inclusive reexecução na retomada: nove migrations, seed sintético, assertions 01–05, 30/30 tabelas RLS, todos FKs indexados, nenhuma definer pública ou EXECUTE anon em definer. Claims simuladas, não JWT real |
+| `npm run typecheck`, `npm run lint`, `npm test` | OK na retomada, 50 testes em cinco arquivos |
+| `npm run build -- --outDir /tmp/mpp6-demo`; `VITE_MPP_MODE=real npm run build -- --outDir /tmp/mpp6-real`; `VITE_MPP_MODE=real npm exec vite -- build --mode offline --outDir /tmp/mpp6-offline` | OK nos três; plugin de isolamento verificou chunks demo/offline sem SDK e real sem fixtures; busca por marcadores SDK/host no JS demo/offline sem ocorrências, JS real com SDK; avisos preexistentes do Vite/outDir temporário |
+| Docker/Podman e Chromium | Indisponíveis; nenhum reset, test db oficial, advisors, typegen oficial, smoke Auth/REST real ou E2E visual executado. Não substituir pelo remoto |
+
+### Próxima instrução — etapa 7
+
+1. Em máquina com Docker/Podman, seguir roteiro local da etapa 4 e supabase/README.md, confirmar stack exclusiva e descartável, backup de informação útil antes de reset, seed exclusivamente sintético, test db incluindo 05, advisors e typegen oficial.
+2. Smoke Auth/REST com JWT assinado e contas exclusivamente sintéticas locais: todos os papéis, aluno(s), troca de filho, vínculo pendente/revogado com token ainda válido, projeções publicadas/privadas, sem escrita familiar; E2E desktop/mobile, logout e isolamento demo/real. Testar concorrência real, persistência após reinício e backup/restauração em ambiente isolado. PostgreSQL em memória não prova durabilidade.
+3. Continuam bloqueados publicação/fechamento e decisões acadêmicas sem aprovação da direção, além de primeiro administrador aprovado, MFA/AAL, convite/recuperação seguro via servidor, SMTP, anti-abuso, revogação de refresh sessions, privacidade e backup restaurável. Não liberar dados reais antes de verificação oficial. Apresentação de 06/01/2027 mantém demo como padrão e não autoriza pular segurança.
+4. Remoto somente com roteiro da etapa 4, ref MPP conferido, backup protegido com restauração validada, dry-run revisado e autorização expressa de Murilo. Não seed/reset remoto; não tocar Peralta, main, merge ou deploy sem autorização.
