@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 01/01/2027 — etapa 10: autorização para aplicação remota e inventário somente leitura da MPP; aplicação interrompida antes de backup por gates pendentes do roteiro B.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 01/01/2027 — etapa 10: 11 migrations aplicadas à homologação sintética MPP; Auth, administração e lançamento de notas draft provados; interrompido na chamada por erro HTTP 403. Produção e publicação frontend NÃO liberadas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -24,7 +24,7 @@
 | 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
 | 8. Correções e decisões | Correções conservadoras e material de reunião preparados; produção NÃO liberada | Histórico reforçado, leitura anual uniforme, testes 01–07, decisões e roteiro 06/01 |
 | 9. Regras escolares | Implementação local e testes alternativos; produção NÃO liberada | Configuração versionada, recuperação, médias, frequência, fechamento/publicação/reabertura e resultado anual |
-| 10. Preparação da aplicação remota | Inventário somente leitura concluído; escrita bloqueada | Autorização registrada, MPP ativa e sem dados acadêmicos detectados; gate A e backup/restauração isolada pendentes |
+| 10. Homologação sintética remota | 11 migrations aplicadas; fluxo parcial, bloqueado na chamada | RLS e advisors verificados; 3 logins, cadastros, vínculos, regra, notas draft e privacidade validados; fechamento/publicação pendentes |
 
 ### O que foi feito na etapa 1
 
@@ -427,3 +427,62 @@ Roteiro B.1 exige A concluído e registrado, validação oficial Auth/REST/advis
 ### Próximo passo
 
 Solicitar a Murilo ambiente com Docker/Podman e clientes PostgreSQL/Supabase CLI, concluir roteiro A e obter backup protegido fora do Git, legível com checksum e restauração comprovada em destino isolado (sem restore no remoto MPP). Validar Auth/Data API e configuração do ambiente, decisões de primeira direção/MFA/privacidade e demais gates de B. Se desejar uma homologação remota limitada a contas sintéticas antes de concluir A, solicitar decisão expressa de revisão do roteiro (não presumir exceção; backup e restauração continuam obrigatórios). Só retomar B após tratar bloqueios, repetir inventário, realizar backup e dry-run, revisar conjunto apurado com Murilo e aplicar por ordem após a autorização correspondente. Manter demo padrão para 06/01/2027 enquanto bloqueado; nenhum dado real ou credencial no Git.
+
+
+### Etapa 10 — retomada e aplicação autorizada (01/01/2027)
+
+Murilo autorizou expressamente a exceção única para homologação exclusivamente sintética: dispensar prévia conclusão completa de A e dump/restauração de estado vazio, após registrar evidência verificável; nenhum dado real. Backup/restauração verificável antes de **qualquer mudança estrutural futura** permanece obrigatório. Git base `f40b9b8c8956e04514223800d5ca7256165e5228` (migrations idênticas a 6e909419); projeto MPP ref `rovvkmykqqbihfaimdlf`, organização Escola MPP, PostgreSQL 17.12.0.012, região us-west-2. Confirmada identidade pela API e, posteriormente, pelo Dashboard autenticado. Nenhum acesso à Peralta. AGENTS.md/diário/roteiro B/arquitetura do commit conferidos; changelog e documentação oficiais Supabase consultados.
+
+**Pré-aplicação:** get_project, list_tables(public/private) e list_migrations: ativo, arrays vazios. SELECT de contagens: 0 auth.users, auth.identities, storage.buckets, storage.objects, vault.secrets (só contagem), public tables e public/private views/funções; private ausente. Sem schemas escolares adicionais nem dados reais detectados. Inventário e nomes/blobs Git exatos das 11 migrations registrados *antes* de qualquer escrita no commit `4622c0bfbea240b5436f232710784977f53a59fa` de docs/BACKEND_VALIDACAO.md. Não há dump ou restauração deste estado; exceção explicitamente aceita para esta aplicação em banco vazio. Docker/Podman, CLI e clientes PG indisponíveis. Listagem prévia pelo conector, não CLI --dry-run.
+
+**Aplicação:** onze chamadas apply_migration, conteúdo original sem alterações, ref explícito; cada resposta success=true e list_migrations conferido antes da próxima. Não houve reset, seed.sql, suites 01–08 remotas, reparo de history, migration adicional ou operação destrutiva. Supabase MCP atribuiu versões próprias aos registros. Mapeamento definitivo (arquivos/blobs no roteiro B):
+
+| Ordem | Arquivo Git | Versão registrada remota | Nome remoto |
+|---|---|---|---|
+| 1 | `20261231204958_identity_catalogs.sql` | `20270101154057` | `identity_catalogs` |
+| 2 | `20261231205005_academic_structure.sql` | `20270101154115` | `academic_structure` |
+| 3 | `20261231205012_grades_attendance.sql` | `20270101154121` | `grades_attendance` |
+| 4 | `20261231205019_planning_records_notices.sql` | `20270101154126` | `planning_records_notices` |
+| 5 | `20261231210311_auth_authorization.sql` | `20270101154132` | `auth_authorization` |
+| 6 | `20261231210316_authorized_rpc.sql` | `20270101154138` | `authorized_rpc` |
+| 7 | `20261231212113_administration.sql` | `20270101154143` | `administration` |
+| 8 | `20261231214117_academic_records.sql` | `20270101154148` | `academic_records` |
+| 9 | `20261231215208_family_reads.sql` | `20270101154153` | `family_reads` |
+| 10 | `20270101014811_protect_academic_history.sql` | `20270101154201` | `protect_academic_history` |
+| 11 | `20270101043348_school_rules.sql` | `20270101154206` | `school_rules` |
+
+**Atenção:** a CLI comparará timestamps diferentes; não executar db push futuro às cegas nem manipular history. Planejar reconciliação e backup validado primeiro.
+
+#### Verificações realmente executadas após aplicação
+
+| Verificação | Resultado |
+|---|---|
+| list_migrations | 11/11, ordem e nomes conferidos |
+| list_tables + catálogo PG | 30 tabelas: 23 public e 7 private, 30/30 RLS; 23 policies, zero views escolares |
+| ACL e funções | 0 SECURITY DEFINER em public; 0 EXECUTE anon em funções escolares; 0 definer privado com search_path não vazio; private sem USAGE anon/authenticated, 0 grants diretos anon ou escrita direta authenticated |
+| Advisors security | 7 INFO rls_enabled_no_policy, somente tabelas private (negação de acesso direto deliberada); nenhum WARN/ERROR. [Referência](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) |
+| Advisors performance | 126 INFO unused_index, banco recém-instalado/vazio quando verificado; conservar índices, não remover. [Referência](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index) |
+| Advisors health | 0 findings |
+| REST anônimo com chave publicável | SELECT profiles e RPC my_access: HTTP 401 / 42501 (negados), sem sessão |
+| Auth /settings e Dashboard Sign In / Providers | Inicialmente signup permitido; desativado pelo Dashboard MPP conforme configuração prevista (API GET /settings confirmou disable_signup=true); anonymous sign-ins já desligados; confirmação de e-mail mantida. Nenhuma outra configuração alterada |
+
+#### Contas e prova parcial ponta a ponta (JWT assinado; sem service_role)
+
+- Três contas Auth criadas no Dashboard via Create new user, auto-confirmadas sem e-mail enviado, identificadores claramente fictícios sob `example.invalid` com prefixo `mpp-homolog-20270106-`. Papéis: direção, professor e responsável. Senhas aleatórias geradas localmente, transferidas cifradas para o runner temporário e não registradas em Git, resposta, logs ou frontend. Nenhuma credencial institucional usada no portal; login do painel foi pelo fluxo seguro de autorização do proprietário.
+- Os três logins Auth por senha retornaram HTTP 200 e IDs conferidos; my_access devolveu [] antes do vínculo em todas as contas. Bootstrap da direção exclusivamente sintética pelo operador (SQL transacional, verificação de estado e auditoria); depois, my_access retornou direction.
+- Sessão REST da direção criou ano 2027 e quatro termos, abriu ano e termos 1/2, série/turno/disciplina/turma, professor, aluno, responsável, componente, matrícula, atribuição e vínculo familiar por admin_save. provision_verified_account vinculou professor e responsável. JWTs próprios retornaram teacher e guardian. save_school_rule aprovou versão 1 com 50/50, média 6, frequência 75%, recuperação maior nota e justificativa conta como presença.
+- Para possibilitar teste de fechamento em 01/01 sem alterar relógio/funcões, **calendário exclusivamente fictício**: termo 1 de um único dia (01/01/2027), termo 2 de 02/01 a 30/06, demais trimestrais; não é calendário da escola. Um evento school_day publicado foi inserido pelo operador com verificação de escopo e registro de auditoria, pois não existe RPC de edição/publicação de calendário nesta versão. Cadastros/nota foram pelas RPCs autorizadas, não escrita direta de cliente.
+- Professor consultou somente a turma vinculada e bimestre 1; responsável consultou somente o aluno vinculado. Data API recusou schema private (HTTP 406); RPC admin_snapshot e get_family_summary de aluno não vinculado foram negadas ao responsável. Antes de lançamento, grades=[] na RPC familiar e SELECT direto. save_grade_batch do professor gravou atividade 8, avaliação 6, média calculada 7 (teacher_records); família continuou com grades=[] e SELECT direto vazio depois do draft.
+- **Ponto exato de interrupção:** chamada `POST /rest/v1/rpc/save_attendance_draft` com JWT professor, roster único, data 01/01 e status justified retornou HTTP **403**, SQLSTATE **42501**, mensagem **permission denied for schema private**. A transação da chamada não persistiu sessões, registros ou justificativa. Parada conforme B.6; nenhuma nova gravação para contornar falha. Não finalizei chamada, não fechei bimestre, não publiquei nota, não validei família após publicação nem bloqueio pós-fechamento remoto. Não confundir teste alternativo anterior com esta prova real.
+- Diagnóstico somente leitura: grants EXECUTE autenticado em ambas fachadas/implementações save_attendance_draft e save_grade_batch, private USAGE continua negado. O catálogo confirma que os triggers deferrable initially deferred `justification_status` e `record_justification` executam `private.check_justification` como security invoker, e a função consulta tabela private. Hipótese forte: constraint disparada no commit do REST após sair do definer, sob authenticated (sem USAGE); não confirmado por teste de correção. Não conceder USAGE em private ao cliente, não liberar escrita direta ou desabilitar trigger. Reproduzir na stack oficial, revisar correção mínima para a verificação diferida sob privilégio estritamente necessário, testar rollback, justificativa/presença e escopo; migration corretiva **somente após backup protegido restaurável e autorização específica**.
+
+#### Estado remoto na parada (SELECT de contagens)
+
+- 3 Auth users, 3 profiles, 3 papéis ativos; 1 aluno, 1 turma, 1 disciplina, 1 matrícula, 1 regra aprovada, 1 calendário sintético, 25 eventos de auditoria.
+- 4 termos: 1/2 abertos, 3/4 rascunhos, nenhum publicado. 1 nota draft activity 8/exam 6, version=1, frozen=null. 0 attendance_sessions, 0 attendance_records e 0 attendance_justifications. Sem dado real.
+- Não houve logout global dos tokens de teste após a falha por parada de gravações. Não há refresh tokens em arquivo de teste; credenciais temporárias em ambiente restrito não são cofre permanente. Para recuperar acesso, proprietário MPP localiza as três contas em Authentication > Users no projeto exclusivo, e redefine senha por mecanismo administrativo suportado (Auth Admin `updateUserById`, em ambiente servidor privado com chave administrativa e nova senha fornecida sem histórico; revogar sessões antigas). Endereços fictícios não recebem recuperação por e-mail. Não publicar senhas no Git ou compartilhar chave administrativa no frontend.
+- Roteiro B e checklist C atualizados, diário atualizado. Nenhum código/fixture/demo/estilo/build/arquivo SQL alterado nesta retomada. Main preservada, sem merge/deploy/configuração Vercel. Não rodar tests/build novamente por documentação apenas; os 54 Vitest/8 suítes anteriores não substituem estas verificações.
+
+#### Pendências e próxima instrução
+
+O sistema está parcialmente funcional em homologação, não pronto para produção; não usar dados de alunos reais. Prioridade: corrigir o problema de permissão da chamada preservando a integridade; conseguir backup protegido e restaurado em destino isolado antes de qualquer mudança estrutural futura, autorização para correção, testes de regressão com JWT real, retomar do estado existente sem reset/reseed ou duplicar contas/migrations. Confirmar fluxo chamada → finalização → fechamento → família sem nota → publicação → família com nota, revogação/logout e segurança, e mapear history para CLI. Validação A completa, persistência/concorrência, typegen oficial, E2E desktop/mobile, MFA, recuperação/convites/anti-abuso e demais decisões institucionais ainda pendentes. Demo padrão para 06/01 permanece intacto; publicação frontend exige autorização separada.
