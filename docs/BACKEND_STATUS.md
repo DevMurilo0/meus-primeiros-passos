@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 01/01/2027 — etapa 11: backup lógico verificado, 12 migrations remotas e fluxo completo Auth/REST sintético provado. Deploy real bloqueado por permissão Vercel (403); main e demo intactas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 01/01/2027 — etapa 12: Cloudflare Pages real preparado e testado localmente; aguardando acesso à conta para deploy e prova no ar. Backend sintético provado na etapa 11; main e demo intactas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -26,6 +26,7 @@
 | 9. Regras escolares | Implementação local e testes alternativos; produção NÃO liberada | Configuração versionada, recuperação, médias, frequência, fechamento/publicação/reabertura e resultado anual |
 | 10. Homologação sintética remota | 11 migrations aplicadas e correção local da chamada validada | Três logins sintéticos com novas senhas verificados, nota draft e privacidade provadas |
 | 11. Prova remota e publicação | Fluxo backend completo provado; deploy real bloqueado por Vercel 403 | Backup lógico/restauração isolada, migration 12, chamada, nota, fechamento/publicação e leitura familiar via Auth/REST real; demo no ar |
+| 12. Cloudflare Pages | Build real preparado e verificado; deploy bloqueado por login | Script exige URL/chave publicável MPP; fallback SPA nativo, roteiro de deploy e validações locais; sem URL real |
 
 ### O que foi feito na etapa 1
 
@@ -549,3 +550,17 @@ O deploy deve manter o domínio demo atual inalterado e expor real apenas em pro
 - Typecheck, lint, 54 Vitest (5 arquivos), build demo e build real com URL MPP e chave publicável atual verificadas em cópia local: OK. A checagem do bundle real confirmou URL e somente a chave publicável esperada; sem padrão de chave secreta. Nenhuma chave no Git. Aviso Vite configLoader já existente. Não confundir build local com deploy.
 - Próxima instrução ao Murilo: acessar/conectar a conta Vercel que tenha permissão para criar/administrar projeto; manter `escolampp-phi.vercel.app` demo; importar repo MPP em projeto separado `mpp-homologacao`, configurar framework Vite, branch Production main, build npm run build, output dist. Criar somente no ambiente Production do novo projeto as variáveis `VITE_MPP_MODE=real`, `VITE_SUPABASE_URL=https://rovvkmykqqbihfaimdlf.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` (copiar chave Publishable do painel exclusivo da MPP, não legacy secret/service_role). Depois conferir projeto/branch/variáveis, merge backend/mpp -> main conforme autorização, deploy e validar login no URL real e demo separado. Não inserir dados reais, não abrir cadastro público e não expor credenciais.
 - A 12ª migration e prova Auth/REST real estão concluídas, nenhuma ação remota adicional necessária até preparar UI para apresentação. Sem URL real publicada. Revalidar o URL da demo e os três perfis no deploy real quando o acesso estiver disponível. Para qualquer alteração estrutural futura, novo backup atual (o de 01/01 é pré-correção).
+
+
+## Etapa 12 — Cloudflare Pages (01/01/2027)
+
+- Murilo autorizou hospedar a homologação sintética real em **Cloudflare Pages**, mantendo a demonstração Vercel como plano B; merge só depois de comprovar o deploy na Cloudflare. Base confirmada `backend/mpp` em `4d79729fa0410bff47ad80f86fdf5071ab235a36`. Main não modificada.
+- Arquivos: `scripts/build-pages.mjs` (commit `a467d29113c3e9d87ecb5aff7dd3b977f3451e6c`), `docs/CLOUDFLARE_PAGES.md` (`d498300a9c8e35392df28fe7b73a2525b5bcef00`), `package.json` (`97c54c16938871be2849dfa2dee0a690320425a7`) e este diário. Build Pages exige modo real explícito, URL HTTPS da MPP e chave publishable; valida `dist/index.html` sem `404.html` para fallback SPA nativo, gera `dist/_headers` com noindex/nofollow. Build normal não foi alterado. Não há chave nem senha nova no Git.
+- Supabase confirmado por leitura de projeto: ref `rovvkmykqqbihfaimdlf`, projeto MPP ACTIVE_HEALTHY. Somente leitura de identidade e chave publicável para compilar. Nenhuma mudança de Auth, dado acadêmico, migration, backup/restauração, Escola Peralta ou Vercel nesta etapa. A prova Auth/REST da etapa 11 permanece registrada; não é prova de UI publicada.
+- Validação na cópia local de revisão (não clone Git; AGENTS, package.json e vite.config.ts iniciais conferidos pelos blobs), Node v24.24.0, npm v11.21.3:
+  - `node --check scripts/build-pages.mjs` OK.
+  - `npm run build:pages` sem configuração, com URL alheia fictícia e com formato de chave secret fictício: 3 rejeições esperadas, sem compilar.
+  - `npm run typecheck`, `npm run lint`, `npm test`: OK, 54 testes/5 arquivos; `npm run build` demo OK (guard Vite sem SDK/real; busca pela URL/chave MPP ausente dos JS).
+  - Build `npm run build:pages` com URL e chave publicável atual MPP, passada apenas no ambiente: OK; guard Vite rejeita fixtures demo, bundle real inclui URL/chave publicável esperadas, não encontrado padrão de chave secreta, index presente, 404 raiz ausente, header noindex gerado. Aviso Vite configLoader existente. Não se testou fallback no servidor Pages nem E2E nesta etapa.
+- Cloudflare: sem conector apto a criar/deploy Pages, CLI wrangler ausente e sem token/account ID Cloudflare no ambiente. Painel `https://dash.cloudflare.com/` redirecionou para login; formulário exibiu erro de verificação inicialmente e não há sessão autenticada. Nenhum projeto Pages criado, nenhum deploy, domínio ou configuração alterados. Nenhuma URL real disponível. Não tentar contornar verificação ou autenticação; aguardar acesso de Murilo.
+- Próximo passo: Murilo deve autenticar a conta Cloudflare com permissão para criar projeto Pages separado e autorizar GitHub somente para repo MPP; seguir [CLOUDFLARE_PAGES.md](CLOUDFLARE_PAGES.md), projeto sugerido `mpp-homologacao`, branch inicial `backend/mpp`, validar três variáveis e o deploy. Conferir rota direta/reload e login dos três papéis sintéticos; confirmar UI da direção, turma/bimestre do professor, nota 7 e frequência justificada 100% na família, sem alterar bimestre publicado. **Só após prova no ar, merge para main e revalidação Pages/Vercel.** Validação oficial Docker e gates de uso de dados reais continuam bloqueados; não prometer produção ou segurança integral. Demo existente na Vercel preservada.
