@@ -57,6 +57,9 @@ begin
  perform public.save_attendance_draft(c,d,jsonb_set(a,'{1,status}','"present"'),1,gen_random_uuid());
  if (public.teacher_attendance(c,t,d)->>'version')::int<>2 then raise exception 'bad session revision';end if;
  pl:=jsonb_build_object('class_subject_id',s,'plan_date',d,'title','Synthetic plan','kind','Class','duration_minutes',40,'description',null,'objectives',null,'materials',null,'procedure',null,'assessment',null,'homework',null,'notes',null,'outcome',null,'status','planned');
+ -- Fundamental needs a component; infant may use a general plan.
+ begin perform public.save_teacher_plan(c,t,gen_random_uuid(),0,jsonb_set(pl,'{class_subject_id}','null'),gen_random_uuid());raise exception 'numeric plan without subject accepted';exception when check_violation then null;end;
+ perform public.save_teacher_plan((p||'12')::uuid,t,gen_random_uuid(),0,jsonb_set(pl,'{class_subject_id}','null'),gen_random_uuid());
  req:=gen_random_uuid();perform public.save_teacher_plan(c,t,(p||'50')::uuid,0,pl,req);
  begin perform public.save_teacher_plan(c,t,(p||'50')::uuid,1,pl,req);raise exception 'plan replay';exception when serialization_failure then null;end;
  perform public.save_teacher_plan(c,t,(p||'50')::uuid,1,jsonb_set(pl,'{status}','"completed"'),gen_random_uuid());

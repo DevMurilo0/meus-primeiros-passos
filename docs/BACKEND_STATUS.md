@@ -22,6 +22,7 @@
 | 5. Notas, chamada e planejamento | Núcleo implementado; stack oficial pendente | Lote de notas/chamada draft, ficha restrita, resultados existentes, plano interno, calendário/tarefas em leitura; sem publicação/fechamento |
 | 6. Família | Núcleo implementado; stack oficial pendente | Seleção de filho, notas/frequência/resultado/tarefas/avisos e calendário publicados, leitura restrita e sem escrita |
 | 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
+| 8. Correções e decisões | Correções conservadoras e material de reunião preparados; produção NÃO liberada | Histórico reforçado, leitura anual uniforme, testes 01–07, decisões e roteiro 06/01 |
 
 ### O que foi feito na etapa 1
 
@@ -321,3 +322,40 @@ Executar A de [BACKEND_VALIDACAO.md](BACKEND_VALIDACAO.md) com Docker/Podman, ba
 ### Bloqueado aguardando decisão/autorização
 
 Direção: calendário real, critérios avaliação/recuperação/aprovação/frequência e fechamento, transferência/correções, publicação, primeiro administrador verificado, MFA, convite/recuperação/revogação, região, privacidade/retencão e backups. Murilo: autorizar separadamente acesso remoto, roteiro/backup/restore, dry-run e aplicação expressa (somente ref MPP) e cada eventual preview/merge/deploy. Não existe autorização de publicação nesta etapa. A apresentação usa demo e plano offline ensaiado, nunca real por fallback; roteiro C deve ser seguido. Próximo passo: validar em ambiente com Docker e navegador, obter decisões escolares e autorizações específicas, sem declarar backend pronto para produção.
+
+## Etapa 8 — correções conservadoras e reunião (31/12/2026)
+
+Base conferida: backend/mpp d672c21ed75f9ffd2e6aa99aead313fd76d1e0c9. Main permanece na base aprovada; ref da MPP lido na arquitetura: rovvkmykqqbihfaimdlf. Nenhuma ação no Supabase hospedado (inclusive leitura), Escola Peralta, Vercel ou deploy. Nenhum dado real, segredo, alteração destrutiva ou regra acadêmica presumida. Demo, CSS e bundles versionados preservados.
+
+### Corrigido/provado no fluxo alternativo
+
+- Reavaliado o achado alto: os triggers da migration 04 já bloqueavam mudar evaluation_mode/education_stage de uma série referenciada por qualquer turma, e mudar o ano/série de turma com matrícula, docente, disciplina ou plano. Não eram permissões irrestritas do admin_save. A migration 10 mantém o bloqueio de série referenciada (inclusive turma vazia), amplia os registros protegidos da turma para sessões de chamada, tarefas, calendário e comunicados, mantém a possibilidade de corrigir turma sem dependências/série não referenciada e alterar nomes. Locks de linha explícitos, helper privado volátil e invoker, search_path vazio e sem novos grants ao cliente; não modifica registros existentes. Precisão concorrente multidispositivo ainda requer teste com conexões reais. Nenhum processo excepcional de reclassificação foi inventado.
+- Visibilidade anual: a leitura por RLS direta agora também exige publicação para professor escopado, em conformidade com teacher_records; direção mantém revisão de rascunhos, família não muda. Testes de professor autorizado, professor de outra turma, direção e família. Uma futura revisão docente de rascunhos deverá ser aprovada.
+- Planejamento nulo: o achado da etapa 7 estava incompleto; a migration 04 já impõe disciplina para planos/tarefas no Fundamental em check_planning_dates (inclusive via save_teacher_plan) e a UI exige disciplina. Testado plano nulo rejeitado no Fundamental e aceito no Infantil. Sem alteração de autorização ou de modelo de planejamento.
+- Revisão dos fluxos Admin, AccountLink, Teacher, RecordsPanel, FamilyReal e repositório: corrigidos controles que aceitavam edição enquanto uma gravação assíncrona estava pendente, podendo descartar novas alterações ao concluir; campos de administração/vínculos/planejamento agora bloqueados durante seu salvamento. Família sem mudança de comportamento; nenhuma nova escrita ou publicação. Teste visual da interação pendente; não se presume cobertura dos cliques pelo Vitest.
+- SQL 07 usa apenas fixtures sintéticas, transação rollback: bloqueio retroativo via admin_save, preservação de matrícula e revisão, reutilização de request de mutação rejeitada, mudança legítima sem dependências, renomeação e proteção em turma com calendário e currículo.
+
+Arquivos:
+- supabase/migrations/20270101014811_protect_academic_history.sql (gerada via CLI local, substituição de funções existentes e helper privado)
+- supabase/tests/04_academic_records.sql, 05_family_reads.sql, 07_academic_history.sql
+- src/features/real/Admin.tsx, src/features/real/RecordsPanel.tsx
+- supabase/README.md, docs/BACKEND_VALIDACAO.md, docs/DECISOES_DIRECAO_0601.md, docs/BACKEND_STATUS.md
+
+### Comandos e resultados reais
+
+| Comando / verificação | Resultado |
+|---|---|
+| supabase migration new protect_academic_history (binário CLI local) | Criou a migration 10; nenhum link ou comando de banco remoto |
+| node /tmp/mpp7-pg17/verify-local-pg.mjs e node /tmp/mpp7-pg19/verify-local-pg.mjs com path da cópia verificada | PostgreSQL 17.5 e 19.0/PGlite: 10 migrations, seed sintético, 7 suítes 01–07 aprovadas em ambos, 30/30 RLS, FKs indexadas, catálogo sem EXECUTE anon e sem definer público. Claims simuladas, não autenticação real |
+| npm run typecheck; npm run lint; npm test | OK, 50 testes em 5 arquivos, Node 24.24.0 |
+| npm run build -- --outDir /tmp/mpp8-demo; VITE_MPP_MODE=real npm run build -- --outDir /tmp/mpp8-real; VITE_MPP_MODE=real npm exec vite -- build --mode offline --outDir /tmp/mpp8-offline | OK nos três; plugin de fronteira passou, marcador SDK presente no real e ausente demo/offline |
+| VITE_MPP_MODE=real npm run build:offline em cópia temporária separada | OK, HTML pré-renderizado nas duas entradas e SDK ausente; não regenerou pacote versionado. Teste offline no navegador pendente |
+| chromium --version; command -v docker podman | Chromium wrapper sem binário /usr/lib/chromium/chromium; Docker/Podman ausentes. E2E visual não executado; nenhum reset oficial ou teste Auth/REST real |
+
+### Decisão da direção
+
+Material de 06/01 em [DECISOES_DIRECAO_0601.md](DECISOES_DIRECAO_0601.md): perguntas, opções, impacto e bloqueios (avaliação, recuperação, frequência, fechamento, calendário, publicação, primeiro administrador, MFA/convites/recuperação, privacidade, backups, correção histórica, revisão anual docente e plano geral Fundamental). Inclui ordem da demo e contingência offline. Sem prometer que a segurança operacional, persistência ou restauração foram provadas.
+
+### Bloqueado aguardando Docker/autorização do Murilo
+
+Executar roteiro A de BACKEND_VALIDACAO.md em stack local descartável com as 10 migrations e 7 suítes; advisors, typegen oficial, Auth/REST JWT real para os papéis, verificação visual e de interação (incluindo campos desabilitados), concorrência real (reclassificação versus novas dependências, locks/conflitos), reinício, backup/restauração. PGlite não prova durabilidade. Gates da etapa 7 de MFA/anti-abuso/hardening/privacidade permanecem. Usar demo para apresentação; ensaiar pacote offline no computador da reunião. Roteiro B permanece exclusivamente documental, nenhuma permissão de executar operação remota, merge ou deploy. Próxima instrução: conseguir ambiente Docker e navegador funcional, executar A e colher decisões, obter autorização específica para roteiro B somente após validação/backup restaurável.

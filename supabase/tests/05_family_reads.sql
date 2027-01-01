@@ -24,13 +24,13 @@ begin
  ((p||'12')::uuid,'FAM-TEST-1','Synthetic subject published'),((p||'13')::uuid,'FAM-TEST-2','Synthetic subject annual draft'),((p||'14')::uuid,'FAM-TEST-3','Synthetic draft-only subject');
  insert into public.class_subjects(id,class_id,academic_year_id,subject_id) values
  ((p||'15')::uuid,(p||'10')::uuid,y,(p||'12')::uuid),((p||'16')::uuid,(p||'10')::uuid,y,(p||'13')::uuid),((p||'17')::uuid,(p||'10')::uuid,y,(p||'14')::uuid),((p||'18')::uuid,(p||'11')::uuid,y,(p||'12')::uuid);
- for i in 40..44 loop
+ for i in 40..46 loop
   insert into auth.users(id) values((p||i)::uuid);
   insert into public.profiles(id,display_name) values((p||i)::uuid,'Synthetic account '||i);
  end loop;
  insert into private.account_roles(user_id,role,active) values
  ((p||'40')::uuid,'guardian',true),((p||'41')::uuid,'guardian',true),((p||'42')::uuid,'student',true),
- ((p||'43')::uuid,'direction',true),((p||'44')::uuid,'guardian',true);
+ ((p||'43')::uuid,'direction',true),((p||'44')::uuid,'guardian',true),((p||'45')::uuid,'teacher',true),((p||'46')::uuid,'teacher',true);
  insert into public.students(id,full_name,birth_date) values
  ((p||'20')::uuid,'Synthetic child A','2018-01-01'),((p||'21')::uuid,'Synthetic child B','2018-01-01'),((p||'22')::uuid,'Synthetic child C','2018-01-01'),((p||'23')::uuid,'Synthetic child no enrollment','2018-01-01');
  insert into public.enrollments(id,student_id,class_id,academic_year_id,starts_on,ends_on) values
@@ -86,7 +86,9 @@ begin
  update public.attendance_sessions set status='finalized' where id=(p||'50')::uuid;
  insert into private.student_notes(student_id,enrollment_id,academic_year_id,term_id,author_id,category,body) values
  ((p||'20')::uuid,(p||'25')::uuid,y,t,(p||'43')::uuid,'observation','Synthetic internal observation');
- insert into public.teachers(id,full_name) values((p||'33')::uuid,'Synthetic teacher');
+ insert into public.teachers(id,user_id,full_name) values((p||'33')::uuid,(p||'45')::uuid,'Synthetic teacher'),((p||'34')::uuid,(p||'46')::uuid,'Synthetic other teacher');
+ insert into public.teacher_class_assignments(teacher_id,class_id,starts_on,ends_on,active,all_subjects) values
+ ((p||'33')::uuid,(p||'10')::uuid,d,last,true,true),((p||'34')::uuid,(p||'11')::uuid,d,last,true,true);
  insert into public.lesson_plans(id,class_id,academic_year_id,term_id,class_subject_id,plan_date,title,kind,owner_teacher_id) values
  ((p||'52')::uuid,(p||'10')::uuid,y,t,(p||'15')::uuid,d,'Synthetic private plan','Class',(p||'33')::uuid);
  insert into public.assignments(id,class_id,academic_year_id,term_id,class_subject_id,lesson_plan_id,title,instructions,due_on,publication_state,published_at) values
@@ -104,6 +106,24 @@ begin
 end $$;
 
 set local role authenticated;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000045',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000045","role":"authenticated"}',true);
+do $$ declare c uuid:='60000000-0000-4000-8000-000000000010'; t uuid; begin
+ select id into t from public.my_teacher_terms(c) where number=1;
+ if (select count(*) from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020')<>1
+ or exists(select 1 from public.annual_subject_results where publication_state='draft')
+ or jsonb_array_length(public.teacher_records(c,t)->'annual')<>1 then raise exception 'teacher annual disclosure mismatch';end if;
+end $$;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000046',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000046","role":"authenticated"}',true);
+do $$ begin
+ if exists(select 1 from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020') then raise exception 'teacher other class annual leak';end if;
+end $$;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000043',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000043","role":"authenticated"}',true);
+do $$ begin
+ if (select count(*) from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020')<>2 then raise exception 'direction review unavailable';end if;
+end $$;
 select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000040',true);
 select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000040","role":"authenticated"}',true);
 do $$
@@ -159,6 +179,24 @@ end $$;
 reset role;
 update private.student_guardians set access_status='revoked',revoked_at=now() where guardian_id='60000000-0000-4000-8000-000000000030' and student_id='60000000-0000-4000-8000-000000000020';
 set local role authenticated;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000045',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000045","role":"authenticated"}',true);
+do $$ declare c uuid:='60000000-0000-4000-8000-000000000010'; t uuid; begin
+ select id into t from public.my_teacher_terms(c) where number=1;
+ if (select count(*) from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020')<>1
+ or exists(select 1 from public.annual_subject_results where publication_state='draft')
+ or jsonb_array_length(public.teacher_records(c,t)->'annual')<>1 then raise exception 'teacher annual disclosure mismatch';end if;
+end $$;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000046',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000046","role":"authenticated"}',true);
+do $$ begin
+ if exists(select 1 from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020') then raise exception 'teacher other class annual leak';end if;
+end $$;
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000043',true);
+select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000043","role":"authenticated"}',true);
+do $$ begin
+ if (select count(*) from public.annual_subject_results where student_id='60000000-0000-4000-8000-000000000020')<>2 then raise exception 'direction review unavailable';end if;
+end $$;
 select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000040',true);
 select set_config('request.jwt.claims','{"sub":"60000000-0000-4000-8000-000000000040","role":"authenticated"}',true);
 do $$ begin
