@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 31/12/2026 — etapa 7: validação possível sem Docker concluída, revisão de segurança e roteiros preparados; publicação e validação oficial bloqueadas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 01/01/2027 — etapa 10: autorização para aplicação remota e inventário somente leitura da MPP; aplicação interrompida antes de backup por gates pendentes do roteiro B.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -24,6 +24,7 @@
 | 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
 | 8. Correções e decisões | Correções conservadoras e material de reunião preparados; produção NÃO liberada | Histórico reforçado, leitura anual uniforme, testes 01–07, decisões e roteiro 06/01 |
 | 9. Regras escolares | Implementação local e testes alternativos; produção NÃO liberada | Configuração versionada, recuperação, médias, frequência, fechamento/publicação/reabertura e resultado anual |
+| 10. Preparação da aplicação remota | Inventário somente leitura concluído; escrita bloqueada | Autorização registrada, MPP ativa e sem dados acadêmicos detectados; gate A e backup/restauração isolada pendentes |
 
 ### O que foi feito na etapa 1
 
@@ -394,3 +395,35 @@ Base conferida: backend/mpp ef7a104423c78cf03a2b8bcc0b18cad2d27f1f33. Ref exclus
 ### Pendências/próximo passo
 
 Regras fornecidas por Murilo podem mudar e precisam de confirmação institucional/operacional. Calcular somente com calendário real aprovado, cadastro e contas verificadas. Validação A em Docker: reset local descartável, seed, test db 01–08, advisors, typegen oficial, smoke Auth/REST com JWT real, E2E desktop/mobile, concorrência entre conexões (travas de fechamento, regra e recuperação), persistência após reinício e backup/restauração. PGlite não prova login real, isolamento via PostgREST, persistência ou durabilidade. MFA/convites/recuperação de conta e privacidade/backup continuam pendentes. Sem publicação real, merge ou deploy. Demo fica padrão para 06/01; próximo passo é validar a stack local oficial e colher as decisões restantes; remoto somente com roteiro/backup e autorização específica.
+
+
+## Etapa 10 — tentativa de preparação remota (01/01/2027)
+
+**Autorização:** Murilo autorizou expressamente em 01/01/2027 a aplicação das migrations de `backend/mpp` base `6e90941970c6eb3a476fb2870a8c63a891af0a8c` no projeto exclusivo MPP, backup antes e contas sintéticas de direção, professor e responsável para exercício do fluxo. A autorização é condicionada ao roteiro B de BACKEND_VALIDACAO.md, parada em divergência/erro e ausência de dados reais; não abrange merge, deploy, seed/reset remoto, operações destrutivas, alteração na Peralta ou abertura para alunos reais. O roteiro B também exige revisão do conjunto após dry-run, antes da aplicação.
+
+### Inventário autorizado — somente leitura
+
+Lidos AGENTS.md, este diário e roteiro B de BACKEND_VALIDACAO.md no commit exato; ref também conferido em BACKEND_ARQUITETURA.md. Heads conferidos: backend/mpp `6e90941970c6eb3a476fb2870a8c63a891af0a8c`, main `8b52410090bed5b9868bf37b1a99279da69df131`. Todas as chamadas Supabase usaram explicitamente o ref MPP `rovvkmykqqbihfaimdlf`.
+
+| Verificação executada | Resultado real |
+|---|---|
+| get_project pelo ref documentado | Identidade corresponde à MPP, ACTIVE_HEALTHY, região us-west-2, PostgreSQL 17.12.0.012 |
+| list_tables (public, private) | Zero tabelas |
+| list_migrations | Zero migrations registradas |
+| SELECT somente de contagens | auth.users = 0; storage.buckets = 0; storage.objects = 0; public = 0 tabelas; private ainda não existe; zero views escolares |
+| SELECT de catálogo pg_namespace/pg_class | Somente schemas gerenciados/padrão (auth, extensions, graphql, graphql_public, pgbouncer, public, realtime, storage, vault); nenhum schema escolar adicional. Não consultado conteúdo/segredos de Vault |
+| command -v docker podman supabase psql pg_dump pg_dumpall pg_restore e busca por socket Docker | Ferramentas indisponíveis no ambiente atual, nenhum socket encontrado |
+
+Não foram detectados dados acadêmicos/reais nos escopos consultados; não se certifica ausência de todo dado interno em schemas gerenciados. Configurações Auth signup/anonymous, Data API, grants e backups do plano ainda não foram comprovadas no remoto.
+
+### Ponto de parada e proteção do banco
+
+Roteiro B.1 exige A concluído e registrado, validação oficial Auth/REST/advisors/typegen/E2E/concorrência/persistência, tratamento dos gates operacionais e restauração isolada viável. O diário da etapa 9 comprova apenas validação alternativa PGlite com claims simuladas, não o gate A. Também não há ferramenta de exportação de backup no conector Supabase disponível nem pg_dump/CLI/stack isolada disponíveis neste ambiente. Portanto **interrompido após a leitura explícita da ordem 1, antes de iniciar o backup da ordem 2**. Backup não gerado nem restaurado; não afirmar falha de um comando de dump que não foi executado. Não substituir backup por inventário vazio ou simplesmente por migrations do Git.
+
+- Migrations aplicadas: **0**; as 11 do roteiro permanecem pendentes. Dry-run não executado porque falta backup verificável/restaurável. Nenhuma escrita no banco ou Auth, nenhuma conta criada, nenhum seed/reset ou mudança de configuração.
+- Pós-aplicação, advisors, RLS remoto escolar e fluxo real de login/cadastro/notas/presença/fechamento/publicação/família: não executados; não declarar aprovados. As tabelas escolares ainda não existem.
+- Sem alteração de fontes/fixtures/CSS/demo ou Vercel; main intacta, sem merge/deploy e sem contato com Escola Peralta. Somente este diário atualizado no GitHub. Não foi necessário retestar build/código, pois nenhuma alteração de fluxo.
+
+### Próximo passo
+
+Solicitar a Murilo ambiente com Docker/Podman e clientes PostgreSQL/Supabase CLI, concluir roteiro A e obter backup protegido fora do Git, legível com checksum e restauração comprovada em destino isolado (sem restore no remoto MPP). Validar Auth/Data API e configuração do ambiente, decisões de primeira direção/MFA/privacidade e demais gates de B. Se desejar uma homologação remota limitada a contas sintéticas antes de concluir A, solicitar decisão expressa de revisão do roteiro (não presumir exceção; backup e restauração continuam obrigatórios). Só retomar B após tratar bloqueios, repetir inventário, realizar backup e dry-run, revisar conjunto apurado com Murilo e aplicar por ordem após a autorização correspondente. Manter demo padrão para 06/01/2027 enquanto bloqueado; nenhum dado real ou credencial no Git.
