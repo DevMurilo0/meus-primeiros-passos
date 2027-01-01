@@ -9,7 +9,7 @@ begin
  if y is null then
   insert into public.academic_years(year,starts_on,ends_on) values(extract(year from d),d,last-1) returning id into y;
   for i in 1..4 loop insert into public.terms(academic_year_id,number,starts_on,ends_on)
-    values(y,i,(d+(i-1)*interval '3 months')::date,(d+i*interval '3 months-1 day')::date);end loop;
+    values(y,i,(d+(i-1)*interval '3 months')::date,(d+i*interval '3 months'-interval '1 day')::date);end loop;
  end if;
  update public.academic_years set status='open' where id=y;
  update public.terms set status='open' where academic_year_id=y;

@@ -7,7 +7,7 @@ declare y uuid; t uuid; d date:=date_trunc('year',private.today())::date; last d
 begin
  select id into y from public.academic_years where year=extract(year from d);
  if y is null then insert into public.academic_years(year,starts_on,ends_on) values(extract(year from d),d,last-1) returning id into y;
- insert into public.terms(academic_year_id,number,starts_on,ends_on) values(y,1,d,last-1);end if;
+ insert into public.terms(academic_year_id,number,starts_on,ends_on) select y,i,(d+(i-1)*interval '3 months')::date,(d+i*interval '3 months'-interval '1 day')::date from generate_series(1,4) i;end if;
  update public.academic_years set status='open' where id=y;
  update public.terms set status='open' where academic_year_id=y;
  select id into t from public.terms where academic_year_id=y and number=1;

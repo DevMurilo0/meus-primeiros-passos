@@ -71,7 +71,7 @@ cp supabase/tools/verify-local-pg.mjs "$TMP/"
 node "$TMP/verify-local-pg.mjs" "$REPO"
 ```
 
-O runner abre PostgreSQL em memória, sem conexão remota, aplica todas as migrations em ordem, seed sintético, assertions 01–07, verifica RLS, índices FKs e grants de funções. Não testa assinatura de JWT, Auth, Data API, advisors oficiais, concorrência entre conexões, persistência após reiniciar ou backup. Os tipos da CLI continuam pendentes; o arquivo TypeScript contém o catálogo anterior e assinaturas RPC provisórias, não permissões do cliente.
+O runner abre PostgreSQL em memória, sem conexão remota, aplica todas as migrations em ordem, seed sintético, assertions 01–08, verifica RLS, índices FKs e grants de funções. Não testa assinatura de JWT, Auth, Data API, advisors oficiais, concorrência entre conexões, persistência após reiniciar ou backup. Os tipos da CLI continuam pendentes; o arquivo TypeScript contém o catálogo anterior e assinaturas RPC provisórias, não permissões do cliente.
 
 
 ## Etapa 4 — portal real opt-in e gestão

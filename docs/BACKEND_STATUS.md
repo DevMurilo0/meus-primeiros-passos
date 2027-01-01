@@ -23,6 +23,7 @@
 | 6. Família | Núcleo implementado; stack oficial pendente | Seleção de filho, notas/frequência/resultado/tarefas/avisos e calendário publicados, leitura restrita e sem escrita |
 | 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
 | 8. Correções e decisões | Correções conservadoras e material de reunião preparados; produção NÃO liberada | Histórico reforçado, leitura anual uniforme, testes 01–07, decisões e roteiro 06/01 |
+| 9. Regras escolares | Implementação local e testes alternativos; produção NÃO liberada | Configuração versionada, recuperação, médias, frequência, fechamento/publicação/reabertura e resultado anual |
 
 ### O que foi feito na etapa 1
 
@@ -359,3 +360,37 @@ Material de 06/01 em [DECISOES_DIRECAO_0601.md](DECISOES_DIRECAO_0601.md): pergu
 ### Bloqueado aguardando Docker/autorização do Murilo
 
 Executar roteiro A de BACKEND_VALIDACAO.md em stack local descartável com as 10 migrations e 7 suítes; advisors, typegen oficial, Auth/REST JWT real para os papéis, verificação visual e de interação (incluindo campos desabilitados), concorrência real (reclassificação versus novas dependências, locks/conflitos), reinício, backup/restauração. PGlite não prova durabilidade. Gates da etapa 7 de MFA/anti-abuso/hardening/privacidade permanecem. Usar demo para apresentação; ensaiar pacote offline no computador da reunião. Roteiro B permanece exclusivamente documental, nenhuma permissão de executar operação remota, merge ou deploy. Próxima instrução: conseguir ambiente Docker e navegador funcional, executar A e colher decisões, obter autorização específica para roteiro B somente após validação/backup restaurável.
+
+## Etapa 9 — regras confirmadas por Murilo (01/01/2027)
+
+Base conferida: backend/mpp ef7a104423c78cf03a2b8bcc0b18cad2d27f1f33. Ref exclusivo MPP rovvkmykqqbihfaimdlf conferido na documentação. Nenhuma consulta ou mudança no Supabase hospedado, Escola Peralta, Vercel ou deploy. Main preservada. Sem dado real, segredo, operação destrutiva ou fixture real. Documentação oficial Supabase de RLS, funções e changelog consultada; sem alteração de serviços.
+
+### Entrega
+
+- Migration 11 (criada via CLI local): configuração de direção versionada e imutável após aprovação, pesos 50/50, média 6, recuperação maior nota, frequência 75%, justificada conta como presença (status continua justificado). Valores iniciais no formulário para direção salvar explicitamente por ano; nenhuma regra real inserida automaticamente. Mudança gera nova versão, nunca atualiza regra antiga. Vínculo de versão no primeiro registro de recuperação ou fechamento do bimestre; mantém pin inclusive após reabertura. Chamada fixa versão na finalização e conserva ao reabrir. Notas incompletas não viram zero; cálculo no servidor; infantil sem nota numérica. Nenhuma tabela adicional.
+- Recuperação em campo separado vinculado ao lançamento; correções versionadas e auditadas (não tentativas adicionais). Quando recuperação existir, alteração das notas originais exige anulação explícita pela direção com trilha de auditoria. Professor só registra na própria turma/disciplina autorizada. Direção pode registrar/corrigir/anular pela lista dos bimestres abertos.
+- Fechamento global por ano/bimestre conforme schema existente, apenas direção, fim do período, regra aprovada e chamadas existentes finalizadas. Congela notas completas e incompletas, com locks e proteção de escrita; publicação explícita separada libera somente notas completas. Reabertura exige motivo, retira notas e resultados anuais dependentes da família, preserva valores e versões anteriores em auditoria; republicação explícita. Sessão finalizada pode ser reaberta com motivo pela direção em bimestre aberto; justificativa sensível continua protegida.
+- Percentual de frequência usa chamadas finalizadas e crédito pinado da justificativa; zero chamadas = sem percentual. Alertas de mínima para direção (por aluno/bimestre) e professor autorizado. Frequência e notas não duplicam fontes. Resultados anuais por disciplina exigem quatro notas congeladas/publicadas, ausência de transferência intrabimestre ambígua, frequência registrada e escolha explícita da versão de critérios anuais pela direção. Média simples, aprovação requer os dois mínimos; abaixo da média/frequência insuficiente distintos; recuperação pendente bimestral, não inventada recuperação anual. Resultado publicado não é sobrescrito por nova regra; após reabertura fica retirado, e eventual recálculo/publicação usa nova aprovação auditada.
+- Nenhuma regra de arredondamento oficial, segunda chamada, teto adicional de recuperação, calendário, consolidação ambígua ou política de publicação de tarefas/avisos foi inventada. Comparação numérica sem arredondar; só apresentação percentual pode arredondar para leitura. Notas incompletas ficam ocultas na família até corrigidas/republicadas (constraint de publicação preexistente). Registros sintéticos antigos das suítes podem ser inseridos diretamente pelo proprietário para testar autorização; clientes continuam sem permissão de escrita. Sem operação remota.
+
+### Arquivos
+
+- supabase/migrations/20270101043348_school_rules.sql; supabase/tests/08_school_rules.sql; supabase/tests/04_academic_records.sql e 05_family_reads.sql (corrigidos fixtures de calendário quando o ano civil muda, com quatro termos e intervalos válidos).
+- src/features/academic/records.ts, family-records.ts, repository.ts; src/types/database.generated.ts (tipos provisórios compatíveis; typegen oficial continua pendente).
+- src/features/real/SchoolRules.tsx, Admin.tsx, RecordsPanel.tsx, FamilyReal.tsx: interface real, regras/fechamento/recuperação/frequência, sem alterar demo ou CSS.
+- tests/mpp-records.test.ts, tests/mpp-family.test.ts: mocks sem rede, contrato dos novos RPCs e frequência configurável.
+- docs/BACKEND_ARQUITETURA.md (adendo datado), docs/DECISOES_DIRECAO_0601.md (seis respostas e quatro confirmações, ainda revisáveis), docs/BACKEND_VALIDACAO.md, supabase/README.md, docs/BACKEND_STATUS.md.
+
+### Validação local
+
+| Comando | Resultado |
+|---|---|
+| supabase migration new school_rules (CLI local 3.8.0) | Migration 11 gerada; nenhuma conexão remota |
+| npm run typecheck; npm run lint; npm test | OK, 54 testes em cinco arquivos |
+| npm run build -- --outDir /tmp/mpp9-demo; VITE_MPP_MODE=real npm run build -- --outDir /tmp/mpp9-real; VITE_MPP_MODE=real npm exec vite -- build --mode offline --outDir /tmp/mpp9-offline | OK, plugin de isolamento passou; SDK presente no real, ausente no demo/offline; sem fixture demo no real |
+| node verify-local-pg.mjs (PGlite 0.3.14, PostgreSQL 17.5; PGlite 0.6.4, PostgreSQL 19.0) | 11 migrations, seed sintético, 8 suítes 01–08; 30/30 RLS, FKs indexadas, nenhum definer público e EXECUTE anon. Suíte 08 usa claims e relógio sintéticos, transação revertida, incluindo originais/recuperação baixa e alta, incompleto, professor de outra turma, fechamento/publicação/reabertura/republicação, frequência justificada e abaixo do mínimo, resultado anual e nova versão sem reinterpretação |
+| command -v docker podman; chromium --version | Docker/Podman ausentes; wrapper Chromium sem binário. E2E visual e stack oficial não executados |
+
+### Pendências/próximo passo
+
+Regras fornecidas por Murilo podem mudar e precisam de confirmação institucional/operacional. Calcular somente com calendário real aprovado, cadastro e contas verificadas. Validação A em Docker: reset local descartável, seed, test db 01–08, advisors, typegen oficial, smoke Auth/REST com JWT real, E2E desktop/mobile, concorrência entre conexões (travas de fechamento, regra e recuperação), persistência após reinício e backup/restauração. PGlite não prova login real, isolamento via PostgREST, persistência ou durabilidade. MFA/convites/recuperação de conta e privacidade/backup continuam pendentes. Sem publicação real, merge ou deploy. Demo fica padrão para 06/01; próximo passo é validar a stack local oficial e colher as decisões restantes; remoto somente com roteiro/backup e autorização específica.

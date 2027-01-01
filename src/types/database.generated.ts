@@ -9,6 +9,8 @@ export type Database = {
     Tables: {
       academic_rules: {
         Row: {
+          recovery_mode: string;
+          justified_counts_present: boolean;
           id: string;
           academic_year_id: string;
           version: number;
@@ -24,6 +26,8 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          recovery_mode?: string;
+          justified_counts_present?: boolean;
           id?: string;
           academic_year_id: string;
           version: number;
@@ -39,6 +43,8 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          recovery_mode?: string;
+          justified_counts_present?: boolean;
           id?: string;
           academic_year_id?: string;
           version?: number;
@@ -207,6 +213,7 @@ export type Database = {
       };
       annual_subject_results: {
         Row: {
+          attendance_percentage: number | null;
           id: string;
           student_id: string;
           academic_year_id: string;
@@ -224,6 +231,7 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          attendance_percentage?: number | null;
           id?: string;
           student_id: string;
           academic_year_id: string;
@@ -241,6 +249,7 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          attendance_percentage?: number | null;
           id?: string;
           student_id?: string;
           academic_year_id?: string;
@@ -554,6 +563,7 @@ export type Database = {
       };
       attendance_sessions: {
         Row: {
+          rule_id: string | null;
           id: string;
           class_id: string;
           academic_year_id: string;
@@ -567,6 +577,7 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          rule_id?: string | null;
           id?: string;
           class_id: string;
           academic_year_id: string;
@@ -580,6 +591,7 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          rule_id?: string | null;
           id?: string;
           class_id?: string;
           academic_year_id?: string;
@@ -1484,6 +1496,8 @@ export type Database = {
       };
       term_grades: {
         Row: {
+          recovery_score: number | null;
+          frozen_score: number | null;
           id: string;
           enrollment_id: string;
           class_id: string;
@@ -1502,6 +1516,8 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          recovery_score?: number | null;
+          frozen_score?: number | null;
           id?: string;
           enrollment_id: string;
           class_id: string;
@@ -1520,6 +1536,8 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          recovery_score?: number | null;
+          frozen_score?: number | null;
           id?: string;
           enrollment_id?: string;
           class_id?: string;
@@ -1584,6 +1602,8 @@ export type Database = {
       };
       terms: {
         Row: {
+          rule_id: string | null;
+          published_at: string | null;
           id: string;
           academic_year_id: string;
           number: number;
@@ -1596,6 +1616,8 @@ export type Database = {
           updated_by: string | null;
         };
         Insert: {
+          rule_id?: string | null;
+          published_at?: string | null;
           id?: string;
           academic_year_id: string;
           number: number;
@@ -1608,6 +1630,8 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          rule_id?: string | null;
+          published_at?: string | null;
           id?: string;
           academic_year_id?: string;
           number?: number;
@@ -1646,6 +1670,13 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      save_school_rule: { Args: { y:string; expected:number; activity:number; exam:number; minimum:number; attendance:number; recovery:string; justified:boolean; request:string }; Returns: Json };
+      save_recovery: { Args: { gid:string; expected:number; value:number|null; request:string }; Returns: Json };
+      reopen_school_call: { Args: { sid:string; expected:number; reason:string; request:string }; Returns: undefined };
+      finalize_school_call: { Args: { sid:string; expected:number; request:string }; Returns: undefined };
+      school_term_action: { Args: { tid:string; expected:string; action:string; reason:string|null; request:string }; Returns: undefined };
+      publish_school_annual: { Args: { pupil:string; y:string; sub:string; rule:string; expected:number; request:string }; Returns: Json };
+      school_rules_snapshot: { Args: { y:string }; Returns: Json };
       admin_snapshot: { Args: Record<never, never>; Returns: Json };
       admin_save: { Args: { kind: string; target: string; expected: string | null; payload: Json; request: string }; Returns: Json };
       admin_end: { Args: { kind: string; target: string; expected: string; payload: Json; request: string }; Returns: Json };

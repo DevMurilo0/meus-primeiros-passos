@@ -1,3 +1,4 @@
+import SchoolRules from "./SchoolRules";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, Pencil, Check, X } from "lucide-react";
 import type { AcademicRepository, SaveCommand, EndCommand, Snapshot, SaveKind } from "../academic/repository";
@@ -61,7 +62,7 @@ function FieldInput({field,data,values,onChange,editing,busy}:{field:Field;data:
 function errorMessage(error:unknown){return error instanceof Error?error.message:"Não foi possível concluir a operação.";}
 
 export default function Admin({repo}:{repo:AcademicRepository}){
-  const [data,setData]=useState<Snapshot|null>(null),[loadError,setLoadError]=useState(""),[tab,setTab]=useState<SaveKind|"accounts">("academic_years");
+  const [data,setData]=useState<Snapshot|null>(null),[loadError,setLoadError]=useState(""),[tab,setTab]=useState<SaveKind|"accounts"|"rules">("academic_years");
   const [editing,setEditing]=useState<Item|null>(null),[values,setValues]=useState<Values>(empty(sections[0])),[formOpen,setFormOpen]=useState(false),[ending,setEnding]=useState<Item|null>(null),[endDate,setEndDate]=useState("");
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
   const active=useRef(true),loadNumber=useRef(0),operation=useRef(false),attempt=useRef<{target:string;request:string}|null>(null);
@@ -74,7 +75,7 @@ export default function Admin({repo}:{repo:AcademicRepository}){
   useEffect(()=>{active.current=true;void refresh();const invalidate=()=>{loadNumber.current++;};return()=>{active.current=false;invalidate();}; // repo comes from current authenticated session
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[repo]);
-  function choose(key:SaveKind|"accounts"){setTab(key);setFormOpen(false);setEditing(null);setEnding(null);setError("");setNotice("");attempt.current=null;setValues(empty(sections.find(s=>s.key===key)??sections[0]));}
+  function choose(key:SaveKind|"accounts"|"rules"){setTab(key);setFormOpen(false);setEditing(null);setEnding(null);setError("");setNotice("");attempt.current=null;setValues(empty(sections.find(s=>s.key===key)??sections[0]));}
   function start(row?:Item){setEditing(row??null);setValues(row?Object.fromEntries(section.fields.map(f=>[f.key,row[f.key]??f.default??""])):empty(section));setEnding(null);setError("");setNotice("");attempt.current=null;setFormOpen(true);}
   function change(key:string,value:Value){setValues(v=>({...v,[key]:value,...(key==="class_id"||key==="all_subjects"?{subject_ids:[]}:{}),...(tab==="grade_levels"&&key==="education_stage"?{evaluation_mode:value==="early_childhood"?"descriptive":"numeric"}:{})}));attempt.current=null;setError("");}
   async function mutate(fn:()=>Promise<unknown>,success:string){
@@ -96,13 +97,13 @@ export default function Admin({repo}:{repo:AcademicRepository}){
     void mutate(()=>repo.end({kind,target:op.target,expected:String(ending.updated_at),payload,request:op.request} as EndCommand),"Vínculo encerrado. O histórico foi mantido.");
   }
   if(!data)return <section className="white-panel management-panel" aria-live="polite">{loadError?<><p role="alert">{loadError}</p><button className="secondary-button" onClick={()=>void refresh()}>Tentar novamente</button></>:<p>Carregando cadastros…</p>}</section>;
-  const rows=tab==="accounts"?[]:items(data,section.key);
+  const rows=tab==="accounts"||tab==="rules"?[]:items(data,section.key);
   return <>
     <div className="page-heading"><div><h1>Administração</h1><p>Cadastros e vínculos escolares.</p></div><button className="secondary-button" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={17}/> Atualizar</button></div>
-    <nav className="real-admin-tabs" aria-label="Cadastros">{sections.map(s=><button disabled={busy} key={s.key} className="secondary-button" aria-pressed={tab===s.key} onClick={()=>choose(s.key)}>{s.label}</button>)}<button disabled={busy} className="secondary-button" aria-pressed={tab==="accounts"} onClick={()=>choose("accounts")}>Vincular conta</button></nav>
+    <nav className="real-admin-tabs" aria-label="Cadastros">{sections.map(s=><button disabled={busy} key={s.key} className="secondary-button" aria-pressed={tab===s.key} onClick={()=>choose(s.key)}>{s.label}</button>)}<button disabled={busy} className="secondary-button" aria-pressed={tab==="accounts"} onClick={()=>choose("accounts")}>Vincular conta</button><button disabled={busy} className="secondary-button" aria-pressed={tab==="rules"} onClick={()=>choose("rules")}>Regras e fechamento</button></nav>
     {notice&&<p className="real-notice" role="status"><Check size={17}/>{notice}</p>}
     {error&&<p className="login-error" role="alert">{error}</p>}
-    {tab==="accounts"?<AccountLink data={data} repo={repo} onSaved={()=>void refresh()}/>:<section className="white-panel management-panel">
+    {tab==="rules"?<SchoolRules repo={repo} years={data.academic_years}/>:tab==="accounts"?<AccountLink data={data} repo={repo} onSaved={()=>void refresh()}/>:<section className="white-panel management-panel">
       <div className="real-section-heading"><h2>{section.label}</h2>{!formOpen&&<button className="button" disabled={busy} onClick={()=>start()}><Plus size={18}/> Novo cadastro</button>}</div>
       {formOpen&&<form className="real-form" onSubmit={submit}><h3>{editing?"Editar cadastro":"Novo cadastro"}</h3><div className="real-form-grid">{section.fields.map(f=><FieldInput key={f.key} field={f} data={data} values={values} onChange={change} editing={Boolean(editing)} busy={busy}/>)}</div>
         {section.key==="guardian_links"&&<p className="form-help">O vínculo será cadastrado como pendente. A conta só recebe acesso após confirmação da direção.</p>}

@@ -52,7 +52,7 @@ sb db advisors --stack mpp-backend-local --type all --level warn --fail-on warn
 sb gen types --stack mpp-backend-local --lang typescript --schema public,private > /tmp/mpp-db-types.ts
 ```
 
-Esperado: dez migrations em ordem, sem seed automático; segundo reset coloca apenas fixtures sintéticas; sete suítes 01_integrity, 02_authorization, 03_administration, 04_academic_records, 05_family_reads, 06_security_catalog e 07_academic_history aprovadas (se CLI/TAP não aceitar algum arquivo, corrigir o harness e repetir; não reportar sucesso antes). Advisors sem alerta sem tratamento. Typegen bem-sucedido e arquivo não vazio; comparar com os tipos provisórios, revisar diferença e substituir somente com sucesso. Repetir typecheck/lint/test/build após typegen. Uma nova migration corretiva exige revisão própria.
+Esperado: onze migrations em ordem, sem seed automático; segundo reset coloca apenas fixtures sintéticas; oito suítes 01_integrity, 02_authorization, 03_administration, 04_academic_records, 05_family_reads, 06_security_catalog, 07_academic_history e 08_school_rules aprovadas (se CLI/TAP não aceitar algum arquivo, corrigir o harness e repetir; não reportar sucesso antes). Advisors sem alerta sem tratamento. Typegen bem-sucedido e arquivo não vazio; comparar com os tipos provisórios, revisar diferença e substituir somente com sucesso. Repetir typecheck/lint/test/build após typegen. Uma nova migration corretiva exige revisão própria.
 
 ### A3. Auth e REST (JWT assinado)
 
@@ -135,8 +135,9 @@ Nenhum comando abaixo foi executado. Nem leitura do dashboard remoto nesta etapa
    8. 20261231214117_academic_records.sql
    9. 20261231215208_family_reads.sql
    10. 20270101014811_protect_academic_history.sql
+   11. 20270101043348_school_rules.sql
 
-   Testes 01–07 e seed.sql **não são migrations**. Revisar saída com Murilo. Somente se ele autorizar expressamente a aplicação do conjunto apurado, em janela aprovada e sem uso real concorrente, confirmar ref/dry-run novamente e executar `sb db push --remote=rovvkmykqqbihfaimdlf --skip-vault`. Não executar nesta etapa. CLI executa o sufixo faltante em ordem; não manipular history para forçar.
+   Testes 01–08 e seed.sql **não são migrations**. Revisar saída com Murilo. Somente se ele autorizar expressamente a aplicação do conjunto apurado, em janela aprovada e sem uso real concorrente, confirmar ref/dry-run novamente e executar `sb db push --remote=rovvkmykqqbihfaimdlf --skip-vault`. Não executar nesta etapa. CLI executa o sufixo faltante em ordem; não manipular history para forçar.
 
 5. Pós-aplicação autorizada: conferir migration list e resultados com consultas somente leitura abaixo (A1/A2/06 são verificações locais; não rodar fixtures/test db no remoto). Esperado: 30 tabelas escolares com RLS, nenhum definer público, nenhum EXECUTE anon para funções escolares, nenhuma coluna/tabela acadêmica acessível anon ou escrita direta autenticada, private sem USAGE. Conferir com inventário dos objetos criados pelas migrations, pois Supabase pode incluir objetos gerenciados adicionais; investigar qualquer diferença em vez de revogar permissões de extensões inadvertidamente.
 
@@ -172,7 +173,7 @@ where n.nspname in ('public','private') and c.relkind in ('r','p')
 - [ ] Professor demo: selecionar conta fictícia e turma mesmo quando única; escolher bimestre; abrir notas por disciplina, demonstrar lançamento fictício e chamada coletiva preservando faltas/justificativa e desfazer; ficha do aluno, resultado ilustrativo, planejamento/calendário. Não usar central de pendências nem grade removida.
 - [ ] Direção demo: mostrar cadastros e acompanhamento disponíveis na demonstração; se alguma ação não tiver equivalente demo, explicar como escopo real preparado e não improvisar em produção.
 - [ ] Família demo: quatro ações Notas/Faltas/Tarefas/Avisos; dados fictícios e navegação intuitiva; explicar que no modo real será exigida conta/vínculo verificado e somente publicações serão visíveis. Sem promessa de status de tarefa editável.
-- [ ] Explicar segurança sem exagero: dez migrations, RLS, RPC auditada, testes locais; real ainda não publicado nem verificado com Auth/REST oficial, backup/durabilidade não comprovados. Dados demo não persistem como banco real.
+- [ ] Explicar segurança sem exagero: onze migrations, RLS, RPC auditada, testes locais; real ainda não publicado nem verificado com Auth/REST oficial, backup/durabilidade não comprovados. Dados demo não persistem como banco real.
 - [ ] Plano B: se site estiver sem rede, usar o build demo local/portátil previamente ensaiado; se alguma tela falhar, voltar ao Portal Escolar, usar nova sessão e mostrar capturas previamente verificadas. Não trocar para real, não aplicar migrations, nem introduzir dados reais para consertar em reunião.
 - [ ] Registrar decisões da direção: regras oficiais de nota, pesos, recuperação, aprovação, frequência/justificativas, fechamento, calendário e transferências; publicação e visibilidade, parecer infantil, administrador inicial, MFA/convites/recuperação/revogação, política de privacidade e gestão de dados (retenção, incidentes, região, imagens), backup/restore, RPO/RTO. Sem estas decisões não prometer boletim oficial, acesso real, persistência garantida, prazo de deploy ou conformidade de privacidade.
 

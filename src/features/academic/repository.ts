@@ -122,8 +122,22 @@ export function academicRepository(client: Pick<SupabaseClient<Database>, "rpc">
     async savePlan(c:string,t:string,target:string,expected:number,payload:PlanFields,request:string){
       return check(await client.rpc("save_teacher_plan",{c,t,target,expected,payload,request}));
     },
+    async schoolRules(y:string):Promise<SchoolSnapshot>{
+      const data=check(await client.rpc("school_rules_snapshot",{y}));
+      if(!data||typeof data!=="object"||Array.isArray(data)||typeof data.version!=="number"||["rules","terms","calls","annual","frequency","recoveries","finalized_calls"].some(k=>!Array.isArray(data[k])))throw new AcademicError("network");
+      return data as unknown as SchoolSnapshot;
+    },
+    async saveSchoolRule(input:Database["public"]["Functions"]["save_school_rule"]["Args"]){return check(await client.rpc("save_school_rule",input));},
+    async saveRecovery(gid:string,expected:number,value:number|null,request:string){return check(await client.rpc("save_recovery",{gid,expected,value,request}));},
+    async reopenSchoolCall(sid:string,expected:number,reason:string,request:string){check(await client.rpc("reopen_school_call",{sid,expected,reason,request}));},
+    async finalizeSchoolCall(sid:string,expected:number,request:string){check(await client.rpc("finalize_school_call",{sid,expected,request}));},
+    async schoolTermAction(tid:string,expected:string,action:"close"|"publish"|"reopen",reason:string|null,request:string){check(await client.rpc("school_term_action",{tid,expected,action,reason,request}));},
+    async publishSchoolAnnual(input:Database["public"]["Functions"]["publish_school_annual"]["Args"]){return check(await client.rpc("publish_school_annual",input));},
     async listMyClasses(): Promise<TeacherClass[]> { return check(await client.rpc("my_teacher_classes")) ?? []; },
     async listTerms(classId: string): Promise<TeacherTerm[]> { return check(await client.rpc("my_teacher_terms", {c:classId})) ?? []; },
   };
 }
 export type AcademicRepository = ReturnType<typeof academicRepository>;
+export type SchoolRule = {id:string;version:number;activity_weight:number;exam_weight:number;grade_minimum:number;attendance_minimum:number;recovery_mode:"higher"|"replace";justified_counts_present:boolean};
+export type SchoolSnapshot = {version:number;rules:SchoolRule[];terms:{id:string;number:number;status:string;ends_on:string;rule_id:string|null;published_at:string|null;updated_at:string}[];calls:{id:string;version:number;session_date:string;name:string}[];finalized_calls:{id:string;version:number;session_date:string;name:string}[];annual:{student_id:string;full_name:string;subject_id:string;label:string;version:number;publication_state:string|null;final_score:number|null;outcome:string|null;attendance_percentage:number|null}[];recoveries:{id:string;version:number;recovery_score:number|null;original_score:number;full_name:string;label:string;number:number}[];frequency:{student_id:string;full_name:string;term_id:string;number:number;percentage:number;minimum:number|null}[]};
+

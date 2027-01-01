@@ -84,6 +84,8 @@ Cadastros de pessoas são estáveis e matrículas/vínculos são temporais. Arqu
 
 ### 3.3 Notas, frequência e resultado
 
+**Atualização 01/01/2027 (Murilo):** as decisões iniciais registradas em [DECISOES_DIRECAO_0601.md](DECISOES_DIRECAO_0601.md) substituem as ressalvas provisórias abaixo no modo real: média 6; pesos 50/50; recuperação mantém maior nota; média anual simples dos quatro bimestres; aprovação conjunta com frequência 75%; justificada conta como presença sem alterar status/texto; direção fecha, publica e reabre bimestre ocultando notas e resultados anuais dependentes. Valores configuráveis em versões imutáveis; versões por bimestre/chamada e regra anual escolhida explicitamente pela direção. Sem arredondamento oficial ou consolidação ambígua inventados. As demais decisões e gates de produção continuam pendentes.
+
 | Tabela P salvo indicação | Campos principais | Chaves/regras |
 |---|---|---|
 | `term_grades` | id, enrollment_id, class_id, academic_year_id, term_id, class_subject_id, activity_score, exam_score, version, publication_state/at/by | UNIQUE(enrollment_id, term_id, class_subject_id); FKs compostas matrícula/turma/ano, período/ano, componente/turma/ano; NUMERIC limitado 0..10, null ≠ zero, rejeitar NaN; sem nota numérica para Educação Infantil |
