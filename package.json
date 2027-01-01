@@ -14,7 +14,8 @@
     "build:offline": "npm run build:live",
     "test:offline": "npm run test:live",
     "build:live": "npm run typecheck && vite build --mode offline && node scripts/prepare-offline.mjs",
-    "test:live": "node scripts/test-offline.mjs"
+    "test:live": "node scripts/test-offline.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
