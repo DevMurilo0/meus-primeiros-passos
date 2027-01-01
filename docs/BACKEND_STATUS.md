@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 01/01/2027 — etapa 11: backup lógico verificado, 12 migrations remotas e fluxo completo real Auth/REST de homologação provado. Publicação frontend em preparação; sem autorização para dados reais.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 01/01/2027 — etapa 11: backup lógico verificado, 12 migrations remotas e fluxo completo Auth/REST sintético provado. Deploy real bloqueado por permissão Vercel (403); main e demo intactas.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -24,7 +24,8 @@
 | 7. Validação e entrega | Validação alternativa e preparação concluídas; produção NÃO liberada | Suítes locais, audit de dependências, revisão de segurança, roteiros oficiais/remoto/apresentação; gates pendentes |
 | 8. Correções e decisões | Correções conservadoras e material de reunião preparados; produção NÃO liberada | Histórico reforçado, leitura anual uniforme, testes 01–07, decisões e roteiro 06/01 |
 | 9. Regras escolares | Implementação local e testes alternativos; produção NÃO liberada | Configuração versionada, recuperação, médias, frequência, fechamento/publicação/reabertura e resultado anual |
-| 10. Homologação sintética remota | 11 migrations aplicadas; correção local da chamada validada, aguardando backup para aplicar | Três logins sintéticos com novas senhas verificados, nota draft e privacidade provadas; chamada/fechamento/publicação remotos pendentes |
+| 10. Homologação sintética remota | 11 migrations aplicadas e correção local da chamada validada | Três logins sintéticos com novas senhas verificados, nota draft e privacidade provadas |
+| 11. Prova remota e publicação | Fluxo backend completo provado; deploy real bloqueado por Vercel 403 | Backup lógico/restauração isolada, migration 12, chamada, nota, fechamento/publicação e leitura familiar via Auth/REST real; demo no ar |
 
 ### O que foi feito na etapa 1
 
@@ -539,3 +540,12 @@ Fluxo real de backend comprovado. Validação oficial completa, E2E visual, MFA/
 #### Publicação
 
 O deploy deve manter o domínio demo atual inalterado e expor real apenas em projeto/URL independente de homologação (VITE_MPP_MODE=real, VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY somente como variáveis Vercel para o projeto MPP; sem chaves no Git, sem fallback). As três contas são sintéticas, não produção. Projeto Vercel existente `escolampp-phi.vercel.app` não apareceu nas consultas de alias/projeto da equipe conectada Murilo (404/nenhum projeto correspondente), e dashboard web pediu login. Namespace GitHub DevMurilo0 identificado no conector. Verificar conexão/possibilidade de projeto separado antes de alterar main para evitar ativar real no demo. Status de publicação será registrado em atualização subsequente; não considerar deployment concluído.
+
+
+#### Publicação — 01/01/2027, bloqueio de permissão Vercel
+
+- Vercel team conectada Murilo (Hobby), Git namespace DevMurilo0; consultas filtradas do alias e projeto existentes sem resultado. Tentativa de criar projeto independente `mpp-homologacao` via Vercel create_git_project, exclusivamente repo `DevMurilo0/meus-primeiros-passos`, retornou HTTP 403 forbidden (sem permissão para criar projeto). Consulta posterior confirma zero projetos com esse nome. Nenhuma configuração/env/domínio/deploy alterado. Não insistir nem contornar permissão. CLI vercel não instalada/autenticada, painel web pede login.
+- Demo vigente verificada no navegador, `https://escolampp-phi.vercel.app/portal-escolar`: página Portal Escolar carregou e mostrou explicitamente "Ambiente de demonstração. Não utilize informações reais.", com professor/aluno. Main continua `8b52410090bed5b9868bf37b1a99279da69df131`. Merge autorizado mas deliberadamente não realizado até confirmar destino/variáveis no projeto real, para não acionar build automático incorreto nem perder a demo. A branch de backend está pronta para merge após resolver acesso.
+- Typecheck, lint, 54 Vitest (5 arquivos), build demo e build real com URL MPP e chave publicável atual verificadas em cópia local: OK. A checagem do bundle real confirmou URL e somente a chave publicável esperada; sem padrão de chave secreta. Nenhuma chave no Git. Aviso Vite configLoader já existente. Não confundir build local com deploy.
+- Próxima instrução ao Murilo: acessar/conectar a conta Vercel que tenha permissão para criar/administrar projeto; manter `escolampp-phi.vercel.app` demo; importar repo MPP em projeto separado `mpp-homologacao`, configurar framework Vite, branch Production main, build npm run build, output dist. Criar somente no ambiente Production do novo projeto as variáveis `VITE_MPP_MODE=real`, `VITE_SUPABASE_URL=https://rovvkmykqqbihfaimdlf.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` (copiar chave Publishable do painel exclusivo da MPP, não legacy secret/service_role). Depois conferir projeto/branch/variáveis, merge backend/mpp -> main conforme autorização, deploy e validar login no URL real e demo separado. Não inserir dados reais, não abrir cadastro público e não expor credenciais.
+- A 12ª migration e prova Auth/REST real estão concluídas, nenhuma ação remota adicional necessária até preparar UI para apresentação. Sem URL real publicada. Revalidar o URL da demo e os três perfis no deploy real quando o acesso estiver disponível. Para qualquer alteração estrutural futura, novo backup atual (o de 01/01 é pré-correção).
