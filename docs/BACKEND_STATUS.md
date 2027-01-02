@@ -1,6 +1,6 @@
 # MPP — diário de implementação do backend
 
-**Última atualização: 02/01/2027 — etapa 13: homologação real publicada na Cloudflare Pages; rotas de login verificadas no ar e integração autorizada por Murilo. Uso exclusivo de dados sintéticos; produção com dados reais continua bloqueada.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
+**Última atualização: 02/01/2027 — etapa 13: homologação real publicada na Cloudflare Pages; rotas de login verificadas no ar, backend/mpp integrado à main sem conflito e testes/build locais aprovados. Uso exclusivo de dados sintéticos; produção com dados reais continua bloqueada.** Este é o primeiro arquivo que outro agente deve ler, junto com AGENTS.md. Especificação detalhada: [BACKEND_ARQUITETURA.md](BACKEND_ARQUITETURA.md).
 
 ## Ponto de partida
 
@@ -27,7 +27,7 @@
 | 10. Homologação sintética remota | 11 migrations aplicadas e correção local da chamada validada | Três logins sintéticos com novas senhas verificados, nota draft e privacidade provadas |
 | 11. Prova remota e publicação | Fluxo backend completo provado; deploy real bloqueado por Vercel 403 | Backup lógico/restauração isolada, migration 12, chamada, nota, fechamento/publicação e leitura familiar via Auth/REST real; demo no ar |
 | 12. Cloudflare Pages | Build real preparado e verificado; bloqueio de login superado por Murilo em 02/01 | Script exige URL/chave publicável MPP; fallback SPA nativo, roteiro de deploy e validações locais |
-| 13. Publicação e integração | Homologação Pages no ar; merge autorizado, validação pós-merge a registrar | URL real, login real carregando, demo Vercel preservada, documentação e gates de uso real |
+| 13. Publicação e integração | Homologação Pages no ar; main integrada e testes/build locais aprovados | URL real, login real carregando, demo Vercel preservada, documentação e gates de uso real |
 
 ### O que foi feito na etapa 1
 
@@ -575,3 +575,11 @@ O deploy deve manter o domínio demo atual inalterado e expor real apenas em pro
 - `npm run build:offline` também compilou e prerenderizou com sucesso, mas alterou os hashes de JS e referências do index em relação aos arquivos offline anteriormente versionados. Resta checagem de reprodutibilidade/atualização dos artefatos offline e E2E visual (CI tem check de `git diff --exit-code -- index.html offline/`; último workflow da main anterior já estava concluído com falha, não foi possível consultar detalhes via conector). Não sobrescrever a demo offline versionada neste trabalho; a divergência não afeta o build Vercel normal ou o deploy Pages. Não confundir testes/build locais aprovados com aprovação de toda a CI.
 - Uso real continua **bloqueado**: direção deve ratificar regras configuráveis e decisões complementares de [DECISOES_DIRECAO_0601.md](DECISOES_DIRECAO_0601.md) (calendário, avaliação/segunda chamada/recuperação, fechamento/publicação, frequência e procedimentos excepcionais). Nomear administrador institucional e substituto, aprovar processo de criação/verificação/revogação de contas reais, convites/SMTP, MFA e recuperação; proteger dados de menores, política de minimização/acesso/retenção/descarte e privacidade; implantar rotina de backup protegida com responsável, frequência, retenção e teste de restauração; concluir stack oficial, concorrência, E2E e revisão de segurança/privacidade. Rotacionar/revogar contas de teste em ambiente separado antes de uso de dados reais. Somente após aprovação explícita poderá ocorrer transição de homologação sintética para uso real.
 - Não mudar banco, Auth, chaves, Vercel, Escola Peralta ou configuração Pages. Manter projeto Pages na branch publicada já comprovada até uma eventual troca de branch de deploy validada. A demo continua padrão no build comum e offline.
+
+
+### Integração e verificações pós-merge
+
+- Fast-forward normal (sem force) autorizado por Murilo: main `8b52410090bed5b9868bf37b1a99279da69df131` → `1f5b03f7b2ab42071bed3d46876e8f91f8d7a6ad`. Consulta posterior ao GitHub confirmou compare identical (0 ahead/0 behind) entre main e backend/mpp. Este registro final exclusivamente documental deve acompanhar ambas as branches.
+- Depois da integração, os comandos foram repetidos na cópia de revisão das fontes conferidas previamente (mesmos blobs da main integrada; não um clone Git). **OK**: `npm run typecheck`, `npm run lint`, `npm test` (54 de 54, cinco arquivos), `npm run build` (demo, sem URL/chaves MPP) e `npm run build:pages` (real, com URL correta e chave Publishable ativa recuperada somente em memória/ambiente, ref MPP confirmado ACTIVE_HEALTHY). Bundle real conferido com URL e chave publicável esperadas, sem padrão de chave secreta, index presente, 404 raiz ausente e noindex gerado. Build comum preserva demo padrão. Aviso não bloqueante Vite configLoader preexistente.
+- Navegador após merge: reload da área familiar Cloudflare exibiu e-mail e senha reais; reload do seletor Vercel exibiu “Ambiente de demonstração. Não utilize informações reais.” Não houve novo login Auth nem mutação do banco, não alteramos configuração da branch de produção do Pages. Não confirmar novo hash implantado pelo provedor sem acesso ao painel.
+- GitHub Actions da integração `1f5b03f`, run `53246692102`, em andamento na consulta; aprovação integral do workflow não confirmada. Divergência dos arquivos compilados offline registrada acima, separada do build demo Vercel; checagem de CI/E2E e regeneração verificável do offline continuam pendentes. Não alterar os arquivos demo versionados para mascarar verificação. Manter homologação estritamente sintética até os gates acima serem fechados.
